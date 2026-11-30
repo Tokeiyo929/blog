@@ -29,15 +29,11 @@ if(clipsOfferOutline||!(mask.sourceEnabled===false||hasFill||!node._children.len
 
 删之前先留了证据链。round-11 脚本把 SourceMask 逐个装回去截图对比：MinePack 的裁剪真有效果，回填保留。round-09 跑完 20 个场景的 before/after 截图回归，validate-prefabs.mjs 校验结构：__id__ 引用全部可解析、节点数和按钮数不变、组件归属一致。结果是 19 删 9 留。
 
+同一个提交里还顺手修了置灰。原来的两条路都在断批：sprite.grayscale 走的是引擎源码里 `set grayscale → changeMaterialForDefine()`，灰度是个材质开关，切材质即断批——对应官方合批条件「材质相同是合批的必要要求」；另一条路异步换预灰贴图，官方对贴图的说法是「贴图源以及贴图采样相同……一般情况下该条件是影响合批最主要的因素」。换法只有四行：CommonButton 里一个静态的 disabledTint，加一个 `setTint`——`sprite.color = enabled ? Color.WHITE : CommonButton.disabledTint`。顶点色变了，材质和贴图没变。round-10 在运行时实测：两个 sprite 共享一张贴图，只把其中一个置灰，director.root.batcher2D.batches 仍是同一个批次。
+
 ## 三、成熟方案给的是同一个答案
 
 Unity UGUI 的 Mask 文档原话："Masking is implemented using the stencil buffer of the GPU."同一套模板缓冲，同一份成本。Unity 官方给的成熟解法 RectMask2D，文档把优势列成四条："It does not use the stencil buffer / No extra draw calls / No material changes / Fast performance"——绕开模板缓冲的矩形裁剪，性能收益官方逐条写明。《晨光计划》这 19 处连裁剪本身都不需要，比换一种裁剪更彻底：直接删。
-
-## 四、同一个提交里顺手修了置灰
-
-同一个提交里还把地图按钮的置灰改了。原来的两条路都在断批：sprite.grayscale 走的是引擎源码里 `set grayscale → changeMaterialForDefine()`，灰度是个材质开关，切材质即断批——对应官方合批条件「材质相同是合批的必要要求」；另一条路异步换预灰贴图，官方对贴图的说法是「贴图源以及贴图采样相同……一般情况下该条件是影响合批最主要的因素」。
-
-换法只有四行：CommonButton 里一个静态的 disabledTint，加一个 `setTint`——`sprite.color = enabled ? Color.WHITE : CommonButton.disabledTint`。顶点色变了，材质和贴图没变。round-10 在运行时实测：两个 sprite 共享一张贴图，只把其中一个置灰，director.root.batcher2D.batches 仍是同一个批次。
 
 ## 心得
 
