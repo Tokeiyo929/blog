@@ -2,7 +2,7 @@
 title: 选型靠实测不靠惯性：一次全量导入实验把 ETC2 判了出局
 category: "[代码解析]"
 date: 2026-11-16
-project: 猫骑士（Unity 小游戏）
+project: 猫骑士
 ---
 
 做猫骑士的 Unity WebGL 包时，CI 硬拒了 ETC2：1509 张图里 1370 张（90.8%）宽或高不是 4 的倍数，Unity 实测全部导成 RGBA32，4bpp 优惠落空。

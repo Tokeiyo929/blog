@@ -2,7 +2,7 @@
 title: 层级即结构：建一次分层容器，运行时只进层不抢序
 category: "[代码解析]"
 date: 2026-11-23
-project: 猫骑士（Unity 小游戏）
+project: 猫骑士
 ---
 
 猫骑士从 Laya 迁到 UGUI 后丢了战场层级：掉落糊在怪物身上，塔换层兄弟序乱抖。1ed9382 建起 Unit/Hero/Drop 三层固定容器恢复原版层序，顺手删掉活了十天的 ApplyBagLift 双源偏移。
