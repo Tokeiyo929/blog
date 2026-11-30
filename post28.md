@@ -13,8 +13,6 @@ project: 晨光计划
 
 Cocos 官方文档《2D 渲染组件合批规则说明》写得直白：「内置组件 Mask、Graphics 和 UIMeshRenderer 组件由于材质不同和数据组织方式的差异，无法与其他组件合批」。Mask 的工作机制是模板缓冲——《Mask（遮罩）组件参考》：「在 Type 为 SPRITE_STENCIL 时，Mask 组件会添加 Sprite 组件，该 Sprite 组件会为模板提供形状」。模板测试要靠深度模板状态起作用，同一份合批文档里有这句：「DepthStencilState 属性用于控制组件的深度检测和模板缓冲，是由引擎自动控制（用于 Mask 的效果实现）的」。所以 Mask 一出场，渲染管线就得为它切换模板状态，渲染顺序在这里被切开——它前后的节点即便贴图材质都一样，也合不回一个批。
 
-这不是 Cocos 独有的实现。Unity UGUI 的 Mask 文档原话："Masking is implemented using the stencil buffer of the GPU."同一套模板缓冲，同一份成本。Unity 官方另给了成熟解法 RectMask2D，文档把优势列成四条："It does not use the stencil buffer / No extra draw calls / No material changes / Fast performance"——绕开模板缓冲的矩形裁剪，性能收益官方逐条写明。《晨光计划》的 19 处连裁剪都不需要，走得更干脆：删。
-
 问题在于迁移之后内容变了。PageMonster 里 Slider 血条的 Value_Fill 挂着 Mask，下面 0 个子节点。Mask 只裁子节点，自己那张图不受影响，裁的是空气。PageModeOverlays 里 GameEnd_old 整组废弃面板还挂着 Mask。还有几处的裁剪活儿已被 SourceSlicedFill 接管，fill 直接画出来。28 个 Mask 每帧照付模板缓冲，还照断批。
 
 ## 二、删谁：决策函数，不靠眼睛看名字
@@ -31,7 +29,11 @@ if(clipsOfferOutline||!(mask.sourceEnabled===false||hasFill||!node._children.len
 
 删之前先留了证据链。round-11 脚本把 SourceMask 逐个装回去截图对比：MinePack 的裁剪真有效果，回填保留。round-09 跑完 20 个场景的 before/after 截图回归，validate-prefabs.mjs 校验结构：__id__ 引用全部可解析、节点数和按钮数不变、组件归属一致。结果是 19 删 9 留。
 
-## 三、同一个提交里顺手修了置灰
+## 三、成熟方案给的是同一个答案
+
+Unity UGUI 的 Mask 文档原话："Masking is implemented using the stencil buffer of the GPU."同一套模板缓冲，同一份成本。Unity 官方给的成熟解法 RectMask2D，文档把优势列成四条："It does not use the stencil buffer / No extra draw calls / No material changes / Fast performance"——绕开模板缓冲的矩形裁剪，性能收益官方逐条写明。《晨光计划》这 19 处连裁剪本身都不需要，比换一种裁剪更彻底：直接删。
+
+## 四、同一个提交里顺手修了置灰
 
 同一个提交里还把地图按钮的置灰改了。原来的两条路都在断批：sprite.grayscale 走的是引擎源码里 `set grayscale → changeMaterialForDefine()`，灰度是个材质开关，切材质即断批——对应官方合批条件「材质相同是合批的必要要求」；另一条路异步换预灰贴图，官方对贴图的说法是「贴图源以及贴图采样相同……一般情况下该条件是影响合批最主要的因素」。
 
