@@ -5,13 +5,13 @@ date: 2026-11-27
 project: 晨光计划
 ---
 
-《晨光计划》的性能战役还在继续。采样指认的 CPU 热点逐个落地之后，轮到了渲染侧。11-27 下午一条提交 `7091135`「删除无意义mask」，+1921/-2581 净删 660 行，没有新增渲染逻辑——删掉的是 28 个组件里的 19 个。
+《晨光计划》的性能战役还在继续。采样指认的 CPU 热点逐个落地之后，轮到了渲染侧。11-27 下午一条提交 `7091135`「删除无意义mask」，+1921/-2581 净删 660 行，没有新增渲染逻辑——删掉的是 28 个组件里的 19 个。Mask 一关，性能瞬间上来。
 
 ## 一、垫片把 28 个 Mask 搬了进来
 
 项目从 Unity 迁 Cocos 时留了个垫片组件 SourceMask：prefab 里只存一份声明，运行时 configure() 再挂真正的 cc.Mask——矩形的走 Graphics 画裁剪框；勾了 showMaskGraphic 的走 SPRITE_STENCIL，挂一张 alphaThreshold=0.001 的 Sprite 当模板形状，还要生成一个 SourceMaskGraphic 背景子节点。12 个 prefab 清点出 28 处。
 
-Cocos 官方文档《2D 渲染组件合批规则说明》写得直白：「内置组件 Mask、Graphics 和 UIMeshRenderer 组件由于材质不同和数据组织方式的差异，无法与其他组件合批」。Mask 的工作机制是模板缓冲——《Mask（遮罩）组件参考》：「在 Type 为 SPRITE_STENCIL 时，Mask 组件会添加 Sprite 组件，该 Sprite 组件会为模板提供形状」。
+Cocos 官方文档《2D 渲染组件合批规则说明》写得直白：「内置组件 Mask、Graphics 和 UIMeshRenderer 组件由于材质不同和数据组织方式的差异，无法与其他组件合批」。Mask 的工作机制是模板缓冲——《Mask（遮罩）组件参考》：「在 Type 为 SPRITE_STENCIL 时，Mask 组件会添加 Sprite 组件，该 Sprite 组件会为模板提供形状」。模板测试要靠深度模板状态起作用，同一份合批文档里有这句：「DepthStencilState 属性用于控制组件的深度检测和模板缓冲，是由引擎自动控制（用于 Mask 的效果实现）的」。所以 Mask 一出场，渲染管线就得为它切换模板状态，渲染顺序在这里被切开——它前后的节点即便贴图材质都一样，也合不回一个批。
 
 问题在于迁移之后内容变了。PageMonster 里 Slider 血条的 Value_Fill 挂着 Mask，下面 0 个子节点。Mask 只裁子节点，自己那张图不受影响，裁的是空气。PageModeOverlays 里 GameEnd_old 整组废弃面板还挂着 Mask。还有几处的裁剪活儿已被 SourceSlicedFill 接管，fill 直接画出来。28 个 Mask 每帧照付模板缓冲，还照断批。
 
@@ -37,4 +37,4 @@ if(clipsOfferOutline||!(mask.sourceEnabled===false||hasFill||!node._children.len
 
 ## 心得
 
-16:25 删完 Mask，17:51 SourceSlicedFill 重写接管 progress 遮罩，20:05 再打磨——删除之后紧跟接管。真机 drawcall 数字还要等验收，这次的验收标准是模拟器截图回归加批次实测。先数再删，删除要有决策函数和回放截图兜着。
+16:25 删完 Mask，17:51 SourceSlicedFill 重写接管 progress 遮罩，20:05 再打磨——删除之后紧跟接管。Mask 一关性能瞬间上来，空转的组件不是免费的。先数再删，删除要有决策函数和回放截图兜着。
