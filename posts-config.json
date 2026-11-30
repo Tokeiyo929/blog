@@ -220,24 +220,6 @@
       "image": "images/img_007_001.jpg"
     },
     {
-      "id": 5,
-      "title": "弹窗互斥不建栈：挡不挡战斗，摊开写在字段里",
-      "excerpt": "《猫骑士》的 UI 没有 Window 基类，也没有 UI 栈。RootUiController 只挂 pages/dialogs 两个宿主，67 个 Page 全是 sealed MonoBehav…",
-      "date": "2026-11-18",
-      "category": "[代码解析]",
-      "project": "猫骑士（Unity 小游戏）",
-      "link": "post5.html"
-    },
-    {
-      "id": 4,
-      "title": "存档先对账再落盘：账对不上就抛异常，冲突不选边",
-      "excerpt": "猫骑士不用 PlayerPrefs 存档：15 个模块打进一个事务落盘，保存前先对账，账对不上直接抛异常；云同步冲突只置 Conflict，不自动选边。11 月中旬一次时间戳类型不符把它试了出来。",
-      "date": "2026-11-18",
-      "category": "[代码解析]",
-      "project": "猫骑士（Unity 小游戏）",
-      "link": "post4.html"
-    },
-    {
       "id": 2,
       "title": "弹窗遮罩只留两种行为：关就复用取消入口，不关就登记理由",
       "excerpt": "猫骑士把 110 个页面的遮罩收成两个枚举：CloseSelf 46 条、BlockOnly 24 条。点遮罩关闭必须复用页面自己的取消入口；想点外不关，先在清单里登记源码依据。一次提交动了 169 …",
