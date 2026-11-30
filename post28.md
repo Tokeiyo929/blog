@@ -2,10 +2,10 @@
 title: 合批优化先数后删：Mask 不裁东西，也在付模板缓冲的钱
 category: "[代码解析]"
 date: 2026-11-27
-project: 晨光计划
+project: 最强斗士
 ---
 
-《晨光计划》的性能战役还在继续。采样指认的 CPU 热点逐个落地之后，轮到了渲染侧。11-27 下午一条提交 `7091135`「删除无意义mask」，+1921/-2581 净删 660 行，没有新增渲染逻辑——删掉的是 28 个组件里的 19 个。Mask 一关，性能瞬间上来。
+《最强斗士》的性能战役还在继续。采样指认的 CPU 热点逐个落地之后，轮到了渲染侧。11-27 下午一条提交 `7091135`「删除无意义mask」，+1921/-2581 净删 660 行，没有新增渲染逻辑——删掉的是 28 个组件里的 19 个。Mask 一关，性能瞬间上来。
 
 ## 一、垫片把 28 个 Mask 搬了进来
 
@@ -29,7 +29,7 @@ if(clipsOfferOutline||!(mask.sourceEnabled===false||hasFill||!node._children.len
 
 ## 三、成熟方案给的是同一个答案
 
-Unity UGUI 的 Mask 文档原话："Masking is implemented using the stencil buffer of the GPU."同一套模板缓冲，同一份成本。Unity 官方给的成熟解法 RectMask2D，文档把优势列成四条："It does not use the stencil buffer / No extra draw calls / No material changes / Fast performance"——绕开模板缓冲的矩形裁剪，性能收益官方逐条写明。《晨光计划》这 19 处连裁剪本身都不需要，比换一种裁剪更彻底：直接删。
+Unity UGUI 的 Mask 文档原话："Masking is implemented using the stencil buffer of the GPU."同一套模板缓冲，同一份成本。Unity 官方给的成熟解法 RectMask2D，文档把优势列成四条："It does not use the stencil buffer / No extra draw calls / No material changes / Fast performance"——绕开模板缓冲的矩形裁剪，性能收益官方逐条写明。《最强斗士》这 19 处连裁剪本身都不需要，比换一种裁剪更彻底：直接删。
 
 ## 心得
 
