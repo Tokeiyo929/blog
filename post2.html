@@ -1,11 +1,11 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="referrer" content="strict-origin-when-cross-origin">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self'; style-src 'self'; font-src 'self' data:; img-src 'self' https: data:; connect-src 'self' https://api.github.com; upgrade-insecure-requests">
-    <title>弹窗遮罩规范：CloseSelf 是默认，BlockOnly 要写明理由</title>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self'; style-src 'self'; font-src 'self' data:; img-src 'self' https: data:; connect-src 'self'; upgrade-insecure-requests">
+    <title>弹窗遮罩只留两种行为：关就复用取消入口，不关就登记理由</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="vendor/fontawesome/all.min.css">
     <script defer src="vendor/marked.umd.js"></script>
@@ -34,7 +34,7 @@
     <main class="container">
         <article>
             <header class="article-header">
-                <h1 class="article-title">弹窗遮罩规范：CloseSelf 是默认，BlockOnly 要写明理由</h1>
+                <h1 class="article-title">弹窗遮罩只留两种行为：关就复用取消入口，不关就登记理由</h1>
                 <div class="article-meta">
                     <div class="article-meta-item">
                         <i class="fas fa-calendar-alt" aria-hidden="true"></i>
@@ -63,4 +63,3 @@
     </a>
 </body>
 </html>
-

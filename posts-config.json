@@ -239,8 +239,8 @@
     },
     {
       "id": 2,
-      "title": "弹窗遮罩规范：CloseSelf 是默认，BlockOnly 要写明理由",
-      "excerpt": "猫骑士 155 个页面的遮罩行为登记在 Migration/Input/modal-input.json：CloseSelf 51 条、BlockOnly 25 条，例外都要附源码依据，442 条断言守着规范不被改坏。",
+      "title": "弹窗遮罩只留两种行为：关就复用取消入口，不关就登记理由",
+      "excerpt": "猫骑士把 110 个页面的遮罩收成两个枚举：CloseSelf 46 条、BlockOnly 24 条。点遮罩关闭必须复用页面自己的取消入口；想点外不关，先在清单里登记源码依据。一次提交动了 169 …",
       "date": "2026-11-18",
       "category": "[代码解析]",
       "project": "猫骑士（Unity 小游戏）",
