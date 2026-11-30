@@ -227,15 +227,6 @@
       "category": "[代码解析]",
       "project": "猫骑士（Unity 小游戏）",
       "link": "post2.html"
-    },
-    {
-      "id": 1,
-      "title": "特效不播在逻辑层：Logic 只发命令，回收跟着挂靠关系走",
-      "excerpt": "炮塔大作战的逻辑层从不播粒子：命中、燃烧、拖尾、碎片各走各的 Manager，Logic 只往命令缓冲里写一行 RenderCommand。这条边界 5 月底立下，6 月底就逮住一个回收时序 bug。",
-      "date": "2026-11-18",
-      "category": "[代码解析]",
-      "project": "炮塔大作战",
-      "link": "post1.html"
     }
   ]
 }
