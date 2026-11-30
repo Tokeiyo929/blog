@@ -212,8 +212,8 @@
     },
     {
       "id": 6,
-      "title": "美术资源规范：1612 条资源清单就是法律",
-      "excerpt": "猫骑士的美术规范不靠文档靠清单：package-layout.json 里 1612 条资源逐条登记路径和 SHA256，改任何一张图、挪任何一次位置都会撞上 Verify 的哈希校验。",
+      "title": "资源迁移先立账本：1612 条 SHA256，基线只增不减",
+      "excerpt": "猫骑士从 Laya 迁 Unity 时漏搬了 23 张签到图，签到 UI 迁到一半图不在工程里，只能回 Laya3 历史找回。教训固化成一份账本 Migration/Input/package-lay…",
       "date": "2026-11-18",
       "category": "[代码解析]",
       "project": "猫骑士（Unity 小游戏）",
