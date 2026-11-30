@@ -221,8 +221,8 @@
     },
     {
       "id": 5,
-      "title": "UI 框架：我们没写 Window 基类，也没有 UI 栈",
-      "excerpt": "猫骑士的 UI 层没有 Window 基类、没有 UI 栈、没有路由表：pages/dialogs 两层宿主挂 66 个 Page，互斥靠字段判空，正确性靠 81 个 UiChecks 兜底。",
+      "title": "弹窗互斥不建栈：挡不挡战斗，摊开写在字段里",
+      "excerpt": "《猫骑士》的 UI 没有 Window 基类，也没有 UI 栈。RootUiController 只挂 pages/dialogs 两个宿主，67 个 Page 全是 sealed MonoBehav…",
       "date": "2026-11-18",
       "category": "[代码解析]",
       "project": "猫骑士（Unity 小游戏）",

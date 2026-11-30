@@ -1,103 +1,50 @@
 ---
-title: UI 框架：我们没写 Window 基类，也没有 UI 栈
+title: 弹窗互斥不建栈：挡不挡战斗，摊开写在字段里
 category: "[代码解析]"
 date: 2026-11-18
 project: 猫骑士（Unity 小游戏）
 ---
 
-猫骑士的 UI 层没有 Window 基类、没有 UI 栈、没有路由表：`pages/dialogs` 两层宿主挂 66 个 Page，互斥靠字段判空，正确性靠 81 个 UiChecks 兜底。
+《猫骑士》的 UI 没有 Window 基类，也没有 UI 栈。`RootUiController` 只挂 pages/dialogs 两个宿主，67 个 Page 全是 sealed MonoBehaviour，互斥和暂停都写在 MainPage 的字段清单里。弹窗一多，这份清单差点被手抄抄漏。
 
-## 一、只有两层宿主
+## 一、守卫条件靠手抄，教学副本停了城主收益
 
-整个 UI 的骨架是 `Core/Sys/RootUiController.cs` 里的两个 RectTransform：`pages`（全屏页）和 `dialogs`（弹窗）。开机装配只有一段直线代码：
+UI 骨架 11-11 落地，初版 MainPage 只有 49 行（`88dd7f36`）。每个弹窗自己挂字段、自己写 Open，页面少，判空够用，连回滚都没写。11-13 晚 `9732982c` 把成长坞搬上战场，弹窗开始和战斗抢输入，每个 `OpenXxx` 前面都长出一串「有弹窗就不开」的判空，这串条件靠各入口手抄。同一份提交里就有抄漏的痕迹：有的入口记得防 LvbuWheel 转盘和 CurrencyPage，有的入口漏了。两小时后 `43b80b15` 修掉一个真 bug，教学副本里城主收益停了。副本判断写的是 `world.DungeonId != 0`，教学副本也有 DungeonId，被误判成「在副本里」，停收益的就是它。
+
+## 二、把互斥聚成 HasDockModal 和 IsCombatPaused
+
+解决方案是把散落的互斥条件聚合成两个属性，定义只写一处：
 
 ```csharp
-private void EnterBattle()
-{
-    if (MainPage != null) return;
-    if (Prologue != null) { Prologue.finished.RemoveListener(EnterBattle); Prologue = null; }
-    MainPage = Instantiate(PackageLoader.Current.Asset<GameObject>("ui/main/scenes/GameScene.scene"), pages, false);
-    MainPage.GetComponent<CatKnight.Frames.Game.MainPage>().dialogs = dialogs;
-    // MainPage.Start binds after this host is supplied; no runtime layout changes.
-}
+private bool HasDockModal => automaticMerge?.Offer != null || campaignHud?.DebugPage != null || bag.HasModal ||
+    Mansion?.Treasure != null || Mansion?.Help != null || PetBag?.Details != null ||
+    PetBag?.Acquisition != null || PetBag?.EggPanel?.Busy == true || world?.Battle?.HasChestReward == true;
+public bool IsCombatPaused => applicationPaused || applicationUnfocused || PetGuide?.RestrictsNavigation == true ||
+    HasDockModal || SideDungeonMenu != null || TowerPage != null || RaidPage != null || ShopPage != null ||
+    Activity != null || VipPage != null || VipLevelUp != null || TasksPage != null || IncomePage != null ||
+    Leaderboard != null || DailyGift != null || TreasureHelp != null || RewardSummary != null || LanternPage != null;
 ```
 
-`MainPage`（`Frames/Game/MainPage.cs`，1030 行）是唯一的调度中枢：每个弹窗对应一个可空字段（`ShopPage`、`Activity`、`VipPage`、`DailyGift`……），页面类全部是 `sealed MonoBehaviour`，约定三件套——`Open(...)`、`Cancel()/Close()`、完成回调。Frames 目录下 140 个 .cs 里，`*Page` 后缀 66 个。没有基类意味着没有统一的生命周期钩子可依赖，契约全靠约定和检查，这是这个方案的底色。
-
-游戏里的主城画面就是这个 pages 宿主下的一个全屏 Page（GameScene）——资源栏、装备坞背包、底部 tab 全部在它自己的层级里排版，弹窗则统一实例化到 dialogs 宿主：
-
-![猫骑士主城主页面：pages 宿主下的全屏 Page，含资源栏、装备背包与底部标签](images/post5-main-page.png)
-
-## 二、"暂停态"是字段聚合，不是栈查询
-
-常见框架回答"现在是否暂停"会去查 UI 栈是否非空。我们把它写成了字段聚合——`MainPage` 顶部两个属性：
+入口守卫从「把每个条件抄一遍」变成引用 `HasDockModal`，挂进 IsCombatPaused 清单的弹窗就挡战斗，教学副本这类特例在 `43b80b15` 里写成了显式排除。打开一个弹窗是三步：挂字段、锁输入、try 包住 Open。
 
 ```csharp
-private bool HasDockModal => automaticMerge?.Offer != null || campaignHud?.DebugPage != null || bag.HasModal || Mansion?.Treasure != null || Mansion?.Help != null ||
-    PetBag?.Details != null || PetBag?.Acquisition != null || PetBag?.EggPanel?.Busy == true || PetBag?.CollectionPanel?.Busy == true;
-public bool IsCombatPaused => applicationPaused || applicationUnfocused || HasDockModal || SideDungeonMenu != null || TowerPage != null || RaidPage != null ||
-    ShopPage != null || Activity != null || VipPage != null || VipLevelUp != null || TasksPage != null || IncomePage != null ||
-    HomeUtility != null || Leaderboard != null || DailyGift != null || TreasureHelp != null || RewardSummary != null || LanternPage != null;
-```
-
-原因很直接："哪些弹窗挡住战斗"是玩法事实，不是数据结构事实。栈查询只能告诉你"有东西开着"，不能区分挂机收益页（要暂停）和 toast（不暂停）。把清单摊开写，每一行都可审、可注释、可检查——代价是每加一种弹窗要手动登记，漏登记编译器不管（见第五节）。
-
-## 三、打开一个弹窗：三步加回滚
-
-典型入口 `OpenShop()`（`MainPage.cs:431`）只有三步，外加一条完整的失败回滚：
-
-```csharp
-var page = Instantiate(PackageLoader.Current.Asset<GameObject>("ui/shop/scenes/ShopScene.scene"), dialogs, false).GetComponent<CatKnight.Frames.Shop.ShopPage>();
+var page = Instantiate(prefabShopScene, dialogs, false).GetComponent<CatKnight.Frames.Shop.ShopPage>();
 ShopPage = page; battleInput.Stop(); battleInput.SetBlocked(page, true);
 try { page.Open(runtime, () => { if (ShopPage == page) ShopPage = null; battleInput.SetBlocked(page, false); Changed("shop_closed", null); }); }
 catch { page.gameObject.SetActive(false); Destroy(page.gameObject); ShopPage = null; battleInput.SetBlocked(page, false); throw; }
 ```
 
-四个动作各有含义：实例从 catalog 按键取（`ui/shop/scenes/ShopScene.scene` 的命名约定贯穿全工程）；字段赋值在 `Open` 之前完成，互斥守卫立即生效；`battleInput.Stop()/SetBlocked` 把战斗输入显式交接给弹窗；`try/catch` 保证 Open 中途抛异常时实例销毁、字段复位、输入恢复、异常继续上抛。Dock 类面板（庄园/宠物包）的互斥另有 `CloseDockPanels()`：关旧开新，切完回装备坞。
+回滚也在这次迭代里定型。`90b1bd09` 之前 OpenShop 手工记 wasForbidden、在 try/catch 里配对 Stop/Resume，之后换成 `SetBlocked(page, true/false)` 成对交接，谁开弹窗谁负责解锁，catch 里销毁页面、清字段、解锁、再抛出。正确性由 81 个 `*UiChecks.cs` 编辑器检查拦下，这套检查比 MainPage 还早 6.5 小时（`75d95fad`），开弹窗、核对字段、恢复现场，跑一遍就现形。
 
-## 四、生命周期契约：Open 一次、Cancel 兜底、动效收尾
+## 三、暂停是字段，toast 是队列
 
-没有基类，契约就写在最常用的页面里当范本。`Frames/Common/ConfirmationPage.cs` 是最短的一个：
+主流方案也没把暂停做成结构查询。Unity 的暂停是 `Time.timeScale = 0`，官方文档原话："When timeScale is set to zero your application acts as if paused if all your functions are frame rate independent."——不改层级，暂停就是一个读得出来的字段。Toast 类组件把「一次显示谁」交给队列，Material 组件库的 SnackbarManager 源码里，新消息进来是 "create a new record and queue it"，旧消息以 DISMISS_EVENT_CONSECUTIVE 收尾。全工程唯一真正的队列也是 toast。弹窗不排队是我们的取舍：互斥是玩法事实，挡不挡战斗只有各弹窗自己说得清，栈答得了「有没有开着」，答不了这个。
 
-```csharp
-public void Open(string heading, string message, Action<bool> callback, bool requireDecision = false)
-{
-    if (closed != null || callback == null) throw new InvalidOperationException("Open a confirmation once");
-    // ...
-}
-private void Finish(bool accepted)
-{
-    if (settled) return; settled = true; PopupMotion.Hide(gameObject); closed?.Invoke(accepted);
-}
-public void Cancel() => Finish(false);
-private void OnDisable() { if (!settled) Cancel(); }
-```
+## 心得
 
-三条铁律：`Open` 重复调用直接抛异常（一个页面实例只活一轮）；结算有 `settled` 防重入；`OnDisable` 时未结算自动 `Cancel()`——弹窗被外部销毁不会留下悬空回调。开关动效统一在 `Core/Component/PopupMotion.cs`：0.2 秒 Back ease（`1 + 2.70158f*u³ + 1.70158f*u²`）从 0.1 倍缩放弹出，`Hide()` 反向播完再 `Destroy`，静态 `HashSet<PopupMotion> playing` 供外部查询"有没有弹窗正在动"。
+守卫条件是抄不得的，抄一遍就错一遍，教学副本停收益就是代价。换成两个聚合属性后，守卫只在一处定义，回滚只写在 catch 里，81 个检查文件又比 UI 先落地，新弹窗接入时只登记，不再抄写。
 
-全工程唯一真正的队列是 toast（`TextTipPresenter`）：`List<(string, double)>` 排队 + `HashSet<string>` 去重（同一条提示不重复弹）+ 协程逐条出队。弹窗不排队——排队意味着同时有多个弹窗待开，这本身就是设计问题。
+## 参考
 
-## 五、正确性不靠框架，靠检查
-
-没有基类统一拦截，错误只能靠检查网兜住：`Assets/Editor` 下 **81 个 `*UiChecks.cs`**，全部是编辑器协程。代表性的一段（`ActivityOffersUiChecks.cs`）验证"按钮真的可点，且点了不产生任何存档副作用"：
-
-```csharp
-var hits = new List<RaycastResult>(); EventSystem.current.RaycastAll(pointer, hits);
-check(button.isActiveAndEnabled && button.IsInteractable() && hits.Count > 0 &&
-    ExecuteEvents.GetEventHandler<IPointerClickHandler>(hits[0].gameObject) == button.gameObject, "...");
-var before = runtime.Models.Session.CreateCheckpoint(); var disk = File.ReadAllBytes(DesktopAccountRuntime.StoragePath);
-ExecuteEvents.Execute(button.gameObject, pointer, ExecuteEvents.pointerClickHandler);
-check(JToken.DeepEquals(before, runtime.Models.Session.CreateCheckpoint()) && disk.SequenceEqual(File.ReadAllBytes(DesktopAccountRuntime.StoragePath)), "unavailable SDK or dismiss never grants/consumes/saves");
-```
-
-点击不是直接调方法，而是构造 `PointerEventData` 走 `RaycastAll` 命中测试——遮罩挡没挡住、按钮被谁盖住，这类框架层问题在这里现形；存档 checkpoint 和磁盘字节双重比对，把"点了不该点的按钮"也纳入断言。
-
-代价照实说：互斥守卫和暂停聚合靠手写，漏登记没有编译错误，只能靠 UiChecks 事后暴露；`MainPage` 1030 行，字段改名牵一发动全身。换来的是零框架魔法——每个弹窗的行为都能在一处代码里读完。
-
-上线前核对：
-
-- 新弹窗先补 `MainPage` 字段 + `OpenXxx` 互斥守卫 + `IsCombatPaused` 登记，三处缺一不可
-- 页面类保持 `sealed`，遵守 Open 一次 / Cancel 兜底 / `settled` 防重入
-- 弹窗打开必须走 `try { Open } catch { 销毁+复位+上抛 }`，输入交接（Stop/SetBlocked）成对出现
-- 交互改动跑对应 `*UiChecks`（编辑器协程），弹窗动效期间的状态查询用 `PopupMotion.AnyPlaying`
-- `rg "sortingOrder"` 只允许 PetEggView 拖拽一处；层级调整走父子关系
+- [Time.timeScale — Unity 官方文档](https://docs.unity3d.com/ScriptReference/Time-timeScale.html)："acts as if paused"，暂停做成字段
+- [SnackbarManager.java — material-components-android 源码](https://github.com/material-components/material-components-android/blob/master/lib/java/com/google/android/material/snackbar/SnackbarManager.java)："create a new record and queue it"
