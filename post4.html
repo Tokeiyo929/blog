@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self'; style-src 'self'; font-src 'self' data:; img-src 'self' https: data:; connect-src 'self' https://api.github.com; upgrade-insecure-requests">
-    <title>存档设计：15 个模块一个事务，冲突时拒绝写入</title>
+    <title>存档先对账再落盘：账对不上就抛异常，冲突不选边</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="vendor/fontawesome/all.min.css">
     <script defer src="vendor/marked.umd.js"></script>
@@ -34,7 +34,7 @@
     <main class="container">
         <article>
             <header class="article-header">
-                <h1 class="article-title">存档设计：15 个模块一个事务，冲突时拒绝写入</h1>
+                <h1 class="article-title">存档先对账再落盘：账对不上就抛异常，冲突不选边</h1>
                 <div class="article-meta">
                     <div class="article-meta-item">
                         <i class="fas fa-calendar-alt" aria-hidden="true"></i>
