@@ -1,72 +1,39 @@
 ---
-title: 特效实现：逻辑层不播粒子，四类特效四种回收
+title: 特效不播在逻辑层：Logic 只发命令，回收跟着挂靠关系走
 category: "[代码解析]"
 date: 2026-11-18
 project: 炮塔大作战
 ---
 
-炮塔大作战的逻辑层从不直接播粒子：命中、燃烧、拖尾、碎片四类特效各走各的 Manager 和池，Logic 只往命令缓冲里写一行 RenderCommand。
+炮塔大作战的逻辑层从不播粒子：命中、燃烧、拖尾、碎片各走各的 Manager，Logic 只往命令缓冲里写一行 RenderCommand。这条边界 5 月底立下，6 月底就逮住一个回收时序 bug。
 
-## 一、边界先画死：Logic 不碰节点
+## 一、挂靠节点先死，特效回收撞孤儿
 
-这条边界写在文档里也是代码里——`Docs/CombatWorld说明.md` 的原话是"不直接播放动画、音效或粒子"。逻辑层的输出只有数据：`CombatOutput.pushPlayHitEffect(...)` 这类方法把请求写进 `RenderCommand[]`，`CombatStageView.handleCommand` 在渲染帧统一消费。`RenderCommand` 的注释写明了它的定位：
+边界是 5-28 战斗逻辑从旧项目迁移时（`445928b1`）一并立下的：`Docs/CombatWorld说明.md` 第 293 行写着「不直接播放动画、音效或粒子」，Logic 的表现输出只有 `RenderCommand`，第二天 `NullCombatStageView` 就跟上（`57b0d83f`）——无 Cocos 环境下特效请求发没发、发了几次，都是可断言的数据。6-25 给投石车词条加持续型燃烧特效（`48736825`）时，`EntityEffectManager` 把特效挂到 EntityView 子节点上，当时看是最省事的做法：挂上去自动跟随实体移动，Logic 不用每帧发位置。五天后 `a5ce4caf` 修一个回收时序 bug：`clearDynamic` 先清实体视图、后清特效，特效 `recycle` 时挂靠节点已经没了。挂在谁身上，就得先于谁回收——修复只是把 `entityEffectManager.clear()` 挪到 `entityViewManager.clear()` 前面，两行挪序。
 
-```text
-RenderCommand[]：表现命令，告诉渲染层播放攻击动画、生成子弹、移动子弹、播放命中特效、飘字和音效。
-```
+## 二、四类特效四种生命周期，回收跟着挂靠关系走
 
-边界的好处立刻能兑现：`Render/Null/NullCombatStageView.ts` 实现同一个 `ICombatStageView` 接口，但什么都不渲染，只把快照和命令克隆进数组——无 Cocos 环境下验证整条 Logic 链路时，特效请求是否发出、发了几次，都变成可断言的数据：
+命令是这个边界的全部具象。`RenderCommand` 是一个可辨识联合，Logic 能对表现层说的话全在上面：
 
 ```ts
-export default class NullCombatStageView implements ICombatStageView {
-    public snapshots: CombatSnapshot[] = [];
-    public events: CombatEvent[] = [];
-    public commands: RenderCommand[] = [];
-
-    public handleCommand(command: RenderCommand): void {
-        this.commands.push(this.cloneCommand(command));
-    }
+export type RenderCommand =
+    | { type: RenderCommandType.PlayAttackAnimation; entityId: EntityId; emitterId: EmitterId;
+        targetEntityId: EntityId; angle: number; animationName?: string; speedScale?: number }
+    | { type: RenderCommandType.SpawnBulletView; bulletId: BulletId; viewType: BulletViewKey;
+        position: Vec2; angle: number; start?: Vec2; end?: Vec2; bulletTrail?: BulletViewKey }
     // ...
-}
 ```
 
-## 二、四类特效，四种生命周期
+渲染层内部没有统一特效系统，四个 Manager 各配各的回收策略：
 
-渲染层内部没有"统一特效系统"，而是按生命周期拆成四个 Manager，各配各的回收策略：
+| 类别 | Manager | 回收时机 |
+| --- | --- | --- |
+| 一次性（命中/爆炸） | `EffectManager` | 播完回调 → clear → 入池 |
+| 实体持续型（燃烧） | `EntityEffectManager` | duration 到期，重复请求只续期 |
+| 子弹拖尾（真粒子） | `BulletViewManager` | `stopSystem()` 后等残粒消散 |
+| 碎片飞溅（伪粒子） | `SplashParticleManager` | 池上限 160，超限回收最旧 |
 
-| 类别 | Manager | 播放方式 | 回收时机 |
-| --- | --- | --- | --- |
-| 世界坐标一次性（命中/爆炸/死亡） | `EffectManager` | 动画播完回调 | onComplete → clear → 入池 |
-| 实体持续型（燃烧等） | `EntityEffectManager` | 挂到 EntityView 子节点 | `tween.delay(duration)` 到期，重复请求只续期 |
-| 子弹拖尾（真粒子） | `BulletViewManager` | `cc.ParticleSystem` | `stopSystem()` 后等残粒消散 |
-| 碎片飞溅（伪粒子） | `SplashParticleManager` | sprite 物理模拟 | 池上限 160，超限回收最旧 |
-
-世界坐标一次性特效的映射表和回收链（`Render/Core/EffectManager.ts`）：
-
-```ts
-const EFFECT_ASSET_NAMES: { [key: string]: string } = {
-    [EffectType.HitBasic]: "HitEffect_01",
-    [EffectType.DeathBasic]: "HitEffect_03",
-    [EffectType.ExplosionBasic]: "HitEffect_03",
-};
-// ...
-private recycle(view: EffectView): void {
-    for (let i = this.activeEffects.length - 1; i >= 0; i--) {
-        if (this.activeEffects[i] === view) { this.activeEffects.splice(i, 1); break; }
-    }
-    const viewType = EFFECT_VIEW_TYPE_PREFIX + view.effectType;
-    view.clear();
-    this.getPool().put(viewType, view.node);
-}
-```
-
-`Prefab/Game/Effect/` 下就 9 个 `HitEffect_0X.prefab`，三种逻辑事件复用两个 prefab——特效的种类远少于事件的种类，靠映射表而不是给每种伤害做一个特效。
-
-下面是游戏内战斗的一帧：英雄开火的枪口焰、敌方头顶的命中飘字，都属于这条命令链的产物：
-
-![英雄开火枪口焰，敌方士兵头顶飘命中伤害数字](images/post1-combat-hit.png)
-
-实体持续型是去重续期设计（`Render/Core/EntityEffectManager.ts`）：同一个实体挂同一个特效，重复命令不重建实例，只重设位置并重置回收定时：
+持续型的核心是去重续期而不是重建（`EntityEffectManager.attach`）：
 
 ```ts
 const key = command.entityId + "_" + command.effectKey;
@@ -79,13 +46,9 @@ if (existing) {
 }
 ```
 
-挂接偏移由 `EntityView.getEntityEffectLocalPosition()` 提供（默认 y = height * 0.5，特殊特效挂专用 anchor 子节点）——渲染细节归渲染层，Logic 只报"谁、什么特效、多久"。
-
-子弹拖尾是真正的 Cocos 粒子，回收时机最讲究（`Render/Core/BulletViewManager.ts`）：停止发射后残粒还在飞，立刻回收会凭空消失，所以等 `life + lifeVar` 秒：
+同一实体重复请求只重置定时，回收由 `duration` 到期触发——`a5ce4caf` 的挪序修好后，`clearDynamic` 里特效永远先于它挂靠的实体消失。拖尾回收是另一条约束（`9643a8ad`，10 月才加）：停止发射后残粒还在飞，立刻回收会凭空断掉，所以等 `life + lifeVar` 秒：
 
 ```ts
-private bulletTrailPool: cc.NodePool = new cc.NodePool();
-// ...
 private stopBulletTrail(bulletId: number): void {
     const particle = this.bulletTrailViews[bulletId];
     if (!particle) return;
@@ -94,57 +57,17 @@ private stopBulletTrail(bulletId: number): void {
 }
 ```
 
-游戏里飞行的橙色曳光弹就是这套粒子拖尾——弹头飞到哪，残粒甩到哪，回收晚 `life + lifeVar` 秒就是为了这一段不凭空断掉：
+碎片飞溅 9 月出生（`253a1db3`）就带着 `maxActiveCount = 160` 的上限——成片死亡时先保帧率。这些约束都被边界保护着：10 月把命中特效从目标中心改到弹道与碰撞盒的交点（`b7b49df9`，`BulletLogic.ts` 84 行），改的只是命令参数——扫掠碰撞的交点位置随命令传过去，Logic 里没有一个 `instantiate`。
 
-![炮塔车开火后多枚子弹拖尾在战场上飞行](images/post1-combat-trails.png)
-碎片飞溅干脆不用粒子系统：`SplashParticleManager` 自己做 sprite 物理模拟（重力、弹跳、摩擦），节点走自管数组池，`maxActiveCount = 160`，超限回收最旧的一颗——碎片数量失控时先保证帧率。
+## 三、成熟方案也是这两句话
 
-## 三、ViewPool：一个池子，键即约定
+《Game Programming Patterns》把这两个机制各写了一章。Command 一章讲命令队列：**"By sticking that queue in the middle, we've decoupled the producer on one end from the consumer on the other."**——Logic 是生产者，渲染帧是消费者，中间的队列就是这份 `RenderCommand[]`。Object Pool 一章开头第一句：**"Improve performance and memory use by reusing objects from a fixed pool instead of allocating and freeing them individually."**——四个 Manager 共用的 `ViewPool`（键即约定：`"Effect_" + prefabPath`）是它的直接实现。这两处引擎文档不会替你写，只能在项目里撞一次记一次。
 
-四个 Manager 共用 `Render/Core/ViewPool.ts` 这个通用节点池，结构简单到只有两根手指：`pool[viewType]: any[]` 是 LIFO 栈，`get` 先弹栈、空了才 `instantiate`，`put` 只做 deactivate + removeFromParent：
+## 心得
 
-```ts
-private pool: { [key: string]: any[] } = {};
+特效系统的坑从来不在「怎么播」，在「怎么收」和「谁先收」。把表现收拢成命令之后，Logic 永远不用知道特效怎么回收；回收顺序是挂靠关系的镜像。边界立好之后，表现需求的演进落在命令参数里，逻辑层不动。
 
-public get(viewType: string, prefab: any, parent: any): any {
-    const list = this.pool[viewType] || [];
-    let node = list.length > 0 ? list.pop() : null;
-    if (!node && prefab) node = cc.instantiate(prefab);
-    if (node) {
-        node.parent = parent;
-        if (parent && parent.group) CocosUtil.setGroup(node, parent.group);
-        node.active = true;
-    }
-    return node;
-}
-```
+## 参考
 
-池没有上限——上限的职责在每个 Manager 手里（碎片 160、实体特效靠 duration 到期）。复用键是字符串约定：`"Effect_" + prefabPath`、`"EntityEffect_" + effectKey`、`prefabPath + "#FlameStream"`，键相同即节点结构相同，跨 Manager 不会串。`EffectView.resolveAnimation()` 还做了资产适配：prefab 里的动画组件是 BaseAnimation、Spine 或逐帧动画，取出来统一当动画播，回收时 `clear()` 复位。
-
-## 四、粒子要跟着游戏速度走
-
-全局变速（倍速战斗）对特效的含义是"发射频率和寿命同时改"，`Core/Component/Particle.ts` 把这件事封死在组件里：
-
-```ts
-public setSpeed(speed) {
-    if (!this.data) this.init();
-    const scale = isFinite(Number(speed)) && Number(speed) > 0 ? Number(speed) : 1;
-    this.speed = scale;
-    this.particle.speed = this.data.speed * scale;
-    this.particle.speedVar = this.data.speedVar * scale;
-    this.particle.life = this.data.life / scale * this.lifeScale;
-    this.particle.lifeVar = this.data.lifeVar / scale * this.lifeScale;
-    this.particle.emissionRate = this.data.emissionRate * scale;
-}
-```
-
-速度正比放大、寿命反比缩短、发射率正比放大——粒子在变速下"长得一样快"，而不是慢动作。组件监听 `CoreEvent.GameSpeedChange` 自动同步。代码参数的粒子也走同一套约定：`MechanicalSmokeView` 的双层烟雾（core 48 粒 + outer 36 粒）全部参数写死在代码里，`intensity/burst` 只调 `emissionRate`——美术参数进代码，换来的是改动可 diff、可回滚。
-
-## 五、上线前核对
-
-- 逻辑层新增表现需求只准加 RenderCommand 类型，禁止在 Logic 里 `instantiate`/`play`
-- 新特效先定生命周期类别（一次性/持续/拖尾/碎片），再选 Manager；持续型必须给 duration，靠续期而不是重建
-- 入池前 `clear()` 复位是硬要求，跨场景 `clearDynamic` 全清；池键遵循 `"Effect_" + path` 约定
-- 粒子组件挂 `Particle.ts` 走速度缩放，禁止直接改 `emissionRate` 绕过变速
-- 高频碎片类特效必须设池上限，超限策略默认回收最旧
-- 无渲染验证用 `NullCombatStageView` 断言命令序列，不启动 Cocos 场景
+- [Command — Game Programming Patterns](https://gameprogrammingpatterns.com/command.html)："we've decoupled the producer on one end from the consumer on the other"
+- [Object Pool — Game Programming Patterns](https://gameprogrammingpatterns.com/object-pool.html)："reusing objects from a fixed pool instead of allocating and freeing them individually"
