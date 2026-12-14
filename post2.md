@@ -1,5 +1,5 @@
 ---
-title: 弹窗遮罩只留两种行为
+title: 弹窗遮罩的两种行为
 category: "[代码解析]"
 date: 2026-11-18
 project: 猫骑士

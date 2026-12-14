@@ -1,5 +1,5 @@
 ---
-title: 不裁东西的 Mask 也在付钱
+title: Mask 的 drawcall 成本
 category: "[代码解析]"
 date: 2026-11-27
 project: 最强斗士

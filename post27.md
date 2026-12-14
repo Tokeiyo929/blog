@@ -1,5 +1,5 @@
 ---
-title: 没测量的优化不进主干
+title: 性能优化先测瓶颈
 category: "[代码解析]"
 date: 2026-11-26
 project: 最强斗士

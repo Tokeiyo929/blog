@@ -1,5 +1,5 @@
 ---
-title: 血条分几段，渲染侧自己算
+title: 多层血条实现
 category: "[代码解析]"
 date: 2026-11-26
 project: 炮塔大作战

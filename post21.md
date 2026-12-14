@@ -1,5 +1,5 @@
 ---
-title: 图标适配只留一个参数
+title: 图标等比缩放实现
 category: "[代码解析]"
 date: 2026-11-26
 project: 炮塔大作战

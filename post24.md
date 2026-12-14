@@ -1,5 +1,5 @@
 ---
-title: 一次实测把 ETC2 判了出局
+title: ETC2 实测出局
 category: "[代码解析]"
 date: 2026-11-16
 project: 猫骑士
