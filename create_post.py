@@ -15,6 +15,7 @@ from html import escape, unescape
 import sys
 
 POST_FILE_PATTERN = re.compile(r'^post(\d+)\.html$')
+SITE_BASE_URL = 'https://tokeiyo929.github.io/blog/'
 CONFIG_PATH = 'posts-config.json'
 BLOG_CONFIG_PATH = 'blog_config.json'
 
@@ -97,7 +98,7 @@ def build_post_config(post_data, post_filename):
         "date": post_data.get('date', datetime.now().strftime("%Y-%m-%d")),  # strftime 不支持非 ASCII 格式串（Windows locale codec 报错）
         "category": post_data.get('category', DEFAULT_CATEGORY),
         "project": post_data.get('project', ''),
-        "link": post_filename
+        "link": SITE_BASE_URL + post_filename
     }
     if post_data.get('image'):
         post_config['image'] = post_data['image']
@@ -280,7 +281,7 @@ def update_posts_config(post_data, post_filename, is_new_post=True):
         # 更新现有文章
         updated = False
         for i, post in enumerate(config['posts']):
-            if post.get('id') == post_data['post_number'] or post.get('link') == post_filename:
+            if post.get('id') == post_data['post_number'] or post.get('link', '').rsplit('/', 1)[-1] == post_filename:
                 config['posts'][i] = post_config
                 updated = True
                 print(f"✓ 已更新配置中的文章信息")
@@ -311,7 +312,7 @@ def delete_post_from_config(post_filename):
 
     # 查找并删除文章
     original_length = len(config['posts'])
-    config['posts'] = [post for post in config['posts'] if post.get('link') != post_filename]
+    config['posts'] = [post for post in config['posts'] if post.get('link', '').rsplit('/', 1)[-1] != post_filename]
     
     if len(config['posts']) < original_length:
         # 保存更新后的配置
@@ -382,10 +383,10 @@ def list_all_posts():
                 print(f"   项目: {post['project']}")
             
             # 检查文件是否存在
-            link = post.get('link', '')
-            if link:
-                html_exists = os.path.exists(link)
-                md_file = link.replace('.html', '.md')
+            html_file = post.get('link', '').rsplit('/', 1)[-1]
+            if html_file:
+                html_exists = os.path.exists(html_file)
+                md_file = html_file.replace('.html', '.md')
                 md_exists = os.path.exists(md_file)
                 
                 status = []
