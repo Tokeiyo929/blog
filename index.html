@@ -193,15 +193,6 @@
             color: var(--primary);
         }
 
-        .post-excerpt {
-            display: -webkit-box;
-            overflow: hidden;
-            color: var(--muted);
-            font-size: 0.94rem;
-            -webkit-line-clamp: 2;
-            -webkit-box-orient: vertical;
-        }
-
         .empty-state {
             display: none;
             border: 1px dashed var(--line);
@@ -542,7 +533,6 @@
             return state.posts.filter(post => {
                 const haystack = [
                     post.title,
-                    post.excerpt,
                     post.category,
                     post.date,
                     post.project
@@ -563,7 +553,6 @@
                         ${post.image ? `<img class="post-thumb" src="${escapeAttribute(post.image)}" alt="${escapeAttribute(post.title || '文章封面')}" width="1170" height="780" loading="lazy">` : ''}
                         <div class="post-body">
                             <h3 class="post-title">${escapeHtml(post.title || '无标题')}</h3>
-                            <p class="post-excerpt">${escapeHtml(post.excerpt || '')}</p>
                             <div class="meta-row">
                                 ${post.project ? `<span class="project-tag"><i class="fas fa-diagram-project"></i>${escapeHtml(post.project)}</span>` : ''}
                                 <span><i class="fas fa-calendar"></i>${escapeHtml(post.date || '')}</span>

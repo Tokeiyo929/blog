@@ -6,7 +6,6 @@
   "posts_per_page": 10,
   "reading_speed_chinese": 300,
   "reading_speed_english": 200,
-  "excerpt_length": 100,
   "code_highlight_theme": "prism-tomorrow",
   "supported_languages": [
     "python",

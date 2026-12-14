@@ -22,7 +22,6 @@ with open(BLOG_CONFIG_PATH, 'r', encoding='utf-8') as config_file:
     BLOG_CONFIG = json.load(config_file)
 
 DEFAULT_CATEGORY = BLOG_CONFIG['default_category']
-EXCERPT_LENGTH = BLOG_CONFIG['excerpt_length']
 SUPPORTED_LANGUAGES = BLOG_CONFIG['supported_languages']
 
 def configure_stdio():
@@ -95,7 +94,6 @@ def build_post_config(post_data, post_filename):
     post_config = {
         "id": post_data.get('post_number', 0),
         "title": post_data.get('title', '无标题'),
-        "excerpt": post_data.get('excerpt') or extract_excerpt(post_data.get('content', '')),
         "date": post_data.get('date', datetime.now().strftime("%Y-%m-%d")),  # strftime 不支持非 ASCII 格式串（Windows locale codec 报错）
         "category": post_data.get('category', DEFAULT_CATEGORY),
         "project": post_data.get('project', ''),
@@ -104,18 +102,6 @@ def build_post_config(post_data, post_filename):
     if post_data.get('image'):
         post_config['image'] = post_data['image']
     return post_config
-
-def extract_excerpt(content):
-    for line in content.splitlines():
-        text = line.strip()
-        if not text or text.startswith(('#', '```', '![', '-', '>', '|')):
-            continue
-        text = re.sub(r'!\[[^]]*\]\([^)]*\)', '', text)
-        text = re.sub(r'\[([^]]*)\]\([^)]*\)', r'\1', text)
-        text = re.sub(r'[*`~]', '', text).strip()
-        if text:
-            return text[:EXCERPT_LENGTH] + ('…' if len(text) > EXCERPT_LENGTH else '')
-    return ''
 
 def extract_first_image(content):
     match = re.search(r'!\[[^]]*\]\(([^)\s]+)', content)
