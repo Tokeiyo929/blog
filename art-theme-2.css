@@ -145,7 +145,6 @@ body > header {
     text-wrap: balance;
 }
 
-.post-excerpt,
 .markdown-content p {
     color: var(--muted);
     text-wrap: pretty;
