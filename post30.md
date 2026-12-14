@@ -1,53 +1,65 @@
 ---
-title: 动态 import 不等于懒加载：回传 SDK 走构建期隔离
+title: 删掉的 Mask 又回来了：结论要带上适用范围
 category: "[代码解析]"
 date: 2026-12-14
 project: 最强斗士
 ---
 
-《最强斗士》接引力引擎数据回传：微信一次过，抖音照抄后真机启动即炸——Cocos Root bundle 急切执行依赖表里每个模块，`import()` 挡不住包内腾讯代码。终版平台变体加构建期剪依赖表，身份只认云存档登录响应。
+《最强斗士》注水按钮的填充条，上一篇《裁切做在采样窗口》刚下过结论：把水线交给 `insetTop`，把低进度交给 `min`，Mask 就没有存在的理由。上午 10:54 落库的终版（`bf378666`），当天 17:11 被同仓库的一条横条进度条打脸：同事在同一个函数上加了一行方向护栏；两天后，Mask 换了个形态回到这个文件。这篇写它回来的三步路线，和那句结论缺掉的适用范围。
 
-## 一、微信先立身份门控，雷埋在动态导入里
+## 一、横条一进来，结论先穿帮
 
-11-25 首接（`bdc099d1`，20 个文件 +806 行）先写了 docs/gravity-wechat-integration.md（196 行）立规矩：openid 只认云存档登录响应，不从 accessToken 猜，也不复用已被消费的 wx.login code；SDK 用 `import()` 动态导入，`connectWechatGravity` 等 openid 到手才调。门控照官方文档抄：参数表里 openid 标着「string 是」，且要在 initialize 的 then 回调之后才能继续调事件上报。11-27（`931f3f72`）把腾讯 DN 的上报独立成 WechatTencentDn.ts 桥——官方文档写明包内集成的腾讯广告 SDK 会自动上报 REGISTER、RE_ACTIVE，START_APP 由腾讯侧自动采集，这条路径要留着但得自己控制。
+穿帮点在 `insetTop = 0` 这行上。竖条（注水卡）裁掉顶帽换水线平，是赚的；横条的圆帽长在纹理上下两条边，同一段裁切直接把横条上边缘的圆角削成直口。横条的「水线」在左右两端，本来就平，牺牲圆帽什么也换不来。
 
-雷这时已经埋下：所有人都把 `import()` 当成了懒加载保障。微信渠道没炸，是因为标准包里的腾讯 DN 代码在微信上本来就该跑。
+17:11 的 `2a6f7eea`（Preserve rounded edges on horizontal progress bars）没给横条补一套横版裁切，只加了一行护栏：
 
-## 二、抖音照抄，炸在启动期
-
-12-07（`cf6552da`）接抖音，ByteDanceGravity.ts 52 行，照微信模式复制，SDK 仍是同一个标准包。理由很简单：同一家 SDK、同一份文档，微信能用，抖音没理由不能用。
-
-真机启动即炸。机制是事后才读懂的——isolate.cjs 里后来补的那行注释：Cocos Root bundle 急切执行依赖表里每一个模块，哪怕这个模块只是被别处 `import()` 动态引用。动态导入的模块照样进 Root 依赖表、照样启动期执行，`import()` 给的只有「拿到导出的时机」，没有「执行延后」。标准包里的腾讯 DN 代码在抖音端启动即跑，平台不对，炸。
-
-第二个坑跟着来：catch 里只打了 stage 字符串，真机远程两眼一抹黑，`f715e46c`、`64cea70b` 两轮往日志里补 openid 打印盲调。错误对象里本来就有数字错误码，一个字段的事。
-
-## 三、修复的四刀：变体、剪依赖表、错误码、身份换源
-
-12-08（`11c57c86`）先止血两刀。抖音用的 SDK 换成 no_dn 变体，腾讯实现是空壳，包里不再有腾讯 DN 代码；再写 isolate.cjs，构建期把 Root 依赖表里没用到的那个变体剪掉：
-
-```javascript
-// ci/common/tools/gravity-sdk/isolate.cjs（节选）
-const standardEntry = './gravityengine.mg.cocoscreator.min.mjs_cjs=&original=.js';
-const noDnEntry = './gravityengine.mg.cocoscreator_no_dn.min.mjs_cjs=&original=.js';
-const unusedEntry = platform === 'bytedance' ? standardEntry : noDnEntry;
-// Cocos eagerly executes every Root dependency, even SDKs imported lazily by another module.
+```typescript
+// Waterline cropping is vertical only. Horizontal bars need their full nine-sliced texture.
+if(!source||!frame||!bar||!t||bar.mode!==ProgressBar.Mode.VERTICAL)return;
 ```
 
-正则匹配 Root 注册头的依赖数组与 setters，校验后把 unusedEntry 从两份列表里剪掉；注册头匹配不到、SDK 条目的 setter 不是 null，构建直接失败。注意剪的是**没用到的**变体：在用的那个必须留在依赖表里，它照样被 Root 急切执行，只是内容换成了平台正确的壳。12-09（`2676d9a6`）把 isolate 提升为 ci/common 公共步骤，两个渠道都过这道检查，构建日志留痕「ByteDance bundle Gravity SDK entry checked」，产物对得上：12-08 的抖音构建 Root 依赖表里只剩 no_dn，12-11 的微信构建里只剩 standard。
+护栏写在方向上，等于承认采样窗口方案有适用范围：竖条成立，横条不成立。
 
-同一天（12-09 `7fac8ab4`）把桥重写。错误日志只暴露数字码：`const code=error?.errcode??error?.errNo??error?.code;`——微信和抖音的 API 本来就是 errcode 数字制，原始错误文本可能带凭据，不上远端。$AdShow 广告曝光在抖音渠道 SDK 钩子不触发，改成手动 track 外加 32 条业务缓冲，initialize 完成前先排队；同一次重写顺手删掉了 `sdk.getDouyinOpenId(code)`——它要拿客户端再发起的一次登录去换 openid，而云存档登录响应里本来就有。12-11（`b5efedc6`）收尾：签名改成 `connectByteDanceGravity(openid)`，桥里 loginTask/client.login 那 30 行登录逻辑整个删掉，openid 由调用方从云存档登录响应传进来，云端做 tt code2session，AppSecret 不出服务端。
+## 二、Mask 换了个形态回来
 
-## 四、为什么守得住
+12-02 `b290cb64`（Fix daily mission progress bar fill alignment）修日常任务进度条（MissionItem.prefab），新属性 `revealHorizontal`，tooltip 写明动机：「保持填充图与底框同尺寸，按进度裁切，避免压缩圆角。」非竖向且开了它，Mask 回来：
 
-官方文档那句其实是明牌：「CocosCreator SDK 仅针对【微信小游戏】平台集成了腾讯广告小游戏SDK。对于CocosCreator项目发布至其他平台（如抖音小游戏、快手小游戏等），我们未集成任何媒体的SDK」。当时没把这句读成构建约束，读成了运行时说明。
+```typescript
+if(this.revealHorizontal&&!vertical){
+    this.clip=control.addComponent(Mask);
+    this.clip.type=Mask.Type.GRAPHICS_RECT;
+}
+...
+private refreshClip():void {
+    const view=this.clip.node.getComponent(UITransform)!;
+    view.width=this.transform.width*this.progressBar.progress;
+}
+```
 
-同类事在成熟项目里有现成答案。Sentry 的 SDK Philosophy 原句：「We never want our SDKs to be the cause of customer breakage. …if our SDK runs on an outdated browser we must be resilient enough to gracefully fall back to silently not doing anything」——SDK 不能成为客户的故障源，平台不对就静默不干活。我们把它做成构建期不变量：每个平台的 Root 依赖表里，引力 SDK 只能出现一条，且必须是平台正确的那条。身份链也是老规矩：抖音官方把 code2session 挂在服务端管理的文档路径下，code 换 session 在服务端做；wechatpy 的 wxa.py 里 code_to_session 同样由开发者服务器拿 code 换 openid，secret 走请求参数。客户端拿 code 直接换身份的路径，从一开始就不该存在。
+这与 11-27 删掉的那种 Mask 有两点不同：一是图保持原尺寸，Mask 只开一个矩形采样窗，窗口宽度每帧按 `宽 × progress` 收缩；二是它是组件内按方向的 opt-in 属性，模板缓冲和断批的账只付在 MissionItem 这一条横条上，三张注水卡仍走免费的裁切帧。`2a6f7eea` 已经证明横条上保圆帽和裁切帧不可兼得，Mask 是剩下的选项里最省的。
 
-代价照旧要认：每次升级引力 SDK 要重跑 isolate 校验，gravity-vendor.cjs 的 4 个用例和 gravity-runtime.cjs 的 16 个用例守着；no_dn 变体是手工剥离的，升级时要做一遍差异确认。
+12-03 `0f921a81`（优化 A/B 版增益弹窗合批）补上另一笔账单：克隆帧带 `packable=false`，A/B 弹窗里横向填充被拆出合图批次。新属性 `shareHorizontalFrame`（tooltip：「横向填充直接使用原始图像，允许与同图集的界面元素合批。」）让横条跳过克隆：
+
+```typescript
+private setFrame(sprite:Sprite,frame:SpriteFrame,vertical:boolean):void {
+    if(!vertical&&this.shareHorizontalFrame){
+        sprite.spriteFrame=frame;return;
+    }
+    this.progressFrame=frame.clone();
+    this.progressFrame.packable=false;
+```
+
+至此同一个组件里三技术并存：竖条走裁切帧（`insetTop` 管水线平），横条走 Mask 采样窗（帽全保），`shareHorizontalFrame` 管横条合批，ProgressBar 的节点缩放是两者共同的底座。
+
+## 三、成熟方案：方向是参数，不是分支
+
+AOSP 的 ClipDrawable 用一套机制吃两个方向，类注释原句：「A Drawable that clips another Drawable based on this Drawable's current level value … as well as a gravity to control where it is placed in its overall container. Most often used to implement things like progress bars」。`clipOrientation` 取 HORIZONTAL 或 VERTICAL，`gravity` 决定从哪边生长，level 0..10000 驱动裁切量，Android 进度条的填充就是它。
+
+Godot 的 TextureProgressBar 把方向收进控件参数：`fill_mode` 原句「The fill direction. See FillMode for possible values.」，FillMode 枚举 9 档，含 FILL_BOTTOM_TO_TOP 与 FILL_BILINEAR_TOP_AND_BOTTOM；`nine_patch_stretch` 原句「If true, Godot treats the bar's textures like in NinePatchRect」。同一控件、同一套九宫格纹理，方向只是一个枚举值。
+
+两家的答案一致：能改控件，就把方向做成参数，裁切只写一份。Cocos 的 ProgressBar 连裁切模式都没有（上一篇已证它只有节点缩放），控件改不了，只能在组件层按方向分治。分治可以，但护栏和结论都得带上适用范围：那行 VERTICAL-only，就是「Mask 就没有存在的理由」缺掉的半句。
 
 ## 参考
 
-- [CocosCreator 快速集成（引力引擎）](https://help.gravity-engine.com/docs/client-sdk/cocos-creator/quickstart)——openid 必传、initialize 门控、腾讯 DN 仅微信集成的原句
-- [SDK Philosophy（Sentry）](https://github.com/getsentry/develop/blob/master/src/docs/sdk/philosophy.mdx)——SDK 不得成为客户故障源的原句
-- [code2session（抖音开放平台）](https://developer.open-douyin.com/docs/resource/zh-CN/mini-game/develop/api/server-management/login-management/code2session)——挂在服务端管理路径下的换身份接口
-- [wechatpy wxa.py](https://github.com/wechatpy/wechatpy/blob/master/wechatpy/client/api/wxa.py)——code_to_session 在开发者服务器侧完成的参考实现
+- [ClipDrawable（AOSP）](https://github.com/aosp-mirror/platform_frameworks_base/blob/main/graphics/java/android/graphics/drawable/ClipDrawable.java)：clipOrientation 与 gravity 一套机制吃两个方向的原句
+- [TextureProgressBar（Godot）](https://docs.godotengine.org/en/stable/classes/class_textureprogressbar.html)：fill_mode 枚举与 nine_patch_stretch 的原句
