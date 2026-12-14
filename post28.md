@@ -1,5 +1,5 @@
 ---
-title: 合批优化先数后删：Mask 不裁东西，也在付模板缓冲的钱
+title: 不裁东西的 Mask 也在付钱
 category: "[代码解析]"
 date: 2026-11-27
 project: 最强斗士

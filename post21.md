@@ -1,5 +1,5 @@
 ---
-title: 图标适配只留一个参数：fixedSize 定边界，换图交给 SIZE_CHANGED
+title: 图标适配只留一个参数
 category: "[代码解析]"
 date: 2026-11-26
 project: 炮塔大作战

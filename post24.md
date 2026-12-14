@@ -1,5 +1,5 @@
 ---
-title: 选型靠实测不靠惯性：一次全量导入实验把 ETC2 判了出局
+title: 一次实测把 ETC2 判了出局
 category: "[代码解析]"
 date: 2026-11-16
 project: 猫骑士

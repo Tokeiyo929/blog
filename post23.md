@@ -1,5 +1,5 @@
 ---
-title: 血条分几段是画的事：快照只传 hp/maxHp，渲染侧除法自己算
+title: 血条分几段，渲染侧自己算
 category: "[代码解析]"
 date: 2026-11-26
 project: 炮塔大作战

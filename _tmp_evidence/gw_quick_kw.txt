@@ -1,0 +1,40 @@
+[openid] accessToken: "your_access_token" , // 项目通行证，在：网站后台-->设置-->应用列表中找到Access Token列 复制（首次使用可能需要先新增应用） clientId: "your_client_id" , // 用户唯一标识，如产品为小游戏，则必须填用户openid（注意，不是小游戏的APPID！！！） name: "ge" , // 全局变量名称 // 预设公共属性 presetSuperProperties: {}, isChina: true , // 是否使用国内域名，TikTok需设置为false enableNative: false , // 是否支持Native // Native配置 mClientIdPriorityOrder: [ "O
+---
+[openid] e 的 then 回调中才能继续调用其他事件上报的方法。 初始化方法调用成功之后，后续冷启动可以不再调用，只需要正常启动 SDK 即可（多次调用也不会有问题，引力做了兼容）。 4.1 方法示例 ge. initialize ({ name: "your_name" , version: 123 , openid: "your_openid" , enable_sync_attribution: false , adData: {}, // 预设用户属性，不需要时传空对象即可 user_properties: {}, // ios 配置 caid: "" , // 当前用户中广协 ID, 类型为json字符串，数组里面是字典，字典里有version和caid字段(可以为空字符串) }) . then ((
+---
+[openid] 继续调用其他事件上报的方法。 初始化方法调用成功之后，后续冷启动可以不再调用，只需要正常启动 SDK 即可（多次调用也不会有问题，引力做了兼容）。 4.1 方法示例 ge. initialize ({ name: "your_name" , version: 123 , openid: "your_openid" , enable_sync_attribution: false , adData: {}, // 预设用户属性，不需要时传空对象即可 user_properties: {}, // ios 配置 caid: "" , // 当前用户中广协 ID, 类型为json字符串，数组里面是字典，字典里有version和caid字段(可以为空字符串) }) . then (( res ) => { co
+---
+[openid] ailed" , err); }); 4.2 参数说明 参数名称 参数含义 参数类型 是否必传 name 用户名或用户唯一ID（可理解为业务中的昵称），如果不需要昵称，可以填：默认值，但是不可以传空字符串！ string 是 version 产品发布版本号，便于后续在引力后台过滤 number 是 openid 用户openid string 是 enable_sync_attribution 是否开启同步获取归因信息（参考 同步归因 文档），在媒体点击下发延迟的情况下会影响归因，请谨慎开启 boolean 是 channel 当前用户来源渠道，对应用户细查中的：客户端渠道 string 否 adData 预设归因信息 object 否 user_properties 预设用户属性 object 否 5
+---
+[openid] err); }); 4.2 参数说明 参数名称 参数含义 参数类型 是否必传 name 用户名或用户唯一ID（可理解为业务中的昵称），如果不需要昵称，可以填：默认值，但是不可以传空字符串！ string 是 version 产品发布版本号，便于后续在引力后台过滤 number 是 openid 用户openid string 是 enable_sync_attribution 是否开启同步获取归因信息（参考 同步归因 文档），在媒体点击下发延迟的情况下会影响归因，请谨慎开启 boolean 是 channel 当前用户来源渠道，对应用户细查中的：客户端渠道 string 否 adData 预设归因信息 object 否 user_properties 预设用户属性 object 否 5. 事件上报 5.
+---
+[抖音] 接入 引力引擎 的技术接入方案，在开始接入前，建议您先阅读 接入前准备 以了解接入必备的基础概念。 本接入方案仅适用于 Cocos Creator 开发的项目。如果您使用的是其他开发框架，请访问 引力引擎SDK总览页面 选择对应的框架接入文档。 支持平台 微信小游戏 快手小游戏（打包成微信小游戏） 抖音/Tiktok 小游戏 支付宝小游戏（v2.4.12以上，v3不限） OPPO快游戏 VIVO快游戏 华为快游戏 荣耀快游戏（v2.4.15以上 或 v3.8.6以上） 小米快游戏 百度小游戏 淘宝小游戏（v2.4.12以上，v3不限） 京东小游戏（打包成微信小游戏） 美团小游戏（打包成微信小游戏） Android iOS Harmony 1. 获取 AccessToken 您可以在 设置-应用管
+---
+[抖音] 付费方式，例如：支付宝、微信、银联等 string 是 调用示例 ge. payEvent ( 300 , "CNY" , "your_order_id" , "月卡" , "支付宝" ); 5.3 广告观看事件上报 广告观看上报适用于广告变现类应用，若您的应用未集成广告模块，则无需接入此事件。 抖音小游戏、快手小游戏、B站小游戏无需接入，会由引力后端自动拉取，具体配置，请参考 这里 为生成准确的广告收益分析报表，请尽量遵循规范填写下方的广告平台参数。正确的字段是生成有价值报表的基础。 我们为您准备了详细的指引：👉 广告聚合平台字段配置说明 若您的产品内有广告变现，则需要在用户点击广告观看的同时上报用户广告观看事件给引力，具体参考如下： Native 小游戏 ge. nativeAdShowE
+---
+[抖音] 用原有重复链路；媒体 SDK 的其他功能是否保留，请按对应集成文档确认。 至此验证无误之后，您可以正常上线了。 7. 媒体平台SDK集成说明 🎯 集成策略说明： CocosCreator SDK 仅针对【微信小游戏】平台 集成了腾讯广告小游戏SDK。对于CocosCreator项目发布至其他平台（如抖音小游戏、快手小游戏等）， 我们未集成任何媒体的SDK 。 7.1 微信小游戏平台 状态 ：已集成腾讯广告小游戏SDK 上报方式 ：需 手动调用 我们提供的方法进行事件上报 版本 ：自 4.8.40 开始支持 重要说明 按照《腾讯广告小游戏 SDK 集成》的步骤完成集成后，引力SDK会 自动上报 以下两个基础事件给腾讯： REGISTER（用户注册） RE_ACTIVE（沉默唤起） 此外， STAR
+---
+[initialize] 从低版本（5.0 以下版本）引力 SDK 升级到高版本的，请一定记得添加 https://api.gravity-engine.com 域名到合法域名列表中，否则将导致事件采集失效，影响您的使用！ 4. 初始化 在用户可以获取到用户唯一 ID 时调用此方法，推荐首次启动时调用。 首次调用后，需要在 initialize 的 then 回调中才能继续调用其他事件上报的方法。 初始化方法调用成功之后，后续冷启动可以不再调用，只需要正常启动 SDK 即可（多次调用也不会有问题，引力做了兼容）。 4.1 方法示例 ge. initialize ({ name: "your_name" , version: 123 , openid: "your_openid" , enable_sync_attribution: fa
+---
+[initialize] 以获取到用户唯一 ID 时调用此方法，推荐首次启动时调用。 首次调用后，需要在 initialize 的 then 回调中才能继续调用其他事件上报的方法。 初始化方法调用成功之后，后续冷启动可以不再调用，只需要正常启动 SDK 即可（多次调用也不会有问题，引力做了兼容）。 4.1 方法示例 ge. initialize ({ name: "your_name" , version: 123 , openid: "your_openid" , enable_sync_attribution: false , adData: {}, // 预设用户属性，不需要时传空对象即可 user_properties: {}, // ios 配置 caid: "" , // 当前用户中广协 ID, 类型为json字符串，数组里
+---
+[initialize] 空对象即可 user_properties: {}, // ios 配置 caid: "" , // 当前用户中广协 ID, 类型为json字符串，数组里面是字典，字典里有version和caid字段(可以为空字符串) }) . then (( res ) => { console. log ( "initialize success" , res); }) . catch (( err ) => { console. log ( "initialize failed" , err); }); 4.2 参数说明 参数名称 参数含义 参数类型 是否必传 name 用户名或用户唯一ID（可理解为业务中的昵称），如果不需要昵称，可以填：默认值，但是不可以传空字符串！ string 是 version 产品发布版本号，
+---
+[initialize] n字符串，数组里面是字典，字典里有version和caid字段(可以为空字符串) }) . then (( res ) => { console. log ( "initialize success" , res); }) . catch (( err ) => { console. log ( "initialize failed" , err); }); 4.2 参数说明 参数名称 参数含义 参数类型 是否必传 name 用户名或用户唯一ID（可理解为业务中的昵称），如果不需要昵称，可以填：默认值，但是不可以传空字符串！ string 是 version 产品发布版本号，便于后续在引力后台过滤 number 是 openid 用户openid string 是 enable_sync_attribution
+---
+[初始化] 事件上报 用户属性上报 进阶功能 发版记录 Laya Egret C++ 其他开发框架 CocosCreator快速集成 CocosCreator Gravity Engine 引力引擎 CocosCreator快速集成 介绍 Gravity Engine CocosCreator SDK 的安装、初始化、用户注册与事件上报流程，并提供参数说明和调用示例。 复制整页 Markdown 复制为 AI 提示词 查看 Markdown 本文档主要讲述 Cocos Creator 接入 引力引擎 的技术接入方案，在开始接入前，建议您先阅读 接入前准备 以了解接入必备的基础概念。 本接入方案仅适用于 Cocos Creator 开发的项目。如果您使用的是其他开发框架，请访问 引力引擎SDK总览页面 选择对应
+---
+[初始化] 项目： 引入类型文件 GravityAnalyticsSDK.d.ts 至项目中 引入 gravityengine.mg.cocoscreator.min.js 至项目中 JavaScript 项目： 引入 gravityengine.mg.cocoscreator.min.js 至项目中 3.2 初始化 SDK 每次冷启动过程中， GravityEngine 的实例化方法 new GravityAnalyticsAPI() 与初始化方法 setupAndStart() 均只能被调用一次。 clientId 参数必须在这两个方法的其中一个传入。 通过 非自建中台 的方式导入历史用户到引力时，默认以 Android_ID 作为 clientID 。SDK 需将 mClientIdPriorityOr
+---
+[初始化] creator.min.js 至项目中 JavaScript 项目： 引入 gravityengine.mg.cocoscreator.min.js 至项目中 3.2 初始化 SDK 每次冷启动过程中， GravityEngine 的实例化方法 new GravityAnalyticsAPI() 与初始化方法 setupAndStart() 均只能被调用一次。 clientId 参数必须在这两个方法的其中一个传入。 通过 非自建中台 的方式导入历史用户到引力时，默认以 Android_ID 作为 clientID 。SDK 需将 mClientIdPriorityOrder 设为 Android_ID 优先 （如 ["ANDROID_ID","OAID"] ），与导入规则保持一致，否则同一设备会被
+---
+[初始化] 合法域名： https://global-api.gravity-engine.com 如果您是从低版本（5.0 以下版本）引力 SDK 升级到高版本的，请一定记得添加 https://api.gravity-engine.com 域名到合法域名列表中，否则将导致事件采集失效，影响您的使用！ 4. 初始化 在用户可以获取到用户唯一 ID 时调用此方法，推荐首次启动时调用。 首次调用后，需要在 initialize 的 then 回调中才能继续调用其他事件上报的方法。 初始化方法调用成功之后，后续冷启动可以不再调用，只需要正常启动 SDK 即可（多次调用也不会有问题，引力做了兼容）。 4.1 方法示例 ge. initialize ({ name: "your_name" , version: 12
+---
+[初始化] ttps://api.gravity-engine.com 域名到合法域名列表中，否则将导致事件采集失效，影响您的使用！ 4. 初始化 在用户可以获取到用户唯一 ID 时调用此方法，推荐首次启动时调用。 首次调用后，需要在 initialize 的 then 回调中才能继续调用其他事件上报的方法。 初始化方法调用成功之后，后续冷启动可以不再调用，只需要正常启动 SDK 即可（多次调用也不会有问题，引力做了兼容）。 4.1 方法示例 ge. initialize ({ name: "your_name" , version: 123 , openid: "your_openid" , enable_sync_attribution: false , adData: {}, // 预设用户属性，不需要
+---
+[初始化] 上报 版本 ：自 4.8.40 开始支持 重要说明 按照《腾讯广告小游戏 SDK 集成》的步骤完成集成后，引力SDK会 自动上报 以下两个基础事件给腾讯： REGISTER（用户注册） RE_ACTIVE（沉默唤起） 此外， START_APP（小游戏启动） 事件由腾讯SDK 自动采集 （引力SDK初始化腾讯SDK时默认开启该功能）。 除以上事件外，其他所有事件（如付费、自定义行为等）均需 客户端手动调用 我们提供的方法进行上报。 点击查看详细集成文档： 腾讯广告小游戏 SDK 集成 文档维护： Gravity Engine 文档修改日期： 2026-11-18 CocosCreator Cocos Creator SDK索引，汇总CocosCreator快速集成、行为事件上报等主题，便于按功能进
+---
+[初始化] K 隐私政策 平台服务条款 本页内容 支持平台 1. 获取 AccessToken 2. Native 平台支持 接入 Android SDK 导入通道文件 接入 iOS SDK 导入通道文件 通道配置 接入 Harmony SDK 建立通道 3. 配置并启动 SDK 3.1 导入 SDK 3.2 初始化 SDK 4. 初始化 4.1 方法示例 4.2 参数说明 5. 事件上报 5.1 业务注册事件上报 调用示例 5.2 付费事件上报 方法示例 参数说明 调用示例 5.3 广告观看事件上报 6. 接入验证 6.1 关键事件验证 6.2 避免重复上报 7. 媒体平台SDK集成说明 7.1 微信小游戏平台
+---
+[初始化] 条款 本页内容 支持平台 1. 获取 AccessToken 2. Native 平台支持 接入 Android SDK 导入通道文件 接入 iOS SDK 导入通道文件 通道配置 接入 Harmony SDK 建立通道 3. 配置并启动 SDK 3.1 导入 SDK 3.2 初始化 SDK 4. 初始化 4.1 方法示例 4.2 参数说明 5. 事件上报 5.1 业务注册事件上报 调用示例 5.2 付费事件上报 方法示例 参数说明 调用示例 5.3 广告观看事件上报 6. 接入验证 6.1 关键事件验证 6.2 避免重复上报 7. 媒体平台SDK集成说明 7.1 微信小游戏平台
+---

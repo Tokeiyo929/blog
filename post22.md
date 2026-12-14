@@ -1,5 +1,5 @@
 ---
-title: 构建产物只读：配置声明进 profile，写入交给流水线
+title: 构建产物只读，写入交给流水线
 category: "[代码解析]"
 date: 2026-11-26
 project: 炮塔大作战
