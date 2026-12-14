@@ -91,25 +91,6 @@
       "link": "post21.html"
     },
     {
-      "id": 20,
-      "title": "RG场景地编规范​",
-      "excerpt": "1.一定要设置为线性空间，不是伽马空间。​",
-      "date": "2025-12-03",
-      "category": "[代码解析]",
-      "project": "",
-      "link": "post20.html",
-      "image": "images/img_020_001.png"
-    },
-    {
-      "id": 19,
-      "title": "红点系统使用文档",
-      "excerpt": "红点系统是一个统一、高效、可扩展的游戏内通知提示系统。通过树形结构管理红点节点，支持静态预注册和动态运行时注册，提供灵活的刷新机制和批量操作能力。",
-      "date": "2025-12-03",
-      "category": "[代码解析]",
-      "project": "",
-      "link": "post19.html"
-    },
-    {
       "id": 18,
       "title": "EnhancedScroller使用说明文档",
       "excerpt": "本文讨论了 EnhancedScroller 组件的使用说明，涵盖组件特点、接口实现、制作方式、案例展示以及问题解决方法等内容。关键要点包括：​",
