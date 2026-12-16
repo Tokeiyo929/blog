@@ -223,3 +223,65 @@ pre[class*='language-'] {
     color: var(--art-muted);
     font-size: 0.78rem;
 }
+
+/* ---------- 阅读时长与上下篇导航 ---------- */
+.article-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 18px;
+}
+
+.article-meta-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.post-nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    max-width: 74ch;
+    margin: 0 auto clamp(40px, 8vw, 96px);
+}
+
+.post-nav-slot {
+    min-width: 0;
+}
+
+.post-nav-link {
+    display: grid;
+    gap: 4px;
+    padding: 14px 18px;
+    border: 1px solid var(--art-line);
+    border-radius: var(--art-radius);
+    background: var(--art-paper);
+    color: var(--art-ink);
+    text-decoration: none;
+}
+
+.post-nav-link:hover {
+    border-color: var(--art-rust);
+}
+
+.post-nav-link small {
+    color: var(--muted);
+    font-size: 0.8rem;
+}
+
+.post-nav-link strong {
+    font-family: "STKaiti", "KaiTi", "Songti SC", Georgia, serif;
+    line-height: 1.4;
+}
+
+.post-nav-next {
+    text-align: right;
+    justify-items: end;
+}
+
+@media (max-width: 640px) {
+    .post-nav {
+        grid-template-columns: 1fr;
+    }
+}

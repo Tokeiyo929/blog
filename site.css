@@ -1,0 +1,135 @@
+/* 首页基础层：只保留 art-theme-2.css 未覆盖的结构规则（art 后加载，同优先级覆盖这里） */
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+button,
+input {
+    font: inherit;
+}
+
+.shell {
+    margin: 0 auto;
+}
+
+.site-header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.header-inner {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 22px;
+    align-items: center;
+}
+
+.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.search {
+    position: relative;
+    width: min(520px, 100%);
+}
+
+.search i {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.search input {
+    width: 100%;
+    outline: none;
+    padding: 0 16px 0 42px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.layout {
+    display: grid;
+    align-items: start;
+}
+
+.content {
+    display: grid;
+    gap: 24px;
+    min-width: 0;
+}
+
+.result-count {
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+.meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 18px;
+    font-size: 0.88rem;
+}
+
+.meta-row span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.post-list {
+    display: grid;
+}
+
+.post-body {
+    display: grid;
+    align-content: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.empty-state {
+    display: none;
+    text-align: center;
+}
+
+@media (max-width: 960px) {
+    .header-inner {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .search {
+        width: 100%;
+    }
+}
+
+.site-footer {
+    padding: 0 0 40px;
+}
+
+.site-footer p {
+    color: var(--muted);
+    font-size: 0.85rem;
+    text-align: center;
+}
