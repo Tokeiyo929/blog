@@ -1,6 +1,14 @@
 {
   "posts": [
     {
+      "id": 31,
+      "title": "分享奖励的存档合并",
+      "date": "2026-12-16",
+      "category": "[代码解析]",
+      "project": "地球防卫队",
+      "link": "https://tokeiyo929.github.io/blog/post31.html"
+    },
+    {
       "id": 29,
       "title": "注水按钮实现",
       "date": "2026-11-30",
