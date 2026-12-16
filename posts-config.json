@@ -1,6 +1,14 @@
 {
   "posts": [
     {
+      "id": 33,
+      "title": "微信订阅消息按需续订实现",
+      "date": "2026-12-16",
+      "category": "[代码解析]",
+      "project": "地球防卫队",
+      "link": "https://tokeiyo929.github.io/blog/post33.html"
+    },
+    {
       "id": 32,
       "title": "抖音推荐流直玩接入",
       "date": "2026-12-16",
