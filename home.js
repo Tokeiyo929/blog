@@ -1,105 +1,109 @@
-(() => {
-    const state = {
-        posts: [],
-        query: ''
-    };
+import { loadPosts, matches, pageUrl, query } from './catalog.js';
 
-    const listContainer = document.getElementById('post-list');
-    const emptyState = document.getElementById('empty-state');
-    const resultCount = document.getElementById('result-count');
+const input = document.querySelector('#search-input');
+const list = document.querySelector('#post-list');
+const status = document.querySelector('#result-count');
+const empty = document.querySelector('#empty-state');
+const retry = document.querySelector('#retry-load');
+const template = document.querySelector('#card-template');
+let cards = [];
+let visible = [];
+input.value = query;
 
-    function escapeHtml(value) {
-        return String(value).replace(/[&<>"']/g, char => ({
-            '&': '&amp;',
-            '<': '&lt;',
-            '>': '&gt;',
-            '"': '&quot;',
-            "'": '&#39;'
-        }[char]));
+function createCard(post) {
+    const card = template.content.firstElementChild.cloneNode(true);
+    const link = card.querySelector('a');
+    card.id = 'post-' + post.id;
+    card.querySelector('h2').textContent = post.title;
+    card.querySelector('time').textContent = post.date || '';
+    const project = card.querySelector('.project-tag');
+    if (post.project) project.textContent = post.project;
+    else project.remove();
+
+    if (post.image) {
+        const image = new Image();
+        image.alt = '';
+        image.loading = 'lazy';
+        image.className = 'post-thumb';
+        image.addEventListener('error', () => image.remove(), { once: true });
+        image.src = post.image;
+        link.prepend(image);
     }
+    return { post, card, link };
+}
 
-    function escapeAttribute(value) {
-        return escapeHtml(value).replace(/`/g, '&#96;');
+function filter() {
+    const term = input.value.trim();
+    visible = [];
+    for (const { post, card, link } of cards) {
+        card.hidden = !matches(post, term);
+        if (card.hidden) continue;
+        link.href = pageUrl(`post${post.id}.html`, term);
+        visible.push(link);
     }
+    status.textContent = `${term ? '匹配到' : '共'} ${visible.length} 篇文章`;
+    empty.hidden = visible.length > 0;
+    empty.textContent = cards.length ? '没有找到匹配的文章' : '暂无文章';
+}
 
-    async function loadPosts() {
-        try {
-            const response = await fetch('posts-config.json', { cache: 'no-store' });
-            if (!response.ok) {
-                throw new Error('posts-config.json 加载失败');
-            }
+function search() {
+    filter();
+    const url = new URL(location.href);
+    url.hash = '';
+    const term = input.value.trim();
+    if (term) url.searchParams.set('q', term);
+    else url.searchParams.delete('q');
+    history.replaceState(null, '', url);
+    window.scrollTo(0, 0);
+}
 
-            const config = await response.json();
-            state.posts = Array.isArray(config.posts) ? config.posts : [];
-            // 配置表顺序不保证按时间，列表统一按日期倒序（稳定排序，同日保持表内先后）
-            state.posts.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
-            render();
-        } catch (error) {
-            console.error(error);
-            emptyState.style.display = 'block';
-            emptyState.textContent = '文章配置加载失败';
+input.addEventListener('input', event => {
+    if (!event.isComposing) search();
+});
+input.addEventListener('compositionend', search);
+
+document.addEventListener('keydown', event => {
+    if (event.isComposing || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+    const index = visible.indexOf(event.target);
+    if (event.target !== input && index < 0) return;
+    if (event.key === 'Escape') {
+        input.value = '';
+        search();
+        input.focus();
+    } else if (event.key === 'ArrowDown') {
+        visible[Math.min(index + 1, visible.length - 1)]?.focus();
+    } else if (event.key === 'ArrowUp') {
+        (index > 0 ? visible[index - 1] : input).focus();
+    } else if (event.key === 'Enter' && event.target === input) {
+        visible[0]?.click();
+    } else return;
+    event.preventDefault();
+});
+
+window.addEventListener('pagehide', () => {
+    history.replaceState({ scrollY: window.scrollY }, '');
+});
+
+async function init() {
+    retry.hidden = true;
+    status.textContent = '正在加载文章…';
+    try {
+        cards = (await loadPosts()).map(createCard);
+        filter();
+        list.replaceChildren(...cards.map(({ card }) => card));
+        input.disabled = false;
+        const target = document.getElementById(location.hash.slice(1));
+        if (history.state?.scrollY != null) window.scrollTo(0, history.state.scrollY);
+        else if (target?.matches('.post-card:not([hidden])')) {
+            target.scrollIntoView({ block: 'center' });
+            target.querySelector('a').focus({ preventScroll: true });
         }
+    } catch (error) {
+        console.error(error);
+        status.textContent = '文章列表加载失败，请重试。';
+        retry.hidden = false;
     }
+}
 
-    function render() {
-        const filteredPosts = getFilteredPosts();
-        resultCount.textContent = state.query
-            ? `匹配到 ${filteredPosts.length} 篇文章`
-            : `共 ${filteredPosts.length} 篇文章`;
-        renderPostList(filteredPosts);
-    }
-
-    function getFilteredPosts() {
-        return state.posts.filter(post => {
-            const haystack = [
-                post.title,
-                post.category,
-                post.date,
-                post.project
-            ].join(' ').toLowerCase();
-            return haystack.includes(state.query);
-        });
-    }
-
-    function renderPostList(posts) {
-        emptyState.style.display = posts.length ? 'none' : 'block';
-
-        listContainer.innerHTML = posts.map(post => `
-            <article class="post-card${post.image ? '' : ' no-cover'}">
-                <a class="post-card-link" href="${escapeAttribute(post.link || '#')}" aria-label="${escapeAttribute(post.title || '阅读全文')}">
-                    ${post.image ? `<img class="post-thumb" src="${escapeAttribute(post.image)}" alt="${escapeAttribute(post.title || '文章封面')}" width="1170" height="780" loading="lazy">` : ''}
-                    <div class="post-body">
-                        <h3 class="post-title">${escapeHtml(post.title || '无标题')}</h3>
-                        <div class="meta-row">
-                            ${post.project ? `<span class="project-tag"><i class="fas fa-diagram-project"></i>${escapeHtml(post.project)}</span>` : ''}
-                            <span><i class="fas fa-calendar"></i>${escapeHtml(post.date || '')}</span>
-                        </div>
-                    </div>
-                </a>
-            </article>
-        `).join('');
-
-        // 失效封面降级：图挂了就撤掉缩略图列，卡片转纯文本布局，不留裂图
-        listContainer.querySelectorAll('img.post-thumb').forEach(img => {
-            const markBroken = () => {
-                img.style.display = 'none';
-                const card = img.closest('.post-card');
-                if (card) {
-                    card.classList.add('no-cover');
-                }
-            };
-            if (img.complete && img.naturalWidth === 0) {
-                markBroken();
-            } else {
-                img.addEventListener('error', markBroken, { once: true });
-            }
-        });
-    }
-
-    document.getElementById('search-input').addEventListener('input', event => {
-        state.query = event.target.value.trim().toLowerCase();
-        render();
-    });
-
-    loadPosts();
-})();
+retry.addEventListener('click', init);
+init();

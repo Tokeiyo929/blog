@@ -1,0 +1,87 @@
+import json
+import os
+import unittest
+from contextlib import chdir, redirect_stdout
+from io import StringIO
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+
+import create_post as blog
+
+
+class PublishTests(unittest.TestCase):
+    def setUp(self):
+        temp = TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.enterContext(chdir(temp.name))
+        self.enterContext(redirect_stdout(StringIO()))
+        self.enterContext(patch.dict(os.environ, {'BLOG_PUSH_SCRIPT': ''}))
+
+    def test_number_survives_rename_and_rebuild(self):
+        source = Path('post42.md')
+        source.write_text('---\ntitle: A & B\ndate: 2024年2月3日\nproject: X\n---\n正文', 'utf-8')
+        blog.publish(source.resolve())
+        self.assertIn('A &amp; B', Path('post42.html').read_text('utf-8'))
+        source.write_text('---\ntitle: 新标题\n---\n正文', 'utf-8')
+        blog.publish(source)
+        post, = blog.load_posts_config()['posts']
+        self.assertEqual((post['id'], post['title'], post['date'], post['project']),
+                         (42, '新标题', '2024-02-03', 'X'))
+        page = Path('post42.html')
+        expected = page.read_bytes()
+        page.unlink()
+        blog.rebuild()
+        self.assertEqual(page.read_bytes(), expected)
+
+    def test_import_preserves_orphan_and_cancel_does_not_duplicate(self):
+        Path('post5.md').write_text('保留', 'utf-8')
+        source = Path('draft.md')
+        source.write_text('# 标题\n正文', 'utf-8')
+        blog.publish(source)
+        self.assertEqual(Path('post5.md').read_text('utf-8'), '保留')
+        self.assertTrue(Path('post6.html').is_file())
+        source.write_text('# 标题\n第二版', 'utf-8')
+        with patch('builtins.input', return_value='n'):
+            blog.publish(source)
+        self.assertEqual(Path('post6.md').read_text('utf-8'), '# 标题\n正文')
+        self.assertFalse(Path('post7.md').exists())
+
+    def test_bad_or_missing_source_does_not_prune_catalog(self):
+        Path('post1.md').write_text('# 第一篇', 'utf-8')
+        blog.rebuild()
+        expected = blog.CONFIG.read_bytes()
+        Path('post2.md').write_text('---\ndate: invalid\n---\nbody', 'utf-8')
+        with self.assertRaises(ValueError):
+            blog.rebuild()
+        Path('post1.md').unlink()
+        with self.assertRaisesRegex(ValueError, '缺少 Markdown'):
+            blog.rebuild()
+        self.assertEqual(blog.CONFIG.read_bytes(), expected)
+
+    def test_duplicate_id_rejected(self):
+        blog.CONFIG.write_text(json.dumps({'posts': [{'id': 3}, {'id': 3}]}))
+        with self.assertRaisesRegex(ValueError, '重复'):
+            blog.load_posts_config()
+
+    def test_html_cannot_replace_markdown(self):
+        Path('post1.md').write_text('正文', 'utf-8')
+        blog.rebuild()
+        with self.assertRaisesRegex(ValueError, 'Markdown'):
+            blog.publish(Path('post1.html'))
+        self.assertEqual(Path('post1.md').read_text('utf-8'), '正文')
+
+    def test_site_outputs_match_template_and_sources(self):
+        with chdir(blog.ROOT):
+            posts = blog.load_posts_config()['posts']
+            ids = {post['id'] for post in posts}
+            for ext in ('html', 'md'):
+                self.assertEqual(ids, {blog.post_id(p) for p in Path('.').glob('post*.' + ext)})
+            for post in posts:
+                number = post['id']
+                with self.subTest(number=number):
+                    self.assertEqual(post, blog.build_post(Path(f'post{number}.md'), number, post))
+                    self.assertEqual(Path(f'post{number}.html').read_text('utf-8'),
+                                     blog.render_page(post).decode())
+                    if 'image' in post:
+                        self.assertTrue(Path(post['image']).is_file())

@@ -4,62 +4,34 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="referrer" content="strict-origin-when-cross-origin">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self'; style-src 'self'; font-src 'self' data:; img-src 'self' https: data:; connect-src 'self'; upgrade-insecure-requests">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self'; style-src 'self'; img-src 'self' https: data:; connect-src 'self' https://api.github.com/gists/70cd2d22d55555601e34ac21b157b05c; upgrade-insecure-requests">
     <title>性能优化先测瓶颈</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="vendor/fontawesome/all.min.css">
+    <link rel="stylesheet" href="site.css">
+    <link rel="stylesheet" href="post.css">
     <script defer src="vendor/marked.umd.js"></script>
     <script defer src="vendor/purify.min.js"></script>
-    <link rel="stylesheet" href="vendor/prism/themes/prism-tomorrow.min.css">
-    <script defer src="vendor/prism/prism.min.js"></script>
-    <script defer src="vendor/prism/components/prism-python.min.js"></script>
-    <script defer src="vendor/prism/components/prism-javascript.min.js"></script>
-    <script defer src="vendor/prism/components/prism-css.min.js"></script>
-    <script defer src="vendor/prism/components/prism-bash.min.js"></script>
-    <script defer src="vendor/prism/components/prism-json.min.js"></script>
-    <script defer src="vendor/prism/components/prism-markdown.min.js"></script>
-    <script defer src="vendor/prism/components/prism-yaml.min.js"></script>
-    <script defer src="vendor/prism/components/prism-csharp.min.js"></script>
-    <script defer src="vendor/prism/components/prism-typescript.min.js"></script>
-    <script defer src="vendor/prism/components/prism-powershell.min.js"></script>
-    <script defer src="vendor/prism/components/prism-kotlin.min.js"></script>
-    <script defer src="vendor/prism/components/prism-apacheconf.min.js"></script>
-    <script defer src="vendor/prism/plugins/line-numbers/prism-line-numbers.min.js"></script>
-    <link rel="stylesheet" href="vendor/prism/plugins/line-numbers/prism-line-numbers.min.css">
-    <link rel="stylesheet" href="art-theme-2.css">
-    <link rel="stylesheet" href="post.css">
-    <script defer src="post.js"></script>
+    <script type="module" src="post.js"></script>
 </head>
 <body data-markdown="post27.md">
     <main class="container">
+        <a href="index.html#blog" class="side-back" aria-label="返回博客列表">← 返回列表</a>
         <article>
             <header class="article-header">
                 <h1 class="article-title">性能优化先测瓶颈</h1>
                 <div class="article-meta">
-                    <div class="article-meta-item">
-                        <i class="fas fa-calendar-alt" aria-hidden="true"></i>
-                        <span>2026-11-26</span>
-                    </div>
+                    <time datetime="2026-11-26">2026-11-26</time>
+                    <span id="reading-time"></span>
                 </div>
             </header>
-            <div class="loading-indicator" id="loading">
-                <i class="fas fa-spinner fa-spin" aria-hidden="true"></i>
-                <p>正在加载文章内容...</p>
-            </div>
-            <div class="error-container" id="error-container" hidden>
-                <i class="fas fa-exclamation-triangle" aria-hidden="true"></i>
-                <h3>内容加载失败</h3>
-                <p id="error-message">未知错误</p>
-                <button type="button" id="retry-load" class="copy-button">
-                    <i class="fas fa-redo" aria-hidden="true"></i> 重试加载
-                </button>
+            <p class="loading-indicator" id="loading" role="status">正在加载文章内容…</p>
+            <div class="error-container" id="error-container" role="alert" hidden>
+                <p id="error-message"></p>
+                <button type="button" id="retry-load">重试加载</button>
             </div>
             <div class="markdown-content" id="markdown-content" hidden></div>
         </article>
+        <nav class="post-nav" aria-label="相邻文章" hidden></nav>
     </main>
-    <a href="index.html#blog" class="side-back" aria-label="返回博客列表">
-        <i class="fas fa-arrow-left" aria-hidden="true"></i>
-        <span>返回列表</span>
-    </a>
 </body>
 </html>

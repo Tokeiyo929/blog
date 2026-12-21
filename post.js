@@ -1,217 +1,92 @@
-(() => {
-    // 所有文章页启用选字批注（样式在 post.css）
-    const annoScript = document.createElement('script');
-    annoScript.src = 'annotate.js';
-    annoScript.defer = true;
-    document.head.append(annoScript);
+import { loadPosts, matches, pageUrl, query } from './catalog.js';
+import { prepareCode } from './code.js';
+import { initAnnotations } from './annotate.js';
 
-    const loading = document.getElementById('loading');
-    const errorContainer = document.getElementById('error-container');
-    const errorMessage = document.getElementById('error-message');
-    const contentContainer = document.getElementById('markdown-content');
-    const retryButton = document.getElementById('retry-load');
+const loading = document.querySelector('#loading');
+const errorBox = document.querySelector('#error-container');
+const content = document.querySelector('#markdown-content');
+const retry = document.querySelector('#retry-load');
+const mdFile = document.body.dataset.markdown;
+const id = Number(mdFile.match(/^post(\d+)\.md$/)?.[1]);
+document.querySelector('.side-back').href = pageUrl('index.html', query) + '#post-' + id;
 
-    function showError(error) {
+async function addPostNav() {
+    const posts = (await loadPosts()).filter(post => matches(post, query));
+    const index = posts.findIndex(post => post.id === id);
+    if (index < 0) return;
+    const nav = document.querySelector('.post-nav');
+    for (const offset of [-1, 1]) {
+        const post = posts[index + offset];
+        if (!post) continue;
+        const link = document.createElement('a');
+        link.rel = offset < 0 ? 'prev' : 'next';
+        link.href = pageUrl(`post${post.id}.html`, query);
+        link.className = 'post-nav-link';
+        const label = document.createElement('small');
+        label.textContent = offset < 0 ? '上一篇' : '下一篇';
+        const title = document.createElement('strong');
+        title.textContent = post.title;
+        link.append(label, title);
+        nav.append(link);
+    }
+    nav.hidden = !nav.childElementCount;
+}
+
+function renderMarkdown(markdown) {
+    const html = marked.parse(markdown, { breaks: true, gfm: true });
+    const fragment = DOMPurify.sanitize(html, { RETURN_DOM_FRAGMENT: true });
+    // 页面标题已经是 h1，按正文实际最高级别调整，避免跳过 h2。
+    if (fragment.querySelector('h1')) {
+        for (const heading of fragment.querySelectorAll('h1,h2,h3,h4,h5')) {
+            const next = document.createElement('h' + (Number(heading.tagName[1]) + 1));
+            if (heading.id) next.id = heading.id;
+            next.append(...heading.childNodes);
+            heading.replaceWith(next);
+        }
+    }
+    for (const img of fragment.querySelectorAll('img')) {
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        img.addEventListener('error', () => { img.alt ||= '图片加载失败'; }, { once: true });
+    }
+    const words = fragment.textContent.match(/[\u4e00-\u9fff]|[A-Za-z0-9_]+/g);
+    const minutes = Math.max(1, Math.ceil((words?.length || 0) / 400));
+    document.querySelector('#reading-time').textContent = `约 ${minutes} 分钟`;
+    content.replaceChildren(fragment);
+}
+
+async function loadMarkdown(fresh = false) {
+    loading.hidden = false;
+    errorBox.hidden = true;
+    try {
+        if (!window.marked || !window.DOMPurify) throw new Error('文章解析组件加载失败');
+        const url = new URL(mdFile, document.baseURI);
+        // 仅重试时绕过 GitHub Pages 可能缓存的 404。
+        if (fresh) url.searchParams.set('v', Date.now());
+        const response = await fetch(url, { cache: 'no-cache' });
+        if (!response.ok) throw new Error(`文章加载失败（HTTP ${response.status}）`);
+        const markdown = (await response.text()).replace(
+            /^\uFEFF?---[ \t]*\r?\n(?:[A-Za-z_][\w-]*[ \t]*:[^\r\n]*\r?\n)+---[ \t]*(?:\r?\n|$)/, ''
+        );
+        if (!markdown.trim()) throw new Error('文章内容为空');
+        renderMarkdown(markdown);
+    } catch (error) {
+        document.querySelector('#error-message').textContent = error.message;
+        errorBox.hidden = false;
+        return;
+    } finally {
         loading.hidden = true;
-        errorContainer.hidden = false;
-        errorMessage.textContent = error.message;
     }
 
-    function wrapCodeBlocks(html) {
-        return html
-            .replace(/<pre><code class="language-(.*?)">([\s\S]*?)<\/code><\/pre>/g, (_, lang, code) => `
-<div class="code-block-wrapper">
-  <div class="code-block-header">
-    <span class="code-language">${lang}</span>
-    <button type="button" class="copy-button code-copy-button">
-      <i class="fas fa-copy" aria-hidden="true"></i> 复制代码
-    </button>
-  </div>
-  <pre class="line-numbers language-${lang}"><code class="language-${lang}">${code}</code></pre>
-</div>`)
-            .replace(/<pre><code>([\s\S]*?)<\/code><\/pre>/g, (_, code) => `
-<div class="code-block-wrapper">
-  <div class="code-block-header">
-    <span class="code-language">Text</span>
-    <button type="button" class="copy-button code-copy-button">
-      <i class="fas fa-copy" aria-hidden="true"></i> 复制代码
-    </button>
-  </div>
-  <pre class="line-numbers"><code>${code}</code></pre>
-</div>`);
-    }
+    content.hidden = false;
+    // 正文可先阅读。Prism 会重建代码节点，批注必须在它完成之后恢复。
+    await prepareCode(content).catch(error => console.warn('使用纯文本代码', error));
+    initAnnotations(content);
+}
 
-    function escapeText(value) {
-        return String(value).replace(/[&<>"']/g, char => ({
-            '&': '&amp;',
-            '<': '&lt;',
-            '>': '&gt;',
-            '"': '&quot;',
-            "'": '&#39;'
-        }[char]));
-    }
-
-    function addReadingTime(text) {
-        const meta = document.querySelector('.article-meta');
-        if (!meta) {
-            return;
-        }
-        const cjkChars = (text.match(/[\u4e00-\u9fff]/g) || []).length;
-        const latinWords = (text.replace(/[\u4e00-\u9fff]/g, ' ').match(/[A-Za-z0-9_]+/g) || []).length;
-        const minutes = Math.max(1, Math.ceil((cjkChars + latinWords) / 400));
-        const item = document.createElement('div');
-        item.className = 'article-meta-item';
-        item.innerHTML = '<i class="fas fa-clock" aria-hidden="true"></i>';
-        const label = document.createElement('span');
-        label.textContent = `约 ${minutes} 分钟`;
-        item.append(label);
-        meta.append(item);
-    }
-
-    // 与首页同源同序：配置按日期倒序后取相邻篇目，link 是真实可点绝对地址
-    async function addPostNav() {
-        try {
-            const mdFile = document.body.dataset.markdown || '';
-            const currentId = Number((mdFile.match(/post(\d+)\.md$/i) || [])[1]);
-            if (!currentId) {
-                return;
-            }
-
-            const configUrl = new URL('posts-config.json', document.baseURI);
-            configUrl.searchParams.set('v', Date.now());
-            const response = await fetch(configUrl, { cache: 'no-store' });
-            if (!response.ok) {
-                return;
-            }
-            const config = await response.json();
-            const posts = (Array.isArray(config.posts) ? config.posts : [])
-                .slice()
-                .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
-            const index = posts.findIndex(post => Number(post.id) === currentId);
-            if (index === -1) {
-                return;
-            }
-
-            const newer = posts[index - 1];
-            const older = posts[index + 1];
-            if (!newer && !older) {
-                return;
-            }
-            const nav = document.createElement('nav');
-            nav.className = 'post-nav';
-            nav.innerHTML = `
-                <div class="post-nav-slot">${newer ? `<a class="post-nav-link" href="${escapeText(newer.link)}"><small>上一篇</small><strong>${escapeText(newer.title)}</strong></a>` : ''}</div>
-                <div class="post-nav-slot">${older ? `<a class="post-nav-link post-nav-next" href="${escapeText(older.link)}"><small>下一篇</small><strong>${escapeText(older.title)}</strong></a>` : ''}</div>
-            `;
-            const article = document.querySelector('.container article');
-            if (article) {
-                article.insertAdjacentElement('afterend', nav);
-            }
-        } catch {
-            // 上下篇导航失败不影响正文展示
-        }
-    }
-
-    async function loadMarkdown() {
-        try {
-            if (typeof marked === 'undefined' || typeof DOMPurify === 'undefined') {
-                throw new Error('Markdown库加载失败');
-            }
-
-            const mdFile = document.body.dataset.markdown;
-            if (!mdFile) {
-                throw new Error('未配置Markdown文件');
-            }
-
-            loading.hidden = false;
-            errorContainer.hidden = true;
-            contentContainer.hidden = true;
-
-            // GitHub Pages 的 404 也会被 CDN 缓存 10 分钟；带时间戳避免读到旧 404 或旧正文。
-            const mdUrl = new URL(mdFile, document.baseURI);
-            mdUrl.searchParams.set('v', Date.now());
-
-            const response = await fetch(mdUrl, { cache: 'no-store' });
-            if (!response.ok) {
-                throw new Error(`Markdown文件加载失败（HTTP ${response.status}）`);
-            }
-
-            const markdownText = await response.text();
-            if (!markdownText.trim()) {
-                throw new Error('Markdown文件为空');
-            }
-
-            const content = markdownText.replace(/^\uFEFF?---\s*\n([\s\S]*?)\n---\s*\n/, '');
-            marked.setOptions({ breaks: true, gfm: true, smartypants: true });
-
-            let html = marked.parse(content);
-            html = html.replace(/<(\/?)h([1-5])(\s[^>]*)?>/g, (_, closing, level, attrs = '') =>
-                `<${closing}h${Number(level) + 1}${attrs}>`
-            );
-
-            contentContainer.innerHTML = DOMPurify.sanitize(wrapCodeBlocks(html));
-            contentContainer.hidden = false;
-            loading.hidden = true;
-            addReadingTime(content);
-            addPostNav();
-            document.dispatchEvent(new CustomEvent('content:rendered'));
-
-            if (typeof Prism !== 'undefined') {
-                Prism.highlightAllUnder(contentContainer);
-            }
-
-            contentContainer.querySelectorAll('img').forEach(img => {
-                img.loading = 'lazy';
-                img.addEventListener('error', () => {
-                    img.alt = '图片加载失败';
-                }, { once: true });
-            });
-        } catch (error) {
-            console.error(error);
-            showError(error);
-        }
-    }
-
-    async function copyCode(button) {
-        const text = button.parentElement.nextElementSibling.textContent;
-        let copied = false;
-        try {
-            if (!navigator.clipboard) {
-                throw new Error('Clipboard API unavailable');
-            }
-            await navigator.clipboard.writeText(text);
-            copied = true;
-        } catch {
-            const area = document.createElement('textarea');
-            area.value = text;
-            area.style.position = 'fixed';
-            area.style.opacity = '0';
-            document.body.append(area);
-            area.select();
-            copied = document.execCommand('copy');
-            area.remove();
-        }
-        if (!copied) {
-            button.textContent = '复制失败';
-            return;
-        }
-        button.innerHTML = '<i class="fas fa-check" aria-hidden="true"></i> 已复制';
-        button.classList.add('copied');
-        setTimeout(() => {
-            button.innerHTML = '<i class="fas fa-copy" aria-hidden="true"></i> 复制代码';
-            button.classList.remove('copied');
-        }, 2000);
-    }
-
-    retryButton.addEventListener('click', loadMarkdown);
-    contentContainer.addEventListener('click', event => {
-        const button = event.target.closest('.code-copy-button');
-        if (button) {
-            copyCode(button);
-        }
-    });
-
-    window.reloadMarkdown = loadMarkdown;
-    loadMarkdown();
-})();
-
+retry.addEventListener('click', () => {
+    if (!window.marked || !window.DOMPurify) location.reload();
+    else loadMarkdown(true);
+});
+loadMarkdown();
+addPostNav().catch(error => console.warn('相邻文章不可用', error));
