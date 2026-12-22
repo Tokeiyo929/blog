@@ -5,15 +5,15 @@ date: 2026-12-22
 project: 炮塔大作战
 ---
 
-炮塔大作战 7-24 `50a174cf` 给配表工具补上反向同步：656 行服务把改过的 Json 写回 Excel，写入前先出差异预览和备份，写完用重新生成做校验。204 行 skill 同提交进仓；当前 Excel 档 18 张，Json 三包共 79 个。
+炮塔大作战 7-24 `50a174cf` 给配表工具补上反向同步：656 行服务把改过的 Json 写回 Excel，写入前先出差异预览和备份，写完用重新生成做校验。204 行 skill 同提交进仓；当前 Excel 档 18 张，Json 三包共 41 个（default 38、B 2、D 1）。
 
 ## 一、Json 改完，Excel 停在原地
 
-配置数据的正路是单向的：策划在飞书表格上改，工具把 xlsx 拉到本地 `excel/`（`421903f8`，6-18 建工具时带飞书导出下载），再生成 `assets/StaticData/Group*/*.json` 和 SDB 类给游戏读。麻烦出在逆流：11-18 zzx 调 B 包数值，`83316fd1`、`ce1ee608`、`fd24c4c3` 三笔提交只动了 `GroupB/Boss1001Stage.json`，Excel 档一动没动。定案之后谁把数值抄回 Excel？靠人手工对表，早晚抄漏。
+配置数据的正路是单向的：策划在飞书表格上改，工具把 xlsx 拉到本地 `excel/`（`421903f8`，6-18 建工具时带飞书导出下载），再生成 `assets/StaticData/Group*/*.json` 和 SDB 类给游戏读。麻烦出在逆流：11-18 zzx 调 B 包数值，`83316fd1`、`ce1ee608` 改 `GroupB/Boss1001Stage.json`，`fd24c4c3` 改 `GroupB/TerrainMaps/2.json`——三笔都只动 GroupB 的 Json，Excel 档一动没动。定案之后谁把数值抄回 Excel？靠人手工对表，早晚抄漏。
 
 旧解法是 `excel-tools/reverseConfig.js`，6-02 出现，617 行，塞在「武器的AOE和特效」这个不相干的提交里。它要先给 ExcelJS 打猴补丁才能解析共享字符串表——能用，但没有差异预览，写坏了也没有备份可退。
 
-`50a174cf`（7-24，12 文件，+1311）把它换成正经服务：`reverse-sync-service.js` 656 行，加编辑器面板和 204 行 skill。三天前刚扩完 B/D 包的 `--json-package` 参数（`b54f4ab9`），反向同步第一天就支持三包目标。
+`50a174cf`（7-24，12 文件，+1311）把它换成正经服务：`reverse-sync-service.js` 656 行，加编辑器面板和 204 行 skill。十六天前 `b54f4ab9`（7-08 拓展迁移）引入 `--json-package` 参数，反向同步第一天就支持三包目标。
 
 ## 二、预览、备份、验证三道闸门
 
