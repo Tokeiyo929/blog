@@ -76,6 +76,11 @@
             "name": "Wonder Drill",
             "start": "2026-12",
             "tags": ["googleplay:0"],
+            "images": [
+                {"src": "assets/products/wonderdrill/minemap.png", "width": 466, "height": 932, "preview": "assets/products/wonderdrill/minemap.webp", "alt": "矿洞地图：挖掘进度与矿层深度标记"},
+                {"src": "assets/products/wonderdrill/digging.png", "width": 466, "height": 932, "preview": "assets/products/wonderdrill/digging.webp", "alt": "钻探：钻头沿沙层向下挖掘，深度标尺逐米推进"},
+                {"src": "assets/products/wonderdrill/upgrade.png", "width": 466, "height": 932, "preview": "assets/products/wonderdrill/upgrade.webp", "alt": "矿山升级：电池、钻头与转向三项强化"}
+            ],
             "intro": "休闲挖掘类手游（com.abstratum.drill，Unity IL2CPP 构建）。博客手记是对其安卓包的静态还原：C# 全部编成了机器码，靠脚本流水线把方法入口、玩法配置和着色器从二进制里还原出来，终版数据能逐字节接续原版玩家存档。",
             "note": "手记为对第三方游戏的逆向研究：IL2CPP 静态还原流水线的脚本与产出，不涉及该游戏的开发。"
         }
