@@ -60,6 +60,7 @@ function createProduct(product, posts) {
         gallery.append(img);
     }
     if (!gallery.children.length) gallery.remove();
+    else gallery.hidden = false;
 
     const link = item.querySelector('.product-link');
     if (product.link) {

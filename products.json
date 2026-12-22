@@ -3,29 +3,41 @@
         {
             "name": "地球防卫队",
             "tags": ["抖音小游戏", "微信小游戏"],
-            "intro": "放置挂机向的小游戏，围绕存钱罐与离线收益做留存和召回。抖音端接了推荐流直玩，微信端接了订阅消息提醒与云存档，分享领奖的存档合并也在这一版打磨成型。"
+            "intro": "放置挂机向的小游戏，围绕存钱罐与离线收益做留存和召回。抖音端接了推荐流直玩，微信端接了订阅消息提醒与云存档，分享领奖的存档合并也在这一版打磨成型。",
+            "images": [
+                {"src": "assets/products/earthdefensesquad/main.png", "alt": "主界面：关卡节点与攻击力、攻击速度升级"},
+                {"src": "assets/products/earthdefensesquad/gun.png", "alt": "武器界面：装备栏与武器购买"}
+            ]
         },
         {
             "name": "猫骑士",
             "tags": ["Unity", "WebGL"],
-            "intro": "从 Laya 迁到 Unity UGUI 的战场类游戏，以 WebGL 包发布。手记集中在迁移后的层序恢复、纹理格式实测与弹窗遮罩这类渲染细节。"
+            "intro": "从 Laya 迁到 Unity UGUI 的战场类游戏，以 WebGL 包发布。手记集中在迁移后的层序恢复、纹理格式实测与弹窗遮罩这类渲染细节。",
+            "images": [
+                {"src": "assets/products/catknight/merge.png", "alt": "装备背包：拖动图标合成升级"},
+                {"src": "assets/products/catknight/walk.png", "alt": "出征战斗：猫骑士骑马持枪推进"}
+            ]
         },
         {
             "name": "炮塔大作战",
             "tags": ["抖音小游戏", "Cocos Creator"],
-            "intro": "炮塔类小游戏，开启抖音官方 iOS 高性能模式。手记覆盖多层血条、图标缩放、死亡结算等战斗表现，以及构建产物与 CI 的工程链路。"
+            "intro": "炮塔类小游戏，开启抖音官方 iOS 高性能模式。手记覆盖多层血条、图标缩放、死亡结算等战斗表现，以及构建产物与 CI 的工程链路。",
+            "images": [
+                {"src": "assets/products/towercar/main.png", "alt": "关卡选择：1-雪域防线"},
+                {"src": "assets/products/towercar/battle.png", "alt": "战斗表现：战车爆炸与底部多层血条"}
+            ]
         },
         {
             "name": "rungoddness",
             "title": "Run! Goddess",
             "tags": ["Unity", "HybridCLR", "Google Play"],
             "link": "https://play.google.com/store/apps/details?id=com.topgamesinc.rg",
-            "icon": "assets/products/rungoddness/icon.png",
+            "icon": "assets/products/rungoddness/icon.jpg",
             "images": [
-                {"src": "assets/products/rungoddness/cover.png", "alt": "主视觉：主角在城市赛道奔跑射击"},
-                {"src": "assets/products/rungoddness/choose.png", "alt": "跑酷对战：选择加减数值清灭追兵"},
-                {"src": "assets/products/rungoddness/reward.png", "alt": "3200 连抽奖励：战车推进关卡"},
-                {"src": "assets/products/rungoddness/collect.png", "alt": "SSR 角色收集卡牌墙"}
+                {"src": "assets/products/rungoddness/cover.jpg", "alt": "主视觉：主角在城市赛道奔跑射击"},
+                {"src": "assets/products/rungoddness/choose.jpg", "alt": "跑酷对战：选择加减数值清灭追兵"},
+                {"src": "assets/products/rungoddness/reward.jpg", "alt": "3200 连抽奖励：战车推进关卡"},
+                {"src": "assets/products/rungoddness/collect.jpg", "alt": "SSR 角色收集卡牌墙"}
             ],
             "intro": "跑酷战斗向的放置手游：主角沿城市赛道奔跑射击，沿途选择加减数值的增益清灭追兵，收集 SSR 角色并驱动战车推进关卡。",
             "note": "博客手记为该项目的团队工程规范与组件使用文档：热更代码分组、UI 搭建流程、Spine 动画导出、图文混排与 UIParticle 等使用标准。"

@@ -63,13 +63,12 @@ h1, h2, h3, p { margin: 0; }
 }
 
 .product-gallery img {
-    flex: 0 0 min(100%, 340px);
-    width: min(100%, 340px);
-    aspect-ratio: 526 / 296;
-    height: auto;
+    flex: none;
+    height: clamp(220px, 30vw, 320px);
+    max-width: 100%;
     border: 1px solid var(--art-line);
     border-radius: 8px;
-    object-fit: cover;
+    object-fit: contain;
     background: var(--art-paper-soft);
 }
 
