@@ -68,7 +68,8 @@ export async function loadProducts() {
             names.add(name);
         }
     }
-    return products;
+    // 产品按立项起点从新到老排（start 缺失排最后），同起点保持文件顺序。
+    return products.sort((a, b) => (b.start ?? '').localeCompare(a.start ?? ''));
 }
 
 export function relatedPosts(posts, product) {

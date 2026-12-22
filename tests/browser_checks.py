@@ -154,6 +154,8 @@ class BrowserTests(unittest.TestCase):
     def test_products(self):
         page = self.page
         products = json.loads((ROOT / 'products.json').read_text('utf-8'))['products']
+        # 镜像 catalog.js：产品按立项起点从新到老排。
+        products.sort(key=lambda p: p.get('start') or '', reverse=True)
         posts = json.loads((ROOT / 'posts-config.json').read_text('utf-8'))['posts']
         posts.sort(key=lambda p: p['date'], reverse=True)
         page.goto(self.url)
@@ -224,9 +226,11 @@ class BrowserTests(unittest.TestCase):
         expect(first.locator('.product-posts')).to_be_hidden()
         page.evaluate('window.firstProduct = document.querySelector(".product")')
         page.locator('#retry-load').click()
-        links = first.locator('.product-posts a')
+        # 首卡可能相关手记不足两条，改取手记充足的产品卡。
+        card = page.locator('.product').filter(has_text='地球防卫队').first
+        links = card.locator('.product-posts a')
         expect(links.first).to_be_visible()
-        self.assertTrue(page.evaluate('firstProduct === document.querySelector(".product")'))
+        self.assertTrue(page.evaluate('firstProduct.isConnected'))
         second = links.nth(1).text_content()
         links.first.click()
         expect(page.locator('[rel=prev]')).to_have_count(0)
@@ -239,7 +243,9 @@ class BrowserTests(unittest.TestCase):
     def test_gallery_keyboard_and_focus(self):
         page = self.page
         page.goto(self.url)
-        buttons = page.locator('.product').first.locator('.product-gallery button')
+        # 首卡可能没有图集，改取第一条带图集按钮的产品卡。
+        card = page.locator('.product').filter(has=page.locator('.product-gallery button')).first
+        buttons = card.locator('.product-gallery button')
         buttons.first.press('Enter')
         preview = page.get_by_role('dialog')
         expect(preview).to_be_visible()
