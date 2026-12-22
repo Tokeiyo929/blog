@@ -1,6 +1,6 @@
 ---
 title: 分享奖励的存档合并
-category: 代码解析
+category: gameplay
 date: 2026-12-16
 project: 地球防卫队
 ---

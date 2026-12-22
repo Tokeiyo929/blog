@@ -1,6 +1,6 @@
 ---
 title: UI 合批与动态图集耗尽
-category: 代码解析
+category: 优化
 date: 2026-12-22
 project: 地球防卫队
 ---

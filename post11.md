@@ -1,6 +1,6 @@
 ---
 title: 图文混排制作使用
-category: 代码解析
+category: sdk
 date: 2025-12-03
 project: rungoddness
 ---

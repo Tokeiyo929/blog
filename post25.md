@@ -1,6 +1,6 @@
 ---
 title: 死亡结算的延迟展示
-category: 代码解析
+category: gameplay
 date: 2026-11-23
 project: 炮塔大作战
 ---

@@ -1,6 +1,6 @@
 ---
 title: IL2CPP APK 的静态还原流水线
-category: 代码解析
+category: sdk
 date: 2026-12-22
 project: Wonder Drill
 ---

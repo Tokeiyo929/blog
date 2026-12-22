@@ -1,6 +1,6 @@
 ---
 title: 抖音推荐流直玩接入
-category: 代码解析
+category: sdk
 date: 2026-12-16
 project: 地球防卫队
 ---

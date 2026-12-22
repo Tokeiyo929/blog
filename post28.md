@@ -1,6 +1,6 @@
 ---
 title: Mask 的 drawcall 成本
-category: 代码解析
+category: 优化
 date: 2026-11-27
 project: 地球防卫队
 ---

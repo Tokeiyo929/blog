@@ -1,6 +1,6 @@
 ---
 title: SXXM - Spine动画导出&引擎/FGUI配置
-category: 代码解析
+category: sdk
 date: 2025-12-03
 project: rungoddness
 ---

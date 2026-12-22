@@ -1,6 +1,6 @@
 ---
 title: 构建产物只读
-category: 代码解析
+category: sdk
 date: 2026-11-26
 project: 炮塔大作战
 ---

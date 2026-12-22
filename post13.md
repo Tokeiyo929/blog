@@ -1,6 +1,6 @@
 ---
 title: 华佗热更项目总结
-category: 代码解析
+category: sdk
 date: 2025-12-03
 project: rungoddness
 ---

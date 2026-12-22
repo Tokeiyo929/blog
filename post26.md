@@ -1,6 +1,6 @@
 ---
 title: 战场分层容器实现
-category: 代码解析
+category: gameplay
 date: 2026-11-23
 project: 猫骑士
 ---

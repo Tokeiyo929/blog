@@ -1,6 +1,6 @@
 ---
 title: 微信小游戏引力归因的三个坑
-category: 代码解析
+category: sdk
 date: 2026-12-22
 project: 地球防卫队
 ---

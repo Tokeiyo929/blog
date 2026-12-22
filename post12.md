@@ -1,6 +1,6 @@
 ---
 title: RG项目热更规范
-category: 代码解析
+category: sdk
 date: 2025-12-03
 project: rungoddness
 ---

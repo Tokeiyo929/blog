@@ -1,6 +1,6 @@
 ---
 title: 性能优化先测瓶颈
-category: 代码解析
+category: 优化
 date: 2026-11-26
 project: 地球防卫队
 ---

@@ -1,6 +1,6 @@
 ---
 title: 埋点与 AB 实验基建搭建
-category: 代码解析
+category: sdk
 date: 2026-12-22
 project: 炮塔大作战
 ---

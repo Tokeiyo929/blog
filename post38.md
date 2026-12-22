@@ -1,6 +1,6 @@
 ---
 title: 分版本埋点实现
-category: 代码解析
+category: sdk
 date: 2026-12-22
 project: 炮塔大作战
 ---

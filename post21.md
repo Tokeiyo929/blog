@@ -1,6 +1,6 @@
 ---
 title: 图标等比缩放实现
-category: 代码解析
+category: gameplay
 date: 2026-11-26
 project: 炮塔大作战
 ---

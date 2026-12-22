@@ -1,6 +1,6 @@
 ---
 title: RG美术资源管理标准
-category: 代码解析
+category: sdk
 date: 2025-12-03
 project: rungoddness
 ---

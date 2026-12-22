@@ -1,6 +1,6 @@
 ---
 title: 微信小游戏 iOS 高性能+与 60 帧的构建开关
-category: 代码解析
+category: sdk
 date: 2026-12-22
 project: 地球防卫队
 ---
