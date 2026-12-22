@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self'; style-src 'self'; img-src 'self' https: data:; connect-src 'self' https://api.github.com/gists/70cd2d22d55555601e34ac21b157b05c; upgrade-insecure-requests">
+    <title>微信小游戏 iOS 高性能+与 60 帧的构建开关</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="site.css">
+    <link rel="stylesheet" href="post.css">
+    <script defer src="vendor/marked.umd.js"></script>
+    <script defer src="vendor/purify.min.js"></script>
+    <script type="module" src="post.js"></script>
+</head>
+<body data-markdown="post35.md">
+    <main class="container">
+        <a href="index.html#blog" class="side-back" aria-label="返回博客列表">← 返回列表</a>
+        <article>
+            <header class="article-header">
+                <h1 class="article-title">微信小游戏 iOS 高性能+与 60 帧的构建开关</h1>
+                <div class="article-meta">
+                    <time datetime="2026-12-22">2026-12-22</time>
+                    <span id="reading-time"></span>
+                </div>
+            </header>
+            <p class="loading-indicator" id="loading" role="status">正在加载文章内容…</p>
+            <div class="error-container" id="error-container" role="alert" hidden>
+                <p id="error-message"></p>
+                <button type="button" id="retry-load">重试加载</button>
+            </div>
+            <div class="markdown-content" id="markdown-content" hidden></div>
+        </article>
+        <nav class="post-nav" aria-label="相邻文章" hidden></nav>
+    </main>
+</body>
+</html>
