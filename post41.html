@@ -6,6 +6,10 @@
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self'; style-src 'self'; img-src 'self' https: data:; connect-src 'self' https://api.github.com; upgrade-insecure-requests">
     <title>UI 合批与动态图集耗尽</title>
+    <meta name="description" content="游戏客户端开发手记：Unity 实现细节、性能优化与工程规范解析。">
+    <meta property="og:title" content="UI 合批与动态图集耗尽">
+    <meta property="og:description" content="游戏客户端开发手记：Unity 实现细节、性能优化与工程规范解析。">
+    <meta property="og:type" content="article">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="preload" href="post41.md" as="fetch" crossorigin>
     <link rel="stylesheet" href="assets/css/site.css">
@@ -15,16 +19,28 @@
     <script type="module" src="assets/js/post.js"></script>
 </head>
 <body data-markdown="post41.md">
+    <header class="site-header">
+        <div class="shell header-inner">
+            <a class="brand" href="./index.html" aria-label="返回首页">
+                <p>技术博客</p>
+            </a>
+            <nav class="site-nav" aria-label="站内导航">
+                <a href="./index.html" aria-current="page">文章</a>
+                <a href="./products.html">产品</a>
+            </nav>
+            <nav class="reading-nav" aria-label="阅读导航">
+                <a href="index.html#blog" class="side-back" aria-label="返回博客列表">← 返回列表</a>
+                <details class="outline" hidden>
+                    <summary>文章目录</summary>
+                    <div class="outline-links">
+                        <a href="#article-top">回到顶部</a>
+                    </div>
+                </details>
+            </nav>
+        </div>
+    </header>
+
     <main class="container">
-        <nav class="reading-nav" aria-label="阅读导航">
-            <a href="index.html#blog" class="side-back" aria-label="返回博客列表">← 返回列表</a>
-            <details class="outline" hidden>
-                <summary>文章目录</summary>
-                <div class="outline-links">
-                    <a href="#article-top">回到顶部</a>
-                </div>
-            </details>
-        </nav>
         <article>
             <header class="article-header" id="article-top" tabindex="-1">
                 <h1 class="article-title">UI 合批与动态图集耗尽</h1>
@@ -42,5 +58,9 @@
         </article>
         <nav class="post-nav" aria-label="相邻文章" hidden></nav>
     </main>
+
+    <footer class="site-footer">
+        <p>© 2026 技术博客</p>
+    </footer>
 </body>
 </html>

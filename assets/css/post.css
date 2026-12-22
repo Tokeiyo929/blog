@@ -4,31 +4,32 @@
     overflow-wrap: anywhere;
 }
 
+/* 吸顶由 site-header 承担，阅读导航只是条内右侧的一组控件。 */
 .reading-nav {
-    position: sticky;
-    top: 0;
-    z-index: 10;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    padding-block: 7px;
-    background: var(--bg-soft);
+    gap: 8px;
+    margin-left: auto;
 }
+
+.outline { position: relative; }
 
 .side-back, .outline summary {
     padding: 8px 6px;
     color: var(--accent);
     text-decoration: none;
     cursor: pointer;
+    white-space: nowrap;
 }
 
 .side-back:hover, .outline summary:hover { text-decoration: underline; }
 
 .outline-links {
     position: absolute;
-    top: calc(100% - 4px);
+    top: calc(100% + 6px);
     right: 0;
-    width: min(100%, 26rem);
+    /* 绝对定位的 % 相对收合后的 details 而非视口，宽度改按视口计算 */
+    width: min(26rem, calc(100vw - 32px));
     max-height: min(65dvh, 32rem);
     overflow: auto;
     overscroll-behavior: contain;
@@ -36,7 +37,7 @@
     border: 1px solid var(--line);
     border-radius: var(--radius);
     background: var(--bg);
-    box-shadow: 0 8px 24px rgb(0 0 0 / 10%);
+    box-shadow: var(--shadow);
 }
 
 .outline-links a {
@@ -145,9 +146,9 @@
     justify-content: space-between;
     gap: 12px;
     padding: 0.75em 1.25em;
-    background: #1a1a1a;
-    color: #e2e8f0;
-    font: 0.85rem 'SFMono-Regular', Consolas, monospace;
+    background: var(--code-chrome-bg);
+    color: var(--code-chrome-fg);
+    font: 0.85rem var(--font-mono);
 }
 
 .code-copy-button {
@@ -155,21 +156,25 @@
     align-items: center;
     gap: 6px;
     padding: 0.4em 1em;
-    border: 1px solid rgb(255 255 255 / 20%);
+    border: 1px solid currentColor;
     border-radius: 4px;
-    background: rgb(255 255 255 / 10%);
-    color: #fff;
+    background: transparent;
+    color: inherit;
+    opacity: 0.85;
 }
 
 .code-copy-button:hover {
+    opacity: 1;
     background: var(--accent);
+    border-color: var(--accent);
+    color: var(--bg);
 }
 
 .markdown-content pre[class*='language-'] {
     margin: 0;
     padding: 1em;
-    color: #eee;
-    background: #202020;
+    color: var(--code-fg);
+    background: var(--code-bg);
     overflow: auto;
 }
 
@@ -314,4 +319,7 @@ dialog.anno-pop button {
 @media (max-width: 640px) {
     .post-nav { grid-template-columns: minmax(0, 1fr); }
     .post-nav-link[rel="next"] { grid-column: 1; }
+
+    /* 窄屏下站点导航与品牌链接、返回列表重复，隐藏给头部腾出空间 */
+    .site-nav { display: none; }
 }

@@ -8,6 +8,14 @@ const components = new Set([
     'python', 'bash', 'json', 'markdown', 'yaml', 'csharp', 'typescript',
     'powershell', 'kotlin', 'java', 'apacheconf'
 ]);
+// 代码块头部展示友好名，未收录的语言回退到原始标记。
+const labels = {
+    csharp: 'C#', fsharp: 'F#', cpp: 'C++', powershell: 'PowerShell',
+    typescript: 'TypeScript', javascript: 'JavaScript', markup: 'HTML',
+    text: '文本', python: 'Python', bash: 'Bash', json: 'JSON',
+    yaml: 'YAML', markdown: 'Markdown', kotlin: 'Kotlin', java: 'Java',
+    apacheconf: 'Apache', css: 'CSS', xml: 'XML', rust: 'Rust', go: 'Go'
+};
 
 function loadScript(path) {
     return new Promise((resolve, reject) => {
@@ -62,7 +70,7 @@ export async function prepareCode(container) {
         wrapper.className = 'code-block-wrapper';
         const header = document.createElement('div');
         header.className = 'code-block-header';
-        header.textContent = lang;
+        header.textContent = labels[lang] ?? labels[component] ?? lang;
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'code-copy-button';
@@ -75,7 +83,8 @@ export async function prepareCode(container) {
         wrapper.append(header, pre);
     }
 
-    for (const path of ['themes/prism-tomorrow', 'plugins/line-numbers/prism-line-numbers']) {
+    // 亮色用 Prism 默认主题，暗色主题包在 prefers-color-scheme 里后置覆盖。
+    for (const path of ['themes/prism', 'themes/prism-tomorrow', 'plugins/line-numbers/prism-line-numbers']) {
         const link = document.createElement('link');
         link.rel = 'stylesheet';
         link.href = 'vendor/prism/' + path + '.min.css';
