@@ -16,7 +16,7 @@
 
 ## 文章管理
 
-建议使用 Python 3.11 或更高版本。日常发布和预览只需标准库。
+建议使用 Python 3.11 或更高版本。本地预览只需标准库；发布需要 markdown 包（`python -m pip install markdown`），用于把 Markdown 转成 RSS 全文订阅的 HTML 正文。
 
 | 操作 | 命令 |
 | --- | --- |
