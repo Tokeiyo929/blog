@@ -1,6 +1,14 @@
 {
   "posts": [
     {
+      "id": 42,
+      "title": "手动 aim 模式的操作手感",
+      "date": "2026-12-22",
+      "category": "[代码解析]",
+      "project": "炮塔大作战",
+      "link": "https://tokeiyo929.github.io/blog/post42.html"
+    },
+    {
       "id": 40,
       "title": "埋点与 AB 实验基建搭建",
       "date": "2026-12-22",
