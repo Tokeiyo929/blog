@@ -30,8 +30,13 @@
             "tags": ["douyin:1", "wechat:1"],
             "intro": "炮塔类小游戏，开启抖音官方 iOS 高性能模式。手记覆盖多层血条、图标缩放、死亡结算等战斗表现，以及构建产物与 CI 的工程链路。",
             "images": [
-                {"src": "assets/products/towercar/main.png", "alt": "关卡选择：1-雪域防线"},
-                {"src": "assets/products/towercar/battle.png", "alt": "战斗表现：战车爆炸与底部多层血条"}
+                {"src": "assets/products/towercar/stage.png", "alt": "关卡选择：1-雪域防线"},
+                {"src": "assets/products/towercar/combat.png", "alt": "战斗表现：战车推进与底部血条"},
+                {"src": "assets/products/towercar/powerup.png", "alt": "强化火力：战斗内三选一词条"},
+                {"src": "assets/products/towercar/upgrade.png", "alt": "升级：攻击、血量与暴击伤害"},
+                {"src": "assets/products/towercar/weapons.png", "alt": "武器：上阵武器与未拥有列表"},
+                {"src": "assets/products/towercar/tech.png", "alt": "科技：未解锁的科技树"},
+                {"src": "assets/products/towercar/shop.png", "alt": "商店：每日购物与免费钻石"}
             ]
         },
         {
