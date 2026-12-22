@@ -7,6 +7,35 @@
     <language>zh-CN</language>
     <lastBuildDate>Tue, 22 Dec 2026 00:00:00 +0000</lastBuildDate>
     <item>
+      <title>GameNexus 打包流水线实现</title>
+      <link>https://tokeiyo929.github.io/blog/post59.html</link>
+      <guid isPermaLink="true">https://tokeiyo929.github.io/blog/post59.html</guid>
+      <pubDate>Tue, 22 Dec 2026 00:00:00 +0000</pubDate>
+      <description>炮塔大作战 10-9 用 f5fe3ec6 一次落地 94 文件的 GameNexus 打包流水线，把渠道配置从源码替换改成构建产物注入；三天内 b4cc7f98 补上版本化环境变量与 Jenkins 单 job 调用。铁律一条：只注入产物，不改源码。</description>
+      <content:encoded>&lt;p&gt;炮塔大作战 10-9 用 &lt;code&gt;f5fe3ec6&lt;/code&gt; 一次落地 94 文件的 GameNexus 打包流水线，把渠道配置从源码替换改成构建产物注入；三天内 &lt;code&gt;b4cc7f98&lt;/code&gt; 补上版本化环境变量与 Jenkins 单 job 调用。铁律一条：只注入产物，不改源码。&lt;/p&gt;
+&lt;h2&gt;一、给每个渠道改一遍源码&lt;/h2&gt;
+&lt;p&gt;旧流程把渠道信息写死在 &lt;code&gt;assets/Root/Script/Platforms/ChannelConfig.ts&lt;/code&gt;——136 行里塞着 &lt;code&gt;ChannelBuildEnv&lt;/code&gt;、&lt;code&gt;enableGM&lt;/code&gt;、&lt;code&gt;isVestPackage&lt;/code&gt;、字节和微信两套 SDK 的 appKey。打一个渠道包，就得改这个文件、重新构建、再改回来。源码被构建流程改动后，工作区里别人的未提交改动随时可能被覆盖；出的包和不改源码的那份对不上，出问题也没法用 commit 复现。&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;f5fe3ec6&lt;/code&gt; 直接删掉 &lt;code&gt;ChannelConfig.ts&lt;/code&gt;，换成构建后往产物里注入 &lt;code&gt;globalThis.__CHANNEL_CONFIG__&lt;/code&gt;，游戏侧只读泛型读取器：&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-ts&quot;&gt;RuntimeChannelConfig.getString(&amp;quot;version&amp;quot;)
+RuntimeChannelConfig.getStringArray(&amp;quot;ads.rewardedVideoIds&amp;quot;)
+RuntimeChannelConfig.getObject(&amp;quot;sdk.internalAnalytics&amp;quot;)
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;渠道值全在 &lt;code&gt;ci/profiles/&amp;lt;channel&amp;gt;/profile.json&lt;/code&gt;，脚本里不硬编码；注入完校验，&lt;code&gt;ci/output/&amp;lt;run-id&amp;gt;/&lt;/code&gt; 下产出 &lt;code&gt;result.json&lt;/code&gt;、&lt;code&gt;artifacts.json&lt;/code&gt;、&lt;code&gt;run.log&lt;/code&gt;、&lt;code&gt;cocos.log&lt;/code&gt; 四件给 GameNexus/Jenkins 消费。被注入的 tracked 文件在跑完前恢复到原状——源码始终干净，工作区里用户自己的改动不会被冲掉。&lt;/p&gt;
+&lt;h2&gt;二、把约定写进目录结构和不变量&lt;/h2&gt;
+&lt;p&gt;&lt;code&gt;ci/run.ps1&lt;/code&gt; 只做调度，业务逻辑放 &lt;code&gt;common/&lt;/code&gt; 和 &lt;code&gt;platforms/&lt;/code&gt;；实质模块再下沉到 &lt;code&gt;common/tools/&amp;lt;tool&amp;gt;/&lt;/code&gt;、&lt;code&gt;platforms/&amp;lt;platform&amp;gt;/tools/&amp;lt;tool&amp;gt;/&lt;/code&gt;，阶段脚本只当转发器。渠道数据进 profile，上传凭证也进 profile（微信 &lt;code&gt;wechatPrivateKeyPath&lt;/code&gt;、字节 &lt;code&gt;bytedanceUploadEmail&lt;/code&gt;/&lt;code&gt;bytedanceUploadPassword&lt;/code&gt;），上传只认 &lt;code&gt;profile.uploadEnabled&lt;/code&gt; 一个开关，不加命令行跳过参数。&lt;/p&gt;
+&lt;p&gt;10-12 的 merge &lt;code&gt;8829c015&lt;/code&gt; 把 &lt;code&gt;codex/gamenexus-ci-build-flow&lt;/code&gt; 这条线并进主分支，10-13 的 &lt;code&gt;b4cc7f98&lt;/code&gt; 补两处关键约束。一是 Cocos 路径只认与 &lt;code&gt;profile.cocosCreatorVersion&lt;/code&gt; 匹配的版本化变量（&lt;code&gt;COCOS_CREATOR_2_4_11&lt;/code&gt;），缺失或无效直接失败，不加通用兜底；查找工具 &lt;code&gt;ci/tools/find-cocos-creator.ps1&lt;/code&gt; 单独放在流水线外，不被 &lt;code&gt;run.ps1&lt;/code&gt; 调用。二是 Jenkins 走单个参数化 job，&lt;code&gt;PLATFORM&lt;/code&gt; 选择参数传给拉 profile 和打包两步，不再一个平台建一个 job。&lt;/p&gt;
+&lt;h2&gt;三、产物注入不是我们发明的&lt;/h2&gt;
+&lt;p&gt;12-factor 的 build/release/run 章节写得直白：三个阶段严格分离，release 是「build + config」的合成物，一旦生成就不可变；运行时改代码没法回传构建阶段，所以不允许。我们的 &lt;code&gt;ci/output/&amp;lt;run-id&amp;gt;&lt;/code&gt; 就是 release——渠道配置在构建后注入产物，而不是回头修改源码，和这条原则同构。&lt;/p&gt;
+&lt;p&gt;GitLab CI 的 job artifacts 是另一个现成对照：官方文档定义它是作业输出的文件和目录归档，可包含 build output 和报告文件，后续作业取的是这份产物副本，不是源码改动。我们那四件 JSON/日志契约走的是同一条路——把构建结果和元信息当产物传递，让 Jenkins 消费产物而不是读源码。&lt;/p&gt;
+&lt;h2&gt;心得&lt;/h2&gt;
+&lt;p&gt;这套流水线最硬的约束是「不碰源码」，其余规则都围着它转：渠道值进 profile、注入放构建后、tracked 文件跑完恢复、Cocos 路径严格失败而不兜底。兜底最危险——版本变量随便找个 Cocos、本地 fallback 悄悄顶上，打包当场能过，出的包却和 profile 声明的对不上。版本变量缺失或无效时直接失败，不出包。&lt;/p&gt;
+&lt;h2&gt;参考&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;a href=&quot;https://12factor.net/build-release-run&quot;&gt;The Twelve-Factor App — Build, release, run&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://docs.gitlab.com/ee/ci/jobs/job_artifacts/&quot;&gt;GitLab CI job artifacts&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;</content:encoded>
+    </item>
+    <item>
       <title>Cocos 组件菜单规范</title>
       <link>https://tokeiyo929.github.io/blog/post58.html</link>
       <guid isPermaLink="true">https://tokeiyo929.github.io/blog/post58.html</guid>
