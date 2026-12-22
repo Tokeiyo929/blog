@@ -1,6 +1,14 @@
 {
   "posts": [
     {
+      "id": 38,
+      "title": "分版本埋点实现",
+      "date": "2026-12-22",
+      "category": "[代码解析]",
+      "project": "炮塔大作战",
+      "link": "https://tokeiyo929.github.io/blog/post38.html"
+    },
+    {
       "id": 36,
       "title": "Boss 逐关成长表实现",
       "date": "2026-12-22",
