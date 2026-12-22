@@ -45,7 +45,7 @@
 | `assets/js/section-nav.js` | 首页产品目录与文章目录共用的锚点、焦点和键盘操作 |
 | `assets/css/` | 公共样式 site.css 和各页面样式 |
 | `templates/post.html`、`create_post.py` | 文章模板与生成工具，避免逐篇手改 HTML |
-| `publishing/` | 文件写入、RSS 生成和可选的产品预览图生成 |
+| `publishing/` | 文件写入、RSS 与站点地图生成和可选的产品预览图生成 |
 | `assets/js/post.js`、`assets/js/reading.js` | Markdown 渲染和清理、章节目录、锚点与阅读位置 |
 | `assets/js/code.js` | 代码复制和 Prism 语言按需加载 |
 | `assets/js/annotate.js`、`annotation-ranges.js`、`annotation-store.js` | 依次处理批注交互、文本范围、存储和可选同步 |
@@ -67,6 +67,7 @@ python tests/browser_checks.py -v
 
 - [PhotoSwipe 手势](https://github.com/dimsemenov/PhotoSwipe/blob/v5.4.4/src/js/gestures/drag-handler.js) 和 [键盘操作](https://github.com/dimsemenov/PhotoSwipe/blob/v5.4.4/src/js/keyboard.js) 的切图与焦点恢复。本站用原生对话框和指针事件实现。
 - [Pelican 订阅生成](https://github.com/getpelican/pelican/blob/4.11.0/pelican/writers.py) 将文章数据和订阅输出分离的做法。
+- [Pelican 站点地图插件](https://github.com/pelican-plugins/sitemap) 的 XML 站点地图输出：首页加文章页各占一个 url，lastmod 取文章日期。
 - [VitePress 路由](https://github.com/vuejs/vitepress/blob/v1.6.4/src/client/app/router.ts) 的键盘操作与滚动位置恢复。
 - [VitePress 章节目录](https://github.com/vuejs/vitepress/blob/v1.6.4/src/client/theme-default/components/VPLocalNavOutlineDropdown.vue) 的目录开关、外部点击关闭和回到顶部。
 - [VueUse useStorage](https://github.com/vueuse/vueuse/blob/v13.9.0/packages/core/useStorage/index.ts) 的跨标签页存储事件过滤和错误处理。

@@ -10,6 +10,8 @@ from unittest.mock import patch
 
 import create_post as blog
 
+SM_NS = '{http://www.sitemaps.org/schemas/sitemap/0.9}'
+
 
 class PublishTests(unittest.TestCase):
     def setUp(self):
@@ -114,21 +116,33 @@ class PublishTests(unittest.TestCase):
         self.assertIn('<title>A</title>', rss)
         self.assertIn(f'<link>{blog.SITE_URL}post1.html</link>', rss)
         self.assertIn('<description>第一段</description>', rss)
+        sitemap = blog.SITEMAP.read_text('utf-8')
+        self.assertIn('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">', sitemap)
+        self.assertIn(f'<loc>{blog.SITE_URL}</loc>', sitemap)
+        self.assertIn(f'<loc>{blog.SITE_URL}post1.html</loc>', sitemap)
         Path('post2.md').write_text('---\ntitle: C & D\n---\n新文章', 'utf-8')
         blog.publish(Path('post2.md'))
         rss = blog.RSS.read_text('utf-8')
         self.assertEqual(rss.count('<item>'), 2)
         self.assertIn('<title>C &amp; D</title>', rss)
         blog.RSS.unlink()
+        blog.SITEMAP.unlink()
         blog.rebuild()
         self.assertEqual(rss.count('<item>'), blog.RSS.read_text('utf-8').count('<item>'))
+        self.assertEqual(len(ET.parse(blog.SITEMAP).findall(f'{SM_NS}url')), 3)
         with patch('builtins.input', side_effect=['2', 'y']):
             blog.delete_post(blog.load_posts_config())
         items = ET.parse(blog.RSS).findall('channel/item')
         self.assertEqual([item.findtext('title') for item in items], ['A'])
+        urls = ET.parse(blog.SITEMAP).findall(f'{SM_NS}url')
+        self.assertEqual([url.findtext(f'{SM_NS}loc') for url in urls],
+                         [blog.SITE_URL, f'{blog.SITE_URL}post1.html'])
         with patch('builtins.input', side_effect=['1', 'y']):
             blog.delete_post(blog.load_posts_config())
         self.assertEqual(ET.parse(blog.RSS).findall('channel/item'), [])
+        urls = ET.parse(blog.SITEMAP).findall(f'{SM_NS}url')
+        self.assertEqual(len(urls), 1)
+        self.assertEqual(urls[0].findtext(f'{SM_NS}lastmod'), None)
 
     def test_rebuild_reads_each_source_once_and_skips_fenced_examples(self):
         for i, fence in enumerate(('~~~', '```'), start=1):
@@ -143,12 +157,13 @@ class PublishTests(unittest.TestCase):
     def test_failure_before_publish_keeps_feed_and_catalog(self):
         Path('post1.md').write_text('旧文章', 'utf-8')
         blog.rebuild()
-        before = (blog.CONFIG.read_bytes(), blog.RSS.read_bytes())
+        before = (blog.CONFIG.read_bytes(), blog.RSS.read_bytes(), blog.SITEMAP.read_bytes())
         Path('post1.md').unlink()
         Path('draft.md').write_text('新文章', 'utf-8')
         with self.assertRaises(FileNotFoundError):
             blog.publish(Path('draft.md'))
-        self.assertEqual(before, (blog.CONFIG.read_bytes(), blog.RSS.read_bytes()))
+        self.assertEqual(before, (blog.CONFIG.read_bytes(), blog.RSS.read_bytes(),
+                                  blog.SITEMAP.read_bytes()))
         self.assertFalse(Path('post2.md').exists())
         self.assertFalse(Path('post2.html').exists())
 

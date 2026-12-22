@@ -13,10 +13,12 @@ from string import Template
 
 from publishing import PRODUCTS, write_file
 from publishing.feed import SITE_URL, render_feed
+from publishing.sitemap import render_sitemap
 
 ROOT = Path(__file__).resolve().parent
 CONFIG = Path('posts-config.json')
 RSS = Path('rss.xml')
+SITEMAP = Path('sitemap.xml')
 MAX_ID = 2**53 - 1  # 与浏览器 Number.isSafeInteger 一致
 TEMPLATE = Template((ROOT / 'templates/post.html').read_text(encoding='utf-8'))
 POST_NAME = re.compile(r'post([1-9]\d*)\.(?:html|md)')
@@ -165,9 +167,11 @@ def write_outputs(config, outputs, bodies=None):
     posts = config['posts']
     posts.sort(key=lambda post: (post['date'], post['id']), reverse=True)
     feed = render_rss(posts, bodies)
+    sitemap = render_sitemap(posts)
     for path, data in outputs:
         write_file(path, data)
     write_file(RSS, feed)
+    write_file(SITEMAP, sitemap)
     save_config(config)
 
 
