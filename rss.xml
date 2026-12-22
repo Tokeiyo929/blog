@@ -7,6 +7,43 @@
     <language>zh-CN</language>
     <lastBuildDate>Tue, 22 Dec 2026 00:00:00 +0000</lastBuildDate>
     <item>
+      <title>战斗模拟器的确定性改造</title>
+      <link>https://tokeiyo929.github.io/blog/post63.html</link>
+      <guid isPermaLink="true">https://tokeiyo929.github.io/blog/post63.html</guid>
+      <pubDate>Tue, 22 Dec 2026 00:00:00 +0000</pubDate>
+      <description>炮塔大作战 7-21 的 5ec5db55 把整场战斗搬进终端模拟器，三天后 cb8b3836 补上战斗专用随机源和帧级日志，同 seed 才真正跑出同一局。此后调关卡节奏不再靠真人试玩：批量 seed 采样，看通关率和 P50/P90。</description>
+      <content:encoded>&lt;p&gt;炮塔大作战 7-21 的 &lt;code&gt;5ec5db55&lt;/code&gt; 把整场战斗搬进终端模拟器，三天后 &lt;code&gt;cb8b3836&lt;/code&gt; 补上战斗专用随机源和帧级日志，同 seed 才真正跑出同一局。此后调关卡节奏不再靠真人试玩：批量 seed 采样，看通关率和 P50/P90。&lt;/p&gt;
+&lt;h2&gt;一、一局一个样，问题没法归因&lt;/h2&gt;
+&lt;p&gt;模拟器出现之前，关卡节奏靠真机试玩来调。慢不算大事，跑一章十几分钟，验证一处改动至少再跑一遍；真正麻烦的是同样操作打两局，结果不一样。查了根因，随机数是共享的——&lt;code&gt;RandomUtil&lt;/code&gt; 是静态单例，战斗规则和 UI、表现层消费同一条随机流，表现层每抛一个随机数，战斗的骰子就跟着偏一次。一局战斗从第一帧起就不可复现，玩家反馈&quot;第 3 小关太拖&quot;，你自己再打一遍可能根本遇不到。&lt;/p&gt;
+&lt;p&gt;7-21 的 &lt;code&gt;5ec5db55&lt;/code&gt; 是全仓最大的单提交（171 文件，+25613/-20360），重构怪物行为与地形系统的同时，新建了 &lt;code&gt;packages/combat_simulator&lt;/code&gt;。模拟器不做自己的战斗——它直接 import 游戏里那个 &lt;code&gt;CombatWorld&lt;/code&gt;，吃同一份 &lt;code&gt;StaticData&lt;/code&gt; JSON，在终端里把整章从头打到尾。首版 19 个文件，到今天长成 187 个。&lt;/p&gt;
+&lt;h2&gt;二、同一场战斗，先让它可复现&lt;/h2&gt;
+&lt;p&gt;终端跑通了，新问题跟着来：模拟器的结果和真机对不上。&lt;code&gt;cb8b3836&lt;/code&gt;（30 文件，+986/-711）就是为此而来，提交信息写着&quot;战斗倍速同步成一种结果，统一随机数，添加日志系统&quot;。&lt;/p&gt;
+&lt;p&gt;随机数是第一刀。新建 &lt;code&gt;CombatRandom&lt;/code&gt;，战斗规则专用，由 &lt;code&gt;CombatWorld&lt;/code&gt; 按 &lt;code&gt;config.randomSeed&lt;/code&gt; 重置：&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-ts&quot;&gt;export default class CombatRandom {
+    private static stream: RandomUtil = new RandomUtil();
+    public static reset(seed?: number): void {
+        CombatRandom.stream.reset(seed);
+    }
+    public static random(): number {
+        return CombatRandom.stream.random();
+    }
+}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;暴击、弹道散布这类影响战斗结果的随机全部换成走这条专用流；表现和 UI 继续用原来的 &lt;code&gt;MathUtil&lt;/code&gt;/&lt;code&gt;RandomUtil&lt;/code&gt;，两条流互不干扰。顺带把旧 &lt;code&gt;RandomUtil&lt;/code&gt; 的静态种子改成实例字段——全局只有一个种子的写法正是污染源头。规范同步写进 CLAUDE.md：战斗随机禁用 &lt;code&gt;Math.random()&lt;/code&gt;，支持 URL 带 &lt;code&gt;CombatSeed&lt;/code&gt; 参数复现现场。&lt;/p&gt;
+&lt;p&gt;另一个改动是日志。&lt;code&gt;CombatBattleLogger&lt;/code&gt; 挂在 Bridge 层，每帧记录请求的 dt、实际执行的 dt、暂停状态和全部输入——倍速、暂停这些会改变战斗路径的因素，全部落在日志里可查。真机一局和模拟器同 seed 一局，逐帧对比就能验证&quot;一种结果&quot;是不是成立。&lt;/p&gt;
+&lt;h2&gt;三、批量 seed 就是采样实验&lt;/h2&gt;
+&lt;p&gt;确定性立住之后，模拟器的用法变成了固定流程，写进了 skill：先单 seed 看完整过程，再批量 10 个 seed 看统计——通关率、P50/P90 体验时长、失败与超时分布。&lt;code&gt;CombatSimulationService&lt;/code&gt; 里的 &lt;code&gt;percentile()&lt;/code&gt; 算这些分位数；&lt;code&gt;CombatDiagnosisAnalyzer&lt;/code&gt; 按固定标准归类问题：小关前过渡超 20 秒算空窗过长，战斗时间长但承伤峰值低算低压拖时，单点承伤显著冒尖算压力突刺，单个 Boss 承伤占比长期超六成算压力集中。肉鸽选卡对节奏的影响也有专门的 &lt;code&gt;RogueSelectionSimulator&lt;/code&gt;。要看真实玩家数值，&lt;code&gt;LocalStorageCdpClient&lt;/code&gt; 走 CDP 从 Creator 预览的 localStorage 读真实档案进来，不用默认档案凑数。&lt;/p&gt;
+&lt;p&gt;这套流程的数学骨架不是新东西。Wikipedia 对蒙特卡洛方法的定义：基于&quot;repeated random sampling for obtaining numerical results&quot;，核心思想是&quot;用随机性解决本质确定性的问题&quot;——每个 seed 是一次采样，通关率和分位数就是样本统计量，seed 够多，统计量就趋近真实值。模拟器一次跑十个 seed 出一份 P90，对应试玩时代十个下午的手工采样。&lt;/p&gt;
+&lt;p&gt;帧级日志对应的也是老办法。Record and replay debugging 在调试器词条里又叫&quot;software flight recording&quot;：把执行过程捕获存盘，事后回放，专治&quot;intermittent, non-deterministic, and other hard-to-reproduce defects&quot;。&lt;code&gt;CombatBattleLogger&lt;/code&gt; 记录的 dt 与输入序列就是这份飞行记录——线上出现&quot;这一局不对劲&quot;，拿 URL 里的 CombatSeed 重放同一局，逐步对日志。&lt;/p&gt;
+&lt;h2&gt;心得&lt;/h2&gt;
+&lt;p&gt;顺序只能是先修可复现，再谈统计——同 seed 同结果之前，批量采样和分位数都没有意义。&lt;code&gt;cb8b3836&lt;/code&gt; 修的是地基：把&quot;每次骰子结果一样&quot;从运气变成配置项。&lt;/p&gt;
+&lt;h2&gt;参考&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;a href=&quot;https://en.wikipedia.org/wiki/Monte_Carlo_method&quot;&gt;Wikipedia — Monte Carlo method&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://en.wikipedia.org/wiki/Reverse_debugging&quot;&gt;Wikipedia — Debugger (Record and replay debugging)&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;</content:encoded>
+    </item>
+    <item>
       <title>战斗逻辑与渲染的三层分离</title>
       <link>https://tokeiyo929.github.io/blog/post62.html</link>
       <guid isPermaLink="true">https://tokeiyo929.github.io/blog/post62.html</guid>
