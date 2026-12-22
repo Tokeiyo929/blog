@@ -12,12 +12,12 @@
     align-items: center;
     justify-content: space-between;
     padding-block: 7px;
-    background: var(--art-paper-soft);
+    background: var(--bg-soft);
 }
 
 .side-back, .outline summary {
     padding: 8px 6px;
-    color: var(--art-plum);
+    color: var(--accent);
     text-decoration: none;
     cursor: pointer;
 }
@@ -33,9 +33,9 @@
     overflow: auto;
     overscroll-behavior: contain;
     padding: 8px;
-    border: 1px solid var(--art-line);
-    border-radius: var(--art-radius);
-    background: var(--art-paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--bg);
     box-shadow: 0 8px 24px rgb(0 0 0 / 10%);
 }
 
@@ -48,13 +48,11 @@
 
 .outline-links .subheading { padding-left: 28px; font-size: 0.92rem; }
 .outline-links a:hover, .outline-links [aria-current] {
-    background: var(--art-paper-soft);
-    color: var(--art-plum);
+    background: var(--bg-soft);
+    color: var(--accent);
 }
 .outline-links [aria-current] { font-weight: bold; }
 .outline-links a:focus-visible { outline-offset: -3px; }
-
-html { scroll-padding-top: 4.25rem; }
 
 .article-header { padding: 20px clamp(18px, 4vw, 44px); }
 
@@ -71,7 +69,7 @@ html { scroll-padding-top: 4.25rem; }
     flex-wrap: wrap;
     gap: 8px 18px;
     margin-top: 12px;
-    color: var(--art-muted);
+    color: var(--muted);
 }
 
 .markdown-content {
@@ -92,18 +90,18 @@ html { scroll-padding-top: 4.25rem; }
 .markdown-content > :last-child { margin-bottom: 0; }
 .markdown-content img { max-width: 100%; height: auto; }
 .markdown-content :is(ul,ol) { padding-left: 1.6em; }
-.markdown-content a { color: var(--art-plum); }
+.markdown-content a { color: var(--accent); }
 
 .markdown-content blockquote {
     margin-inline: 0;
     padding: 0.1em 1em;
-    border-left: 4px solid var(--art-line);
-    background: var(--art-paper-soft);
+    border-left: 4px solid var(--line);
+    background: var(--bg-soft);
 }
 
 .markdown-content code:not(pre code) {
-    background: var(--art-paper-soft);
-    color: var(--art-plum);
+    background: var(--bg-soft);
+    color: var(--accent);
     padding: 0.1em 0.25em;
     border-radius: 4px;
 }
@@ -119,20 +117,20 @@ html { scroll-padding-top: 4.25rem; }
 
 .markdown-content th,
 .markdown-content td {
-    border: 1px solid var(--art-line);
+    border: 1px solid var(--line);
     padding: 0.55em 0.9em;
     text-align: left;
     vertical-align: top;
 }
 
 .markdown-content th {
-    background: oklch(93.5% 0.012 84);
+    background: var(--bg-soft);
     font-weight: 700;
     white-space: nowrap;
 }
 
 .markdown-content tr:nth-child(even) td {
-    background: oklch(96.5% 0.008 86);
+    background: var(--bg-soft);
 }
 
 .code-block-wrapper {
@@ -164,7 +162,7 @@ html { scroll-padding-top: 4.25rem; }
 }
 
 .code-copy-button:hover {
-    background: var(--art-rust);
+    background: var(--accent);
 }
 
 .markdown-content pre[class*='language-'] {
@@ -177,8 +175,8 @@ html { scroll-padding-top: 4.25rem; }
 
 /* ---------- 选字批注 ---------- */
 .text-anno {
-    background: oklch(95% 0.065 100);
-    box-shadow: inset 0 -1.5px 0 oklch(80% 0.09 85);
+    background: var(--accent-soft);
+    box-shadow: inset 0 -1.5px 0 var(--accent);
     border-radius: 2px;
     padding: 1px 0;
     color: inherit;
@@ -187,11 +185,11 @@ html { scroll-padding-top: 4.25rem; }
 }
 
 .text-anno:hover {
-    background: oklch(91% 0.085 100);
+    background: var(--accent-soft);
 }
 
 .markdown-content pre .text-anno {
-    background: oklch(72% 0.09 95 / 0.38);
+    background: var(--accent-soft);
     box-shadow: none;
 }
 
@@ -199,17 +197,17 @@ html { scroll-padding-top: 4.25rem; }
     position: fixed;
     margin: 0;
     inset: auto;
-    color: var(--art-ink);
+    color: var(--fg);
     z-index: 1000;
     max-width: min(300px, 100vw - 16px);
     max-height: calc(100dvh - 16px);
     overflow: auto;
     overflow-wrap: anywhere;
     padding: 10px 12px;
-    border: 1px solid var(--art-line);
+    border: 1px solid var(--line);
     border-radius: 10px;
-    background: var(--art-paper);
-    box-shadow: 0 8px 28px oklch(22% 0.015 260 / 0.18);
+    background: var(--bg);
+    box-shadow: var(--shadow);
     font-size: 0.92rem;
 }
 
@@ -217,7 +215,7 @@ html { scroll-padding-top: 4.25rem; }
     padding: 2px 4px;
     border: none;
     background: none;
-    color: var(--art-plum);
+    color: var(--accent);
     font: inherit;
     font-weight: 600;
 }
@@ -232,17 +230,17 @@ html { scroll-padding-top: 4.25rem; }
     width: 100%;
     min-height: 72px;
     padding: 8px 10px;
-    border: 1px solid var(--art-line);
+    border: 1px solid var(--line);
     border-radius: 8px;
-    background: var(--art-paper);
-    color: var(--art-ink);
+    background: var(--bg);
+    color: var(--fg);
     font: inherit;
     line-height: 1.5;
     resize: vertical;
 }
 
 .anno-input:focus {
-    outline: 2px solid var(--art-plum);
+    outline: 2px solid var(--accent);
     outline-offset: -1px;
 }
 
@@ -265,16 +263,16 @@ dialog.anno-pop button {
 }
 
 .anno-save {
-    border: 1px solid var(--art-plum);
-    background: var(--art-plum);
-    color: var(--art-paper);
+    border: 1px solid var(--accent);
+    background: var(--accent);
+    color: var(--bg);
 }
 
 .anno-cancel,
 .anno-del {
-    border: 1px solid var(--art-line);
+    border: 1px solid var(--line);
     background: transparent;
-    color: var(--art-ink);
+    color: var(--fg);
 }
 
 .anno-del:hover {
@@ -283,14 +281,14 @@ dialog.anno-pop button {
 }
 
 .anno-note {
-    color: var(--art-ink);
+    color: var(--fg);
     line-height: 1.6;
     white-space: pre-wrap;
 }
 
 .anno-date {
     margin-top: 6px;
-    color: var(--art-muted);
+    color: var(--muted);
     font-size: 0.78rem;
 }
 
@@ -308,8 +306,8 @@ dialog.anno-pop button {
     text-decoration: none;
 }
 
-.post-nav-link:hover { border-color: var(--art-rust); }
-.post-nav-link small { color: var(--art-muted); }
+.post-nav-link:hover { border-color: var(--accent); }
+.post-nav-link small { color: var(--muted); }
 .post-nav-link strong { font-family: var(--heading); line-height: 1.4; }
 .post-nav-link[rel="next"] { text-align: right; grid-column: 2; }
 

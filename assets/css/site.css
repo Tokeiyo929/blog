@@ -1,31 +1,57 @@
+/* 设计令牌：中性灰 + 单一蓝灰强调色，prefers-color-scheme 自动亮暗双主题 */
 :root {
-    --art-ink: oklch(22% 0.015 260);
-    --art-plum: oklch(46% 0.13 255);
-    --art-rust: oklch(50% 0.14 255);
-    --art-paper: oklch(98.6% 0.006 86);
-    --art-paper-soft: oklch(94.5% 0.013 84);
-    --art-line: oklch(35% 0.02 80 / 0.32);
-    --art-muted: oklch(45% 0.02 80);
-    --art-radius: 12px;
-    --heading: "STKaiti", "KaiTi", "Songti SC", Georgia, serif;
+    --bg: oklch(98.5% 0.004 255);
+    --bg-soft: oklch(96.3% 0.006 255);
+    --fg: oklch(24% 0.012 255);
+    --muted: oklch(51% 0.012 255);
+    --line: oklch(24% 0.012 255 / 0.14);
+    --accent: oklch(46% 0.08 250);
+    --accent-soft: oklch(46% 0.08 250 / 0.12);
+    --shadow: 0 8px 24px oklch(24% 0.012 255 / 0.12);
+    --radius: 10px;
+    --radius-sm: 6px;
+    --header-h: 60px;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+        "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    --font-mono: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+    color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg: oklch(18% 0.012 255);
+        --bg-soft: oklch(23% 0.012 255);
+        --fg: oklch(91% 0.006 255);
+        --muted: oklch(68% 0.01 255);
+        --line: oklch(92% 0.006 255 / 0.16);
+        --accent: oklch(74% 0.09 250);
+        --accent-soft: oklch(74% 0.09 250 / 0.18);
+        --shadow: 0 8px 24px oklch(5% 0 0 / 0.45);
+        color-scheme: dark;
+    }
 }
 
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
 
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: calc(var(--header-h) + 16px);
+}
+
 body {
     margin: 0;
     min-height: 100vh;
-    background: var(--art-paper-soft);
-    color: var(--art-ink);
-    font-family: "Aptos", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-sans);
     line-height: 1.72;
 }
 
 a { color: inherit; text-underline-offset: 0.18em; }
 button, input, textarea { font: inherit; }
 button { cursor: pointer; }
-:focus-visible { outline: 3px solid var(--art-plum); outline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .shell, .container {
     width: min(1180px, 100% - clamp(24px, 6vw, 88px));
@@ -34,62 +60,59 @@ button { cursor: pointer; }
 
 .site-header a, .shell a { text-decoration: none; }
 .shell :is(h1, h2, h3, p) { margin: 0; }
-main.shell { padding-block: clamp(24px, 4vw, 50px) clamp(60px, 8vw, 108px); }
+main.shell { padding-block: clamp(28px, 4vw, 48px) clamp(60px, 8vw, 108px); }
 
-.project-tag, .product-tag {
-    padding: 2px 9px;
-    border: 1px solid var(--art-line);
-    border-radius: 999px;
-    background: var(--art-paper-soft);
-    color: var(--art-ink);
-    font-size: 0.8rem;
-}
-
+/* 吸顶站点头部：全站统一高度，滚动锚定用 --header-h */
 .site-header {
     position: sticky;
     top: 0;
     z-index: 10;
-    border-bottom: 1px solid var(--art-line);
-    background: var(--art-paper);
+    border-bottom: 1px solid var(--line);
+    background: var(--bg);
 }
 
 .header-inner {
-    min-height: 78px;
+    min-height: var(--header-h);
     display: flex;
     align-items: center;
-    gap: 22px;
+    gap: 20px;
 }
 
 .brand h1 {
-    font-family: var(--heading);
-    font-size: clamp(1.2rem, 1vw + 0.95rem, 1.8rem);
+    font-size: 1.12rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
     white-space: nowrap;
 }
 
 .site-nav {
     display: flex;
     align-items: center;
-    gap: 20px;
-    font-size: 0.95rem;
-    letter-spacing: 0.04em;
+    gap: 18px;
+    font-size: 0.92rem;
 }
 
-.site-nav a { padding-block: 8px; color: var(--art-muted); }
-.site-nav a:hover { color: var(--art-ink); }
-.site-nav a[aria-current="page"] { color: var(--art-ink); font-weight: 600; }
+.site-nav a { padding-block: 6px; color: var(--muted); }
+.site-nav a:hover { color: var(--fg); }
+.site-nav a[aria-current="page"] { color: var(--fg); font-weight: 600; }
 
-.shell .result-count { color: var(--art-muted); font-size: 0.9rem; margin-bottom: 20px; }
-.site-footer { text-align: center; color: var(--art-muted); font-size: 0.85rem; padding-bottom: 40px; }
+.shell .result-count { color: var(--muted); font-size: 0.9rem; margin-bottom: 20px; }
+.site-footer { text-align: center; color: var(--muted); font-size: 0.85rem; padding-bottom: 40px; }
 
-@media (max-width: 640px) {
-    .header-inner { min-height: 0; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 10px 0 12px; }
+.project-tag, .product-tag {
+    padding: 2px 9px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--bg-soft);
+    color: var(--muted);
+    font-size: 0.8rem;
 }
 
 .post-card, .empty-state, .product, .article-header, .markdown-content,
 .loading-indicator, .error-container, .post-nav-link {
-    border: 1px solid var(--art-line);
-    border-radius: var(--art-radius);
-    background: var(--art-paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--bg);
 }
 
 .loading-indicator, .error-container, .empty-state {
@@ -97,13 +120,15 @@ main.shell { padding-block: clamp(24px, 4vw, 50px) clamp(60px, 8vw, 108px); }
     text-align: center;
 }
 
-#retry-load {
-    padding: 8px 18px;
-    background: var(--art-plum);
-    color: white;
-    border: none;
-    border-radius: 6px;
+.button {
+    padding: 7px 18px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--bg-soft);
+    color: var(--fg);
 }
+
+.button:hover { border-color: var(--accent); color: var(--accent); }
 
 .visually-hidden {
     position: absolute;
@@ -114,7 +139,12 @@ main.shell { padding-block: clamp(24px, 4vw, 50px) clamp(60px, 8vw, 108px); }
     white-space: nowrap;
 }
 
+@media (max-width: 959px) {
+    main.shell { padding-block: 24px 72px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
     *, *::before, *::after {
         scroll-behavior: auto !important;
         animation-duration: 0.001ms !important;
