@@ -7,6 +7,85 @@
     <language>zh-CN</language>
     <lastBuildDate>Tue, 22 Dec 2026 00:00:00 +0000</lastBuildDate>
     <item>
+      <title>UI 换皮原位接入</title>
+      <link>https://tokeiyo929.github.io/blog/post60.html</link>
+      <guid isPermaLink="true">https://tokeiyo929.github.io/blog/post60.html</guid>
+      <pubDate>Tue, 22 Dec 2026 00:00:00 +0000</pubDate>
+      <description>《兽人》（Horde Gates）钢金换皮共 121 张贴图、1,951 处引用。新图原位替换，保留 GUID；九切、PPU 收回 Sprite 与 RectTransform，PNG 逐张登记。</description>
+      <content:encoded>&lt;p&gt;《兽人》（Horde Gates）钢金换皮共 121 张贴图、1,951 处引用。新图原位替换，保留 GUID；九切、PPU 收回 Sprite 与 RectTransform，PNG 逐张登记。&lt;/p&gt;
+&lt;h2&gt;一、从生图到原位：三次被 bug 逼回来的决定&lt;/h2&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;版本&lt;/th&gt;
+&lt;th&gt;当时怎么做&lt;/th&gt;
+&lt;th&gt;当时为什么合理&lt;/th&gt;
+&lt;th&gt;逼着改的 bug&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;code&gt;306279b5&lt;/code&gt;&lt;/td&gt;
+&lt;td&gt;钢金皮肤生成到新目录，注册表 27 个资产、692 行&lt;/td&gt;
+&lt;td&gt;新风格配新文件，原图一根不动&lt;/td&gt;
+&lt;td&gt;引用和动态路径要跟着搬，535 处共享边框的消费者没人敢逐个确认&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;code&gt;e3ce4be1&lt;/code&gt;&lt;/td&gt;
+&lt;td&gt;改成原位替换，注册表压到 9 个资产、257 行&lt;/td&gt;
+&lt;td&gt;路径、GUID、fileID 都不动，Prefab 绑定自然活着&lt;/td&gt;
+&lt;td&gt;老切线还留在图里，&lt;code&gt;cad11100&lt;/code&gt; 只能在 23 个文件里拿 PPUM 找补&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;code&gt;2f7ab8dc&lt;/code&gt;&lt;/td&gt;
+&lt;td&gt;83 处 &lt;code&gt;m_PixelsPerUnitMultiplier: 2.6374998&lt;/code&gt; 归 1，涉及 80 个文件&lt;/td&gt;
+&lt;td&gt;一张圆角图给不同控件用，乘数看起来是最省事的旋钮&lt;/td&gt;
+&lt;td&gt;同一个 Sprite 在宽窄尺寸和重建工具里算出不同圆角，静态改完还会被作者工具写回&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;p&gt;九切也绕了一圈。&lt;code&gt;frame.png&lt;/code&gt; 只有 72×72，22 像素边线吃掉 44 像素，中间只剩 28 像素可拉伸；&lt;code&gt;e6ca59bb&lt;/code&gt; 先把 border 收到 10，&lt;code&gt;4dad10ab&lt;/code&gt; 再收到 5。这张图在注册表里挂着 535 处引用、43 个消费者，border 一改，这些引用全得跟着重算。&lt;/p&gt;
+&lt;h2&gt;二、终版把身份和几何分开管&lt;/h2&gt;
+&lt;p&gt;终版只做原位替换，像素换掉，GUID 和路径不动。&lt;code&gt;ui-workspace/reskin/registry.json&lt;/code&gt; 里每个 accepted 资产都记着正式路径、GUID、local fileID、真实尺寸、border、PPU 和 consumerCount，做到 121 条、全部 &lt;code&gt;integration: in-place&lt;/code&gt;。&lt;code&gt;frame&lt;/code&gt; 这条就是 72×72、border 5、535 处引用：&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-json&quot;&gt;{
+  &amp;quot;assetId&amp;quot;: &amp;quot;frame&amp;quot;,
+  &amp;quot;guid&amp;quot;: &amp;quot;62a85c7a98f8ede44b8b701cd5cad237&amp;quot;,
+  &amp;quot;size&amp;quot;: [72, 72],
+  &amp;quot;spriteBorder&amp;quot;: [5, 5, 5, 5],
+  &amp;quot;integration&amp;quot;: &amp;quot;in-place&amp;quot;,
+  &amp;quot;referenceCount&amp;quot;: 535,
+  &amp;quot;consumerCount&amp;quot;: 43
+}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Sprite 导入 PPU 沿用原值（这张是 100），UI &lt;code&gt;Image.pixelsPerUnitMultiplier&lt;/code&gt; 固定为 1，显示尺寸只由 RectTransform 的 Width/Height 决定。这条规则写进了 &lt;code&gt;.codex/skills/unity-ui-reskin/SKILL.md&lt;/code&gt; 和 &lt;code&gt;references/acceptance.md&lt;/code&gt;，验收时 Prefab 和 Play Mode 都要逐项查，不然下一批又把乘数调回去。&lt;/p&gt;
+&lt;p&gt;过了注册表还不算完，还得过消费者和整页两关。一张图放进这 43 个消费者里未必都合格；整页不保真，也不等于每张图都要重做。角色、皮肤、装备默认 &lt;code&gt;retained-original&lt;/code&gt;，&lt;code&gt;notes/original-image-coverage.tsv&lt;/code&gt; 把 311 张源图逐张登记（195 张 retained、42 张 sequence-frame、59 张 restored-original-file），原图回退算未完成项，不冒充新 UI 已完成。&lt;/p&gt;
+&lt;p&gt;CI 再把&quot;原始尺寸不许被压缩&quot;钉进代码。&lt;code&gt;ci/horderush/GameNexusTextureCompression.cs&lt;/code&gt; 把序列帧、UI 和四类图标排除在 maxTextureSize 之外，只让其他纹理走统一压缩：&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-csharp&quot;&gt;// Preserve the authored dimensions of sequence strips, UI sheets, and collection icons.
+pixelAtlases.UnionWith(buildAssets.Where(path =&amp;gt;
+    path.StartsWith(&amp;quot;Assets/Handoff/Sequence/&amp;quot;, StringComparison.Ordinal) ||
+    path.StartsWith(&amp;quot;Assets/Handoff/UI/&amp;quot;, StringComparison.Ordinal) ||
+    path.StartsWith(&amp;quot;Assets/Handoff/Icon/IconHero/&amp;quot;, StringComparison.Ordinal) ||
+    path.StartsWith(&amp;quot;Assets/Handoff/Icon/IconUnit/&amp;quot;, StringComparison.Ordinal) ||
+    path.StartsWith(&amp;quot;Assets/Handoff/Icon/IconSkill/&amp;quot;, StringComparison.Ordinal) ||
+    path.StartsWith(&amp;quot;Assets/Handoff/Icon/IconTower/&amp;quot;, StringComparison.Ordinal)));
+int MaxSize(AssetImporter importer) =&amp;gt; pixelAtlases.Contains(importer.assetPath)
+    ? DefaultSize(importer) : Math.Min(size, DefaultSize(importer));
+&lt;/code&gt;&lt;/pre&gt;
+&lt;h2&gt;三、成熟方案也给的是同一条路&lt;/h2&gt;
+&lt;p&gt;Unity 官方把 Sliced 定义成&quot;用 3×3 精灵分区，调整大小不会扭曲角点，只拉伸中心&quot;，PPU 由 Sprite 导入设置决定并影响 UI 尺寸；&lt;code&gt;.meta&lt;/code&gt; 文件保存资源的唯一 ID，移动或重命名资源不会破坏引用。Godot 的 &lt;code&gt;NinePatchRect&lt;/code&gt; 把四边 margin 写成像素值，缩放时只平铺侧边和中心，角落保持不变；Cocos Creator 的 &lt;code&gt;SpriteFrame&lt;/code&gt; 直接把 &lt;code&gt;insetLeft/Right/Top/Bottom&lt;/code&gt; 和 &lt;code&gt;uvSliced&lt;/code&gt; 存在资产里。三家都把几何留在资产里，实例只挑资产和显示尺寸。&lt;/p&gt;
+&lt;p&gt;Unity 确实留了 &lt;code&gt;pixelsPerUnitMultiplier&lt;/code&gt; 这个每实例旋钮，我们禁用它是因为这张 &lt;code&gt;frame&lt;/code&gt; 有 43 个消费者，还有一批 Editor 作者工具会重建场景；把旋钮留在实例上，等于把同一个圆角交给 43 处各自解释。禁用 PPUM 是我们自己的取舍。&lt;/p&gt;
+&lt;h2&gt;心得&lt;/h2&gt;
+&lt;p&gt;换皮做到最后，真正稳定下来的是几样东西各放哪里：&lt;code&gt;.meta&lt;/code&gt; 放身份，Sprite 放切线，RectTransform 放尺寸，注册表放来源。还没做完的有几项：动态路径要改代码才能迁移的缺口仍是 unresolved，真机视觉和指针输入没验，CI 只守住了导入尺寸，不证明运行渲染；生成服务的调用授权也不能从旧项目继承。121 个 accepted 资产、1,951 处引用、510 条消费者记录，是分 27 个批次攒下来的，每批都留了证据。&lt;/p&gt;
+&lt;h2&gt;参考&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;a href=&quot;https://docs.unity3d.com/cn/2021.3/Manual/UIVisualComponents.html&quot;&gt;可视组件（Unity 2021.3 手册）&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://docs.unity3d.com/cn/6000.0/Manual/AssetMetadata.html&quot;&gt;资源元数据（Unity 6000.0 手册）&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://docs.unity.com/zh-cn/engine/6000.0/manual/best-practice-guides/bpg-uiad-index/graphic-and-font-assets-preparation&quot;&gt;图形和字体 Assets 准备（Unity 6000.0 手册）&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://docs.godotengine.org/en/4.5/classes/class_ninepatchrect.html&quot;&gt;NinePatchRect（Godot 4.5 文档）&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://docs.cocos.com/creator/3.8/api/en/class/SpriteFrame&quot;&gt;SpriteFrame（Cocos Creator 3.8 API）&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;</content:encoded>
+    </item>
+    <item>
       <title>GameNexus 打包流水线实现</title>
       <link>https://tokeiyo929.github.io/blog/post59.html</link>
       <guid isPermaLink="true">https://tokeiyo929.github.io/blog/post59.html</guid>
