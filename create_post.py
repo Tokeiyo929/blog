@@ -7,7 +7,9 @@ import re
 import subprocess
 import sys
 from datetime import date, datetime
+from hashlib import sha256
 from html import escape, unescape
+from io import BytesIO
 from pathlib import Path
 from string import Template
 from tempfile import NamedTemporaryFile
@@ -15,6 +17,9 @@ from tempfile import NamedTemporaryFile
 ROOT = Path(__file__).resolve().parent
 SITE_BASE_URL = 'https://tokeiyo929.github.io/blog/'
 CONFIG = Path('posts-config.json')
+PRODUCTS = Path('products.json')
+THUMBNAILS = Path('assets/thumbs')
+MAX_ID = 2**53 - 1  # 与浏览器 Number.isSafeInteger 一致
 TEMPLATE = Template((ROOT / 'templates/post.html').read_text(encoding='utf-8'))
 POST_NAME = re.compile(r'post([1-9]\d*)\.(?:html|md)')
 FRONT_MATTER = re.compile(
@@ -27,6 +32,26 @@ def post_id(path):
     return int(match[1]) if match else None
 
 
+def project_index():
+    """只把检索和导航用到的字段写入文章目录，不重复产品图文。"""
+    if not PRODUCTS.exists():
+        return []
+    source = json.loads(PRODUCTS.read_text(encoding='utf-8-sig'))
+    if not isinstance(source, dict) or not isinstance(source.get('products'), list):
+        raise ValueError('products.json 缺少 products 数组')
+    index = []
+    seen = set()
+    for product in source['products']:
+        if not isinstance(product, dict) or not isinstance(product.get('aliases', []), list):
+            raise ValueError('产品或别名列表格式无效')
+        for key in [product.get('name'), *product.get('aliases', [])]:
+            if not isinstance(key, str) or not key.strip() or key in seen:
+                raise ValueError(f'产品名或别名无效或重复：{key}')
+            seen.add(key)
+        index.append({k: product[k] for k in ('name', 'title', 'aliases') if k in product})
+    return index
+
+
 def load_posts_config():
     if not CONFIG.exists():
         return {'posts': []}
@@ -36,9 +61,12 @@ def load_posts_config():
     seen = set()
     for post in config['posts']:
         number = post.get('id') if isinstance(post, dict) else None
-        if type(number) is not int or number < 1 or number in seen:
+        if type(number) is not int or not 1 <= number <= MAX_ID or number in seen:
             raise ValueError(f'文章编号无效或重复：{number}')
         seen.add(number)
+    last_id = config.get('last_id', 0)
+    if type(last_id) is not int or not 0 <= last_id <= MAX_ID:
+        raise ValueError('last_id 必须是有效的文章编号')
     return config
 
 
@@ -103,7 +131,40 @@ def recover_metadata(number):
     return fields
 
 
+def thumbnail_path(cover):
+    source = Path(cover)
+    if source.is_absolute() or '..' in source.parts or not source.is_file():
+        return None
+    return THUMBNAILS / (sha256(source.read_bytes()).hexdigest()[:24] + '.webp')
+
+
+def make_thumbnails(posts):
+    """可选的离线优化。普通发布和静态站点不依赖 Pillow。"""
+    try:
+        from PIL import Image, ImageOps
+    except ImportError as error:
+        raise ValueError('生成缩略图需要 python -m pip install Pillow') from error
+
+    THUMBNAILS.mkdir(parents=True, exist_ok=True)
+    for post in posts:
+        if 'image' not in post:
+            continue
+        target = thumbnail_path(post['image'])
+        if not target:
+            continue
+        with Image.open(post['image']) as image:
+            preview = ImageOps.exif_transpose(image)
+            preview.thumbnail((640, 640), Image.Resampling.LANCZOS)
+            data = BytesIO()
+            preview.save(data, 'WEBP', quality=82)
+        if data.tell() < Path(post['image']).stat().st_size:
+            write_file(target, data.getvalue())
+            post['thumbnail'] = target.as_posix()
+
+
 def build_post(path, number, previous=None):
+    if not 1 <= number <= MAX_ID:
+        raise ValueError(f'文章编号无效：{number}')
     fields, content = parse_source(path)
     old = previous or recover_metadata(number)
     heading = re.match(r'^#\s+([^\n]+)', content.lstrip())
@@ -122,8 +183,12 @@ def build_post(path, number, previous=None):
     }
     image = re.search(r'!\[[^]]*\]\(([^)\s]+)', content)
     cover = fields.get('cover_image') or (image[1] if image else None)
+    post.pop('thumbnail', None)
     if cover:
         post['image'] = cover
+        thumbnail = thumbnail_path(cover)
+        if thumbnail and thumbnail.is_file():
+            post['thumbnail'] = thumbnail.as_posix()
     else:
         post.pop('image', None)
     return post
@@ -136,8 +201,9 @@ def render_page(post):
     ).encode('utf-8')
 
 
-def rebuild():
+def rebuild(*, thumbnails=False):
     config = load_posts_config()
+    config['projects'] = project_index()
     existing = {post['id']: post for post in config['posts']}
     sources = {post_id(p): p for p in Path('.').glob('post*.md') if post_id(p)}
     pages = {post_id(p) for p in Path('.').glob('post*.html') if post_id(p)}
@@ -149,6 +215,8 @@ def rebuild():
     # 保持已有同日文章的先后顺序。新发现的编号放在前面。
     order = sorted(sources.keys() - existing.keys(), reverse=True) + list(existing)
     posts = [build_post(sources[n], n, existing.get(n)) for n in order]
+    if thumbnails:
+        make_thumbnails(posts)
     outputs = [(Path(f"post{post['id']}.html"), render_page(post)) for post in posts]
     for path, data in outputs:
         write_file(path, data)
@@ -161,6 +229,7 @@ def publish(path):
     if path.suffix.lower() != '.md' or not path.is_file():
         raise ValueError(f'需要已有的 Markdown 文件：{path}')
     config = load_posts_config()
+    config['projects'] = project_index()
     posts = config['posts']
     existing = {post['id']: post for post in posts}
     occupied = set(existing) | {post_id(p) for p in Path('.').glob('post*.*') if post_id(p)}
@@ -169,7 +238,7 @@ def publish(path):
     if not number and re.fullmatch(r'post\d+\.md', path.name, re.IGNORECASE) and path.parent.resolve() == Path.cwd():
         raise ValueError('文章文件名应为 postN.md，编号从 1 开始且不带前导零')
     if not number:
-        number = max(occupied, default=0) + 1
+        number = max(config.get('last_id', 0), max(occupied, default=0)) + 1
     post = build_post(path, number, existing.get(number))
     matches = [p for p in posts if p['title'] == post['title'] and p['id'] != number]
     if matches:
@@ -211,6 +280,8 @@ def delete_post(config):
     if input(f"删除《{post['title']}》的正文、页面和目录记录？[y/N] ").strip().lower() != 'y':
         return
     config['posts'].remove(post)
+    # 自动编号不复用已删除的 URL，避免旧链接和本机批注落到新文章。
+    config['last_id'] = max(number, config.get('last_id', 0))
     save_config(config)
     for ext in ('html', 'md'):
         Path(f'post{number}.{ext}').unlink(missing_ok=True)
@@ -222,13 +293,14 @@ def main():
     actions = parser.add_mutually_exclusive_group()
     actions.add_argument('source', nargs='?', type=Path, help='新稿或现有 postN.md')
     actions.add_argument('--rebuild', action='store_true', help='同步目录并重建全部页面')
+    actions.add_argument('--thumbnails', action='store_true', help='重建并为本地封面生成静态缩略图')
     actions.add_argument('--list', action='store_true', help='查看文章状态')
     args = parser.parse_args()
     if args.source:
         args.source = args.source.resolve()
     os.chdir(ROOT)
-    if args.rebuild:
-        return rebuild()
+    if args.rebuild or args.thumbnails:
+        return rebuild(thumbnails=args.thumbnails)
     if args.list:
         return list_posts(load_posts_config()['posts'])
     if args.source:

@@ -7,17 +7,26 @@
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self'; style-src 'self'; img-src 'self' https: data:; connect-src 'self' https://api.github.com/gists/70cd2d22d55555601e34ac21b157b05c; upgrade-insecure-requests">
     <title>构建产物只读</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="site.css">
-    <link rel="stylesheet" href="post.css">
+    <link rel="preload" href="post22.md" as="fetch" crossorigin>
+    <link rel="stylesheet" href="assets/css/site.css">
+    <link rel="stylesheet" href="assets/css/post.css">
     <script defer src="vendor/marked.umd.js"></script>
     <script defer src="vendor/purify.min.js"></script>
-    <script type="module" src="post.js"></script>
+    <script type="module" src="assets/js/post.js"></script>
 </head>
 <body data-markdown="post22.md">
     <main class="container">
-        <a href="index.html#blog" class="side-back" aria-label="返回博客列表">← 返回列表</a>
+        <nav class="reading-nav" aria-label="阅读导航">
+            <a href="index.html#blog" class="side-back" aria-label="返回博客列表">← 返回列表</a>
+            <details class="outline" hidden>
+                <summary>文章目录</summary>
+                <div class="outline-links">
+                    <a href="#article-top">回到顶部</a>
+                </div>
+            </details>
+        </nav>
         <article>
-            <header class="article-header">
+            <header class="article-header" id="article-top" tabindex="-1">
                 <h1 class="article-title">构建产物只读</h1>
                 <div class="article-meta">
                     <time datetime="2026-11-26">2026-11-26</time>

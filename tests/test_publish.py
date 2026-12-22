@@ -64,6 +64,48 @@ class PublishTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, '重复'):
             blog.load_posts_config()
 
+    def test_project_index_and_aliases(self):
+        project = {'name': 'rg', 'title': 'Run! Goddess', 'aliases': ['old-rg']}
+        blog.PRODUCTS.write_text(json.dumps({'products': [{**project, 'images': []}]}))
+        source = Path('post1.md')
+        source.write_text('---\nproject: old-rg\n---\n正文', 'utf-8')
+        blog.publish(source)
+        config = blog.load_posts_config()
+        self.assertEqual(config['projects'], [project])
+        self.assertEqual(config['posts'][0]['project'], 'old-rg')
+        blog.PRODUCTS.write_text(json.dumps({'products': [project, {'name': 'old-rg'}]}))
+        with self.assertRaisesRegex(ValueError, '别名'):
+            blog.rebuild()
+        self.assertEqual(blog.load_posts_config(), config)
+
+    def test_auto_id_never_reuses_deleted_page(self):
+        Path('post42.md').write_text('正文', 'utf-8')
+        blog.rebuild()
+        with patch('builtins.input', side_effect=['42', 'y']):
+            blog.delete_post(blog.load_posts_config())
+        Path('draft.md').write_text('另一个主题', 'utf-8')
+        blog.publish(Path('draft.md'))
+        self.assertFalse(Path('post42.html').exists())
+        self.assertTrue(Path('post43.html').exists())
+
+    def test_id_must_be_representable_in_browser(self):
+        with self.assertRaisesRegex(ValueError, '编号'):
+            blog.build_post(Path('draft.md'), 2**53)
+
+    def test_thumbnail_invalidated_when_source_changes(self):
+        image = Path('cover.png')
+        image.write_bytes(b'first')
+        source = Path('post1.md')
+        source.write_text('![cover](cover.png)', 'utf-8')
+        target = blog.thumbnail_path(image)
+        target.parent.mkdir(parents=True)
+        target.write_bytes(b'thumb')
+        blog.rebuild()
+        self.assertEqual(blog.load_posts_config()['posts'][0]['thumbnail'], target.as_posix())
+        image.write_bytes(b'second')
+        blog.rebuild()
+        self.assertNotIn('thumbnail', blog.load_posts_config()['posts'][0])
+
     def test_html_cannot_replace_markdown(self):
         Path('post1.md').write_text('正文', 'utf-8')
         blog.rebuild()
@@ -73,7 +115,9 @@ class PublishTests(unittest.TestCase):
 
     def test_site_outputs_match_template_and_sources(self):
         with chdir(blog.ROOT):
-            posts = blog.load_posts_config()['posts']
+            config = blog.load_posts_config()
+            self.assertEqual(config['projects'], blog.project_index())
+            posts = config['posts']
             ids = {post['id'] for post in posts}
             for ext in ('html', 'md'):
                 self.assertEqual(ids, {blog.post_id(p) for p in Path('.').glob('post*.' + ext)})
@@ -85,3 +129,5 @@ class PublishTests(unittest.TestCase):
                                      blog.render_page(post).decode())
                     if 'image' in post:
                         self.assertTrue(Path(post['image']).is_file())
+                    if 'thumbnail' in post:
+                        self.assertLess(Path(post['thumbnail']).stat().st_size, Path(post['image']).stat().st_size)

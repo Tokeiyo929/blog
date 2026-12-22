@@ -28,7 +28,7 @@ RG UI搭建规范​
 ![飞书文档 - 图片](images/img_016_002.png)
 
 ### 通用有标题弹窗：UIPopupTipsDialog，UICommonWindow，UITwoButtonDialog​
-![飞书文档 - 图片](images/img_016_003.png)
+![飞书文档 - 图片](images/img_011_002.png)
 
 
 

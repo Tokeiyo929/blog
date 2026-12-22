@@ -1,4 +1,5 @@
-import { loadPosts, matches, pageUrl, query } from './catalog.js';
+import { loadPosts, matchesQuery, pageUrl, postUrl, query } from './catalog.js';
+import { restorePosition } from './list-navigation.js';
 
 const input = document.querySelector('#search-input');
 const list = document.querySelector('#post-list');
@@ -6,8 +7,10 @@ const status = document.querySelector('#result-count');
 const empty = document.querySelector('#empty-state');
 const retry = document.querySelector('#retry-load');
 const template = document.querySelector('#card-template');
+const productsLink = document.querySelector('.site-nav a[href="./products.html"]');
 let cards = [];
 let visible = [];
+let currentTerm;
 input.value = query;
 
 function createCard(post) {
@@ -17,7 +20,7 @@ function createCard(post) {
     card.querySelector('h2').textContent = post.title;
     card.querySelector('time').textContent = post.date || '';
     const project = card.querySelector('.project-tag');
-    if (post.project) project.textContent = post.project;
+    if (post.projectTitle) project.textContent = post.projectTitle;
     else project.remove();
 
     if (post.image) {
@@ -25,20 +28,27 @@ function createCard(post) {
         image.alt = '';
         image.loading = 'lazy';
         image.className = 'post-thumb';
-        image.addEventListener('error', () => image.remove(), { once: true });
-        image.src = post.image;
+        image.decoding = 'async';
+        image.addEventListener('error', () => {
+            if (image.getAttribute('src') !== post.image) image.src = post.image;
+            else image.remove();
+        });
+        image.src = post.thumbnail || post.image;
         link.prepend(image);
     }
     return { post, card, link };
 }
 
-function filter() {
-    const term = input.value.trim();
+function filter(term) {
+    currentTerm = term;
+    productsLink.href = pageUrl('products.html', term);
+    const matches = matchesQuery(term);
     visible = [];
     for (const { post, card, link } of cards) {
-        card.hidden = !matches(post, term);
-        if (card.hidden) continue;
-        link.href = pageUrl(`post${post.id}.html`, term);
+        const hidden = !matches(post);
+        if (card.hidden !== hidden) card.hidden = hidden;
+        if (hidden) continue;
+        link.href = postUrl(post, term);
         visible.push(link);
     }
     status.textContent = `${term ? '匹配到' : '共'} ${visible.length} 篇文章`;
@@ -47,10 +57,11 @@ function filter() {
 }
 
 function search() {
-    filter();
+    const term = input.value.trim();
+    if (term === currentTerm && !location.hash) return;
+    filter(term);
     const url = new URL(location.href);
     url.hash = '';
-    const term = input.value.trim();
     if (term) url.searchParams.set('q', term);
     else url.searchParams.delete('q');
     history.replaceState(null, '', url);
@@ -80,24 +91,15 @@ document.addEventListener('keydown', event => {
     event.preventDefault();
 });
 
-window.addEventListener('pagehide', () => {
-    history.replaceState({ scrollY: window.scrollY }, '');
-});
-
 async function init() {
     retry.hidden = true;
     status.textContent = '正在加载文章…';
     try {
         cards = (await loadPosts()).map(createCard);
-        filter();
+        filter(query);
         list.replaceChildren(...cards.map(({ card }) => card));
         input.disabled = false;
-        const target = document.getElementById(location.hash.slice(1));
-        if (history.state?.scrollY != null) window.scrollTo(0, history.state.scrollY);
-        else if (target?.matches('.post-card:not([hidden])')) {
-            target.scrollIntoView({ block: 'center' });
-            target.querySelector('a').focus({ preventScroll: true });
-        }
+        restorePosition(list);
     } catch (error) {
         console.error(error);
         status.textContent = '文章列表加载失败，请重试。';

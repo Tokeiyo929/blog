@@ -61,7 +61,7 @@ ComponentLocator  ​
 注意 ref vfx 目前是不会搜索子节点，如果嵌套搜索，父节点不要用ref  vfx 前缀​
 使用tfm 更通用些，ref 用于自定义组件（ref通常自己本身也会挂locator）​
 ![飞书文档 - 图片](images/img_015_006.png)
-![飞书文档 - 图片](images/img_015_007.png)
+![飞书文档 - 图片](images/img_014_004.png)
 
 
 ## 自动绑定节点​

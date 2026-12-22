@@ -6,7 +6,7 @@ const aliases = {
 };
 const components = new Set([
     'python', 'bash', 'json', 'markdown', 'yaml', 'csharp', 'typescript',
-    'powershell', 'kotlin', 'apacheconf'
+    'powershell', 'kotlin', 'java', 'apacheconf'
 ]);
 
 function loadScript(path) {
@@ -52,11 +52,12 @@ export async function prepareCode(container) {
     const languages = new Set();
     for (const code of blocks) {
         const lang = code.className.match(/\blanguage-([\w-]+)/i)?.[1].toLowerCase() || 'text';
-        const component = aliases[lang] || lang;
+        const component = Object.hasOwn(aliases, lang) ? aliases[lang] : lang;
         if (components.has(component)) languages.add(component);
 
         const pre = code.parentElement;
-        pre.className = 'line-numbers language-' + lang;
+        code.className = 'language-' + component;
+        pre.className = 'line-numbers language-' + component;
         const wrapper = document.createElement('div');
         wrapper.className = 'code-block-wrapper';
         const header = document.createElement('div');
@@ -64,7 +65,7 @@ export async function prepareCode(container) {
         header.textContent = lang;
         const button = document.createElement('button');
         button.type = 'button';
-        button.className = 'copy-button code-copy-button';
+        button.className = 'code-copy-button';
         button.textContent = '复制代码';
         button.setAttribute('aria-live', 'polite');
         const source = code.textContent;

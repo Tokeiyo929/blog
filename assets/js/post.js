@@ -1,6 +1,6 @@
-import { loadPosts, matches, pageUrl, query } from './catalog.js';
+import { pageUrl, postUrl, productName, query, readingList } from './catalog.js';
 import { prepareCode } from './code.js';
-import { initAnnotations } from './annotate.js';
+import { buildOutline, restoreReadingPosition } from './reading.js';
 
 const loading = document.querySelector('#loading');
 const errorBox = document.querySelector('#error-container');
@@ -8,10 +8,17 @@ const content = document.querySelector('#markdown-content');
 const retry = document.querySelector('#retry-load');
 const mdFile = document.body.dataset.markdown;
 const id = Number(mdFile.match(/^post(\d+)\.md$/)?.[1]);
-document.querySelector('.side-back').href = pageUrl('index.html', query) + '#post-' + id;
+const back = document.querySelector('.side-back');
+
+function setBackLink(term, product) {
+    back.href = pageUrl(product ? 'products.html' : 'index.html', term) + '#post-' + id;
+    back.textContent = product ? '← 返回产品' : '← 返回列表';
+    back.setAttribute('aria-label', product ? '返回产品列表' : '返回博客列表');
+}
 
 async function addPostNav() {
-    const posts = (await loadPosts()).filter(post => matches(post, query));
+    const { posts, term, product } = await readingList(id);
+    setBackLink(term, product);
     const index = posts.findIndex(post => post.id === id);
     if (index < 0) return;
     const nav = document.querySelector('.post-nav');
@@ -20,7 +27,7 @@ async function addPostNav() {
         if (!post) continue;
         const link = document.createElement('a');
         link.rel = offset < 0 ? 'prev' : 'next';
-        link.href = pageUrl(`post${post.id}.html`, query);
+        link.href = postUrl(post, term, product);
         link.className = 'post-nav-link';
         const label = document.createElement('small');
         label.textContent = offset < 0 ? '上一篇' : '下一篇';
@@ -44,6 +51,7 @@ function renderMarkdown(markdown) {
             heading.replaceWith(next);
         }
     }
+    buildOutline(fragment);
     for (const img of fragment.querySelectorAll('img')) {
         img.loading = 'lazy';
         img.decoding = 'async';
@@ -80,13 +88,19 @@ async function loadMarkdown(fresh = false) {
 
     content.hidden = false;
     // 正文可先阅读。Prism 会重建代码节点，批注必须在它完成之后恢复。
+    const annotations = import('./annotate.js').catch(error => {
+        console.warn('批注不可用', error);
+        return null;
+    });
     await prepareCode(content).catch(error => console.warn('使用纯文本代码', error));
-    initAnnotations(content);
+    restoreReadingPosition(content);
+    (await annotations)?.initAnnotations(content);
 }
 
 retry.addEventListener('click', () => {
     if (!window.marked || !window.DOMPurify) location.reload();
     else loadMarkdown(true);
 });
+setBackLink(query, productName);
 loadMarkdown();
 addPostNav().catch(error => console.warn('相邻文章不可用', error));

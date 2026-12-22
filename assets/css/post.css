@@ -1,29 +1,60 @@
 .container {
     max-width: 1000px;
-    padding-block: 20px 64px;
+    padding-bottom: 64px;
     overflow-wrap: anywhere;
 }
 
-.side-back {
-    display: inline-block;
-    padding: 8px 12px;
-    margin-bottom: 12px;
-    border-radius: 8px;
-    background: var(--art-paper);
+.reading-nav {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-block: 7px;
+    background: var(--art-paper-soft);
+}
+
+.side-back, .outline summary {
+    padding: 8px 6px;
     color: var(--art-plum);
     text-decoration: none;
+    cursor: pointer;
 }
 
-.side-back:hover { text-decoration: underline; }
+.side-back:hover, .outline summary:hover { text-decoration: underline; }
 
-@media (min-width: 1280px) {
-    .side-back {
-        position: fixed;
-        top: 50%;
-        left: 12px;
-        border: 1px solid var(--art-line);
-    }
+.outline-links {
+    position: absolute;
+    top: calc(100% - 4px);
+    right: 0;
+    width: min(100%, 26rem);
+    max-height: min(65dvh, 32rem);
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 8px;
+    border: 1px solid var(--art-line);
+    border-radius: var(--art-radius);
+    background: var(--art-paper);
+    box-shadow: 0 8px 24px rgb(0 0 0 / 10%);
 }
+
+.outline-links a {
+    display: block;
+    padding: 8px 12px;
+    text-decoration: none;
+    border-radius: 6px;
+}
+
+.outline-links .subheading { padding-left: 28px; font-size: 0.92rem; }
+.outline-links a:hover, .outline-links [aria-current] {
+    background: var(--art-paper-soft);
+    color: var(--art-plum);
+}
+.outline-links [aria-current] { font-weight: bold; }
+.outline-links a:focus-visible { outline-offset: -3px; }
+
+html { scroll-padding-top: 4.25rem; }
 
 .article-header { padding: 20px clamp(18px, 4vw, 44px); }
 
@@ -121,7 +152,7 @@
     font: 0.85rem 'SFMono-Regular', Consolas, monospace;
 }
 
-.copy-button {
+.code-copy-button {
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -130,11 +161,9 @@
     border-radius: 4px;
     background: rgb(255 255 255 / 10%);
     color: #fff;
-    cursor: pointer;
 }
 
-.copy-button:hover,
-.copy-button.copied {
+.code-copy-button:hover {
     background: var(--art-rust);
 }
 
@@ -168,6 +197,9 @@
 
 .anno-pop {
     position: fixed;
+    margin: 0;
+    inset: auto;
+    color: var(--art-ink);
     z-index: 1000;
     max-width: min(300px, 100vw - 16px);
     max-height: calc(100dvh - 16px);
@@ -188,7 +220,6 @@
     color: var(--art-plum);
     font: inherit;
     font-weight: 600;
-    cursor: pointer;
 }
 
 .anno-bubble:hover {
@@ -203,7 +234,7 @@
     padding: 8px 10px;
     border: 1px solid var(--art-line);
     border-radius: 8px;
-    background: oklch(98.6% 0.006 86);
+    background: var(--art-paper);
     color: var(--art-ink);
     font: inherit;
     line-height: 1.5;
@@ -222,18 +253,21 @@
     margin-top: 8px;
 }
 
-.anno-actions button {
+dialog.anno-pop::backdrop { background: rgb(0 0 0 / 12%); }
+dialog.anno-pop { width: min(300px, 100vw - 16px); }
+.anno-pop section { margin-bottom: 10px; }
+
+dialog.anno-pop button {
     padding: 4px 14px;
     border-radius: 999px;
     font: inherit;
     font-size: 0.85rem;
-    cursor: pointer;
 }
 
 .anno-save {
     border: 1px solid var(--art-plum);
     background: var(--art-plum);
-    color: oklch(98.6% 0.006 86);
+    color: var(--art-paper);
 }
 
 .anno-cancel,

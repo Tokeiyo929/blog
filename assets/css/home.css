@@ -1,6 +1,3 @@
-a { text-decoration: none; }
-h1, h2, p { margin: 0; }
-
 .search { position: relative; width: min(520px, 100%); margin-left: auto; }
 
 .search svg {
@@ -22,8 +19,6 @@ h1, h2, p { margin: 0; }
 }
 
 .search input::placeholder { color: var(--art-muted); }
-#blog { padding-block: clamp(24px, 4vw, 50px) clamp(60px, 8vw, 108px); }
-
 .post-list {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
@@ -78,17 +73,9 @@ h1, h2, p { margin: 0; }
     color: var(--art-muted);
 }
 
-.project-tag {
-    padding: 2px 9px;
-    border: 1px solid var(--art-line);
-    border-radius: 999px;
-    background: var(--art-paper-soft);
-    color: var(--art-ink);
-    font-size: 0.8rem;
-}
-
 @media (max-width: 640px) {
-    .post-card-link { flex-direction: column; min-height: 116px; scroll-margin-top: 135px; }
+    .search { width: 100%; }
+    .post-card-link { flex-direction: column; min-height: 116px; scroll-margin-top: 128px; }
     .post-thumb { width: 100%; aspect-ratio: 16 / 9; }
     .post-body { flex: 1; }
 }
