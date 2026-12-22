@@ -16,6 +16,11 @@
             "name": "炮塔大作战",
             "tags": ["抖音小游戏", "Cocos Creator"],
             "intro": "炮塔类小游戏，开启抖音官方 iOS 高性能模式。手记覆盖多层血条、图标缩放、死亡结算等战斗表现，以及构建产物与 CI 的工程链路。"
+        },
+        {
+            "name": "rungoddness",
+            "tags": ["Unity", "HybridCLR"],
+            "intro": "Unity 项目的团队工程规范与组件使用文档：热更代码分组、UI 搭建流程、Spine 动画导出、图文混排与 UIParticle 等使用标准。"
         }
     ]
 }
