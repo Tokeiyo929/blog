@@ -5,6 +5,8 @@ from datetime import datetime, timezone
 from email.utils import format_datetime
 from html import escape
 
+import markdown
+
 SITE_URL = 'https://tokeiyo929.github.io/blog/'
 
 
@@ -37,24 +39,34 @@ def summary(text):
     return re.sub(r'[*_`>]', '', re.sub(r'^#+\s*', '', body))[:300]
 
 
+def full_text(text):
+    """markdown 转 HTML 全文，站内相对路径改写成绝对 URL，供 RSS 阅读器直读。
+
+    Pelican 全文订阅（RSS_FEED_SUMMARY=False）同款做法：正文进 content:encoded。
+    """
+    html = markdown.markdown(text, extensions=['fenced_code', 'tables'])
+    return re.sub(r'(src|href)="images/', rf'\1="{SITE_URL}images/', html)
+
+
 def render_feed(posts, bodies):
     items = []
     for post in posts:
         link = f"{SITE_URL}post{post['id']}.html"
         excerpt = summary(bodies[post['id']])
         description = f'\n      <description>{escape(excerpt)}</description>' if excerpt else ''
+        encoded = f'\n      <content:encoded>{escape(full_text(bodies[post["id"]]))}</content:encoded>'
         items.append(
             f"    <item>\n"
             f"      <title>{escape(post['title'])}</title>\n"
             f"      <link>{link}</link>\n"
             f"      <guid isPermaLink=\"true\">{link}</guid>\n"
-            f"      <pubDate>{rfc822(post['date'])}</pubDate>{description}\n"
+            f"      <pubDate>{rfc822(post['date'])}</pubDate>{description}{encoded}\n"
             f"    </item>"
         )
     build = rfc822(posts[0]['date']) if posts else rfc822('1970-01-01')
     data = (
         '<?xml version="1.0" encoding="UTF-8"?>\n'
-        '<rss version="2.0">\n'
+        '<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/">\n'
         '  <channel>\n'
         '    <title>技术博客</title>\n'
         f'    <link>{SITE_URL}</link>\n'
