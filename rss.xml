@@ -7,6 +7,46 @@
     <language>zh-CN</language>
     <lastBuildDate>Tue, 22 Dec 2026 00:00:00 +0000</lastBuildDate>
     <item>
+      <title>战斗逻辑与渲染的三层分离</title>
+      <link>https://tokeiyo929.github.io/blog/post62.html</link>
+      <guid isPermaLink="true">https://tokeiyo929.github.io/blog/post62.html</guid>
+      <pubDate>Tue, 22 Dec 2026 00:00:00 +0000</pubDate>
+      <description>炮塔大作战建仓第二天，445928b1（5-28）用 50 文件把战斗逻辑按 Logic/Bridge/Render 三层迁入，同提交留下一个无场景冒烟脚本当验收。判断标准一条：没有 Cocos 场景、没有 cc.Node、没有 Prefab，逻辑层也要能实例化并跑 tick(dt)。</description>
+      <content:encoded>&lt;p&gt;炮塔大作战建仓第二天，&lt;code&gt;445928b1&lt;/code&gt;（5-28）用 50 文件把战斗逻辑按 Logic/Bridge/Render 三层迁入，同提交留下一个无场景冒烟脚本当验收。判断标准一条：没有 Cocos 场景、没有 cc.Node、没有 Prefab，逻辑层也要能实例化并跑 &lt;code&gt;tick(dt)&lt;/code&gt;。&lt;/p&gt;
+&lt;h2&gt;一、Manager 风格的旧战斗&lt;/h2&gt;
+&lt;p&gt;旧项目（ClawHero）的战斗是 Manager 风格：MonsterManager 管刷怪、BulletManager 管子弹、DamageManager 管结算，规则写在 Frame 和 Component 脚本里，动画打点直接参与伤害判定。这种结构跑起来没问题，但规则没法离开编辑器验证，一场战斗能不能复现取决于帧率；改一个表现要动规则代码，改一条规则先过一遍表现依赖。towercar 的 skill 里至今留着这段历史的影子——Review 清单的第一条是检查逻辑类有没有直接操作 &lt;code&gt;cc.Node&lt;/code&gt;、&lt;code&gt;FrameHelper&lt;/code&gt;、&lt;code&gt;SoundHelper&lt;/code&gt;。&lt;/p&gt;
+&lt;p&gt;5-27 吴戈飞建仓时只带入了通用框架，没有把旧战斗搬过来。第二天 JJ 的 &lt;code&gt;445928b1&lt;/code&gt;（50 文件，+2952/-481）从旧项目迁战斗逻辑，规则进 &lt;code&gt;Game/Logic&lt;/code&gt;，表现进 &lt;code&gt;Game/Render&lt;/code&gt;，装配进 &lt;code&gt;Game/Bridge&lt;/code&gt;。命名跟着职责换——&lt;code&gt;MonsterManager&lt;/code&gt; 没了，选敌叫 &lt;code&gt;TargetRule&lt;/code&gt;，伤害叫 &lt;code&gt;DamageRule&lt;/code&gt;，子弹是 &lt;code&gt;BulletLogic&lt;/code&gt;，推进权集中在一个入口：&lt;code&gt;CombatWorld.tick(dt, inputs)&lt;/code&gt;。&lt;/p&gt;
+&lt;h2&gt;二、一次迁移和一个冒烟脚本&lt;/h2&gt;
+&lt;p&gt;三层边界写进了同一个 skill：Logic 不 import 任何 &lt;code&gt;cc.*&lt;/code&gt;、Frame、资源、音效；Render 只消费逻辑输出的只读快照、事件和命令；Bridge 只做装配——持有 &lt;code&gt;CombatWorld&lt;/code&gt;、收集输入、转发输出、管生命周期，不算伤害也不播动画。数据流单向：&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-text&quot;&gt;Frame/输入 → Bridge → CombatWorld.tick(dt, inputs)
+  → { Snapshot, CombatEvent[], RenderCommand[] } → Bridge → Render
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;一是坐标：逻辑层不用 &lt;code&gt;cc.Vec2&lt;/code&gt;，用自己的 &lt;code&gt;LogicVec2&lt;/code&gt;，转换隔离在渲染适配层。二是随机：迁移第二天 &lt;code&gt;dbcf1844&lt;/code&gt; 把 Logic 层的 &lt;code&gt;Math.random()&lt;/code&gt; 全部换成 &lt;code&gt;MathUtil.random()&lt;/code&gt;——&lt;code&gt;Math.random&lt;/code&gt; 的种子没法控制，逻辑层要复现就得用可注入的随机源。&lt;/p&gt;
+&lt;p&gt;验收方式是同提交里的 &lt;code&gt;logic-smoke.ts&lt;/code&gt;：不进 Cocos 场景，直接 &lt;code&gt;new CombatWorld&lt;/code&gt;，空输入跑 40 帧 &lt;code&gt;tick(1/30)&lt;/code&gt;，断言六种战斗事件都出现过、怪的血量确实掉了：&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-ts&quot;&gt;const world = new CombatWorld(CombatConfigBridge.createSmokeConfig());
+let lastResult = world.tick(1 / 30, []);
+for (let frame = 0; frame &amp;lt; 40; frame++) {
+    lastResult = world.tick(1 / 30, []);
+    for (const e of lastResult.events) eventTypes[e.type] = true;
+}
+assertTrue(!!eventTypes[CombatEventType.AttackStarted], &amp;quot;AttackStarted event missing&amp;quot;);
+assertTrue(!!eventTypes[CombatEventType.BulletHit], &amp;quot;BulletHit event missing&amp;quot;);
+assertTrue(monster.hp &amp;lt; monster.maxHp, &amp;quot;monster hp should be reduced&amp;quot;);
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;渲染层的空实现 &lt;code&gt;NullCombatStageView&lt;/code&gt; 只有 25 行——接口存在，就是为了&quot;删掉渲染，Bridge 依然能驱动 Logic 跑完一局&quot;。今天 Logic 层 177 个文件，&lt;code&gt;git grep&lt;/code&gt; 里面没有任何 &lt;code&gt;cc.*&lt;/code&gt; 和 FrameHelper 引用，检查方式就是一条 import 搜索。&lt;/p&gt;
+&lt;h2&gt;三、同一段逻辑长成了模拟器&lt;/h2&gt;
+&lt;p&gt;冒烟脚本在 7-21 被删掉，删它的提交 &lt;code&gt;5ec5db55&lt;/code&gt; 同时新建了 &lt;code&gt;packages/combat_simulator&lt;/code&gt;——战斗模拟器。&lt;code&gt;ChapterCombatSimulationRunner&lt;/code&gt; 直接 import 同一个 &lt;code&gt;CombatWorld&lt;/code&gt;，用 &lt;code&gt;SeededRandom&lt;/code&gt; 往 &lt;code&gt;config.randomSeed&lt;/code&gt; 注入种子：同 seed 跑出同一局战斗。这套规矩后来直接长了用途：批量 seed 跑章节、统计通关率和承伤曲线，用的全是玩家手里那份战斗代码。&lt;/p&gt;
+&lt;p&gt;固定步长在这个链条里是前提。Glenn Fiedler 在 Fix Your Timestep! 里的理由是固定 dt 才能保证&quot;exact reproducibility from one run to the next given the same inputs&quot;，渲染帧率和模拟帧率要解耦——渲染器&quot;produces time&quot;，模拟器按离散的 dt 步长&quot;consumes it&quot;。towercar 的 &lt;code&gt;tick(1/30)&lt;/code&gt; 加上倍速在进逻辑层前折算成 &lt;code&gt;logicDt&lt;/code&gt;，就是这条做法的落地。&lt;/p&gt;
+&lt;p&gt;三层结构对应的老原则也在这。Wikipedia 对 MVC 里 Model 的定义：它是&quot;the application&#x27;s dynamic data structure, independent of the user interface&quot;，直接管理应用的数据、逻辑和规则；View 只负责把 Model 渲染出来。1980 年代 Smalltalk 定下的分工，放到游戏战斗里就是 Logic/Snapshot/Render 的关系——区别只在游戏多了一层 Bridge 替代 Controller 做装配，和多了一条&quot;快照 + 事件 + 命令&quot;的输出契约。&lt;/p&gt;
+&lt;h2&gt;心得&lt;/h2&gt;
+&lt;p&gt;这层分离的账要算长期的。迁移当天多写的 smoke 脚本和 Null 视图，两个月后变成了模拟器和批量 seed 回归；当天的 import 禁令，变成了每次 Review 一条 grep 就能验的边界。反过来也一样：只要规则还混在 Frame 里，就做不出模拟器。给新项目起战斗骨架时，先做的一件事就是让逻辑层能脱离场景跑起来。&lt;/p&gt;
+&lt;h2&gt;参考&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;a href=&quot;https://gafferongames.com/post/fix_your_timestep/&quot;&gt;Gaffer On Games — Fix Your Timestep!&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://en.wikipedia.org/wiki/Model%E2%80%93view%E2%80%93controller&quot;&gt;Wikipedia — Model–view–controller&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;</content:encoded>
+    </item>
+    <item>
       <title>新手引导系统的解耦实现</title>
       <link>https://tokeiyo929.github.io/blog/post61.html</link>
       <guid isPermaLink="true">https://tokeiyo929.github.io/blog/post61.html</guid>
