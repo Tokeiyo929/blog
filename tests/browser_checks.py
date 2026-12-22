@@ -12,14 +12,13 @@ from playwright.sync_api import sync_playwright, expect
 
 ROOT = Path(__file__).resolve().parents[1]
 
-# 镜像 products.js 的 tagLabel：「平台:状态」→ 显示文案（1=已上架，0=计划）。
+# 镜像 products.js 的 tagLabel：「平台:状态」→ 显示文案（0=计划只靠灰色，不加文案）。
 TAG_LABELS = {'wechat': '微信小游戏', 'douyin': '抖音小游戏', 'googleplay': 'Google Play'}
 
 
 def tag_label(tag):
-    platform, _, state = tag.partition(':')
-    label = TAG_LABELS.get(platform, platform)
-    return f'{label}（计划）' if state == '0' else label
+    platform, _, _ = tag.partition(':')
+    return TAG_LABELS.get(platform, platform)
 
 
 class QuietHandler(SimpleHTTPRequestHandler):

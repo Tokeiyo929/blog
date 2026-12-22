@@ -9,12 +9,11 @@ const retry = document.querySelector('#retry-load');
 const template = document.querySelector('#product-template');
 let products;
 
-// 产品标签是「平台:状态」编码：1=已上架，0=计划上架未上架；站上转回可读文案。
+// 产品标签是「平台:状态」编码：1=已上架，0=计划上架未上架（灰色即计划，不再写文案）。
 const TAG_LABELS = { wechat: '微信小游戏', douyin: '抖音小游戏', googleplay: 'Google Play' };
 function tagLabel(tag) {
-    const [platform, state] = tag.split(':');
-    const label = TAG_LABELS[platform] ?? platform;
-    return state === '0' ? `${label}（计划）` : label;
+    const [platform] = tag.split(':');
+    return TAG_LABELS[platform] ?? platform;
 }
 
 function createProduct(product) {
@@ -36,7 +35,7 @@ function createProduct(product) {
     }
     const start = item.querySelector('.product-start');
     if (product.start) {
-        start.textContent = product.startNote ? `${product.start}（${product.startNote}）` : `${product.start} 立项`;
+        start.textContent = product.start;
         start.hidden = false;
     }
     item.querySelector('.product-intro').textContent = product.intro;
