@@ -1,6 +1,14 @@
 {
   "posts": [
     {
+      "id": 44,
+      "title": "循环音效的生命周期管理",
+      "date": "2026-12-22",
+      "category": "[代码解析]",
+      "project": "炮塔大作战",
+      "link": "https://tokeiyo929.github.io/blog/post44.html"
+    },
+    {
       "id": 43,
       "title": "APK 逆向交接证据包实现",
       "date": "2026-12-22",
