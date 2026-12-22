@@ -10,8 +10,14 @@
             "qr": "assets/products/earthdefensesquad/wxacode.jpg",
             "intro": "放置挂机向的小游戏，围绕存钱罐与离线收益做留存和召回。抖音端接了推荐流直玩，微信端接了订阅消息提醒与云存档，分享领奖的存档合并也在这一版打磨成型。",
             "images": [
-                {"src": "assets/products/earthdefensesquad/main.png", "alt": "主界面：关卡节点与攻击力、攻击速度升级"},
-                {"src": "assets/products/earthdefensesquad/gun.png", "alt": "武器界面：装备栏与武器购买"}
+                {"src": "assets/products/earthdefensesquad/loot.jpg", "alt": "搜刮战利品：搜查可疑车辆换武器"},
+                {"src": "assets/products/earthdefensesquad/fusion.jpg", "alt": "融合武器：背包合成强化配装"},
+                {"src": "assets/products/earthdefensesquad/horde.jpg", "alt": "对抗尸潮：围栏后迎击僵尸群袭"},
+                {"src": "assets/products/earthdefensesquad/talents.jpg", "alt": "肉鸽天赋：购买升级自定义构筑"},
+                {"src": "assets/products/earthdefensesquad/gamble.jpg", "alt": "测试你的运气：荷官发牌的高风险升级"},
+                {"src": "assets/products/earthdefensesquad/backpack.jpg", "alt": "战术背包：优化背包空间摆放道具"},
+                {"src": "assets/products/earthdefensesquad/boss.jpg", "alt": "史诗 BOSS：骷髅机甲围攻战"},
+                {"src": "assets/products/earthdefensesquad/world.jpg", "alt": "拯救世界：关卡节点与任务中心"}
             ]
         },
         {
