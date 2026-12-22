@@ -164,6 +164,7 @@ class BrowserTests(unittest.TestCase):
             section = page.locator('.product').nth(i)
             expect(section.locator('.product-name')).to_have_text(product.get('title', product['name']))
             expect(section.locator('.product-tag')).to_have_text([tag_label(t) for t in product['tags']])
+            expect(section.locator('.product-tag-live')).to_have_count(len(product['tags']))
             if product.get('note'):
                 expect(section.locator('.product-note')).to_be_visible()
                 expect(section.locator('.product-note')).to_have_text(product['note'])

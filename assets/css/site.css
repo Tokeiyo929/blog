@@ -7,6 +7,8 @@
     --line: oklch(24% 0.012 255 / 0.14);
     --accent: oklch(46% 0.08 250);
     --accent-soft: oklch(46% 0.08 250 / 0.12);
+    --ok: oklch(48% 0.11 155);
+    --ok-soft: oklch(48% 0.11 155 / 0.35);
     --shadow: 0 8px 24px oklch(24% 0.012 255 / 0.12);
     --radius: 10px;
     --radius-sm: 6px;
@@ -32,6 +34,8 @@
         --line: oklch(92% 0.006 255 / 0.16);
         --accent: oklch(74% 0.09 250);
         --accent-soft: oklch(74% 0.09 250 / 0.18);
+        --ok: oklch(76% 0.12 155);
+        --ok-soft: oklch(76% 0.12 155 / 0.4);
         --shadow: 0 8px 24px oklch(5% 0 0 / 0.45);
         --code-bg: #2d2d2d;
         --code-fg: #cccccc;
@@ -106,6 +110,9 @@ main.shell { padding-block: clamp(28px, 4vw, 48px) clamp(60px, 8vw, 108px); }
     color: var(--muted);
     font-size: 0.8rem;
 }
+
+/* 上架状态：1=绿（已上架），0=沿用默认灰（计划中）。 */
+.product-tag-live { color: var(--ok); border-color: var(--ok-soft); }
 
 .empty-state, .product, .article-header, .markdown-content,
 .loading-indicator, .error-container, .post-nav-link {

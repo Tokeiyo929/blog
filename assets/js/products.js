@@ -30,6 +30,7 @@ function createProduct(product) {
     for (const tag of product.tags) {
         const span = document.createElement('span');
         span.className = 'product-tag';
+        span.classList.add(tag.endsWith(':0') ? 'product-tag-planned' : 'product-tag-live');
         span.textContent = tagLabel(tag);
         tags.append(span);
     }
