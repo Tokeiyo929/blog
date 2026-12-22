@@ -319,7 +319,4 @@ dialog.anno-pop button {
 @media (max-width: 640px) {
     .post-nav { grid-template-columns: minmax(0, 1fr); }
     .post-nav-link[rel="next"] { grid-column: 1; }
-
-    /* 窄屏下站点导航与品牌链接、返回列表重复，隐藏给头部腾出空间 */
-    .site-nav { display: none; }
 }

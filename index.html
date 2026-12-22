@@ -14,7 +14,7 @@
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="alternate" type="application/rss+xml" title="技术博客" href="https://tokeiyo929.github.io/blog/rss.xml">
     <link rel="stylesheet" href="assets/css/site.css">
-    <link rel="stylesheet" href="assets/css/home.css">
+    <link rel="stylesheet" href="assets/css/products.css">
 </head>
 <body>
     <header class="site-header">
@@ -22,42 +22,57 @@
             <a class="brand" href="./index.html" aria-label="返回首页">
                 <h1>技术博客</h1>
             </a>
-
-            <nav class="site-nav" aria-label="站内导航">
-                <a href="./index.html" aria-current="page">文章</a>
-                <a href="./products.html">产品</a>
-            </nav>
-
-            <label class="search" for="search-input">
-                <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
-                <span class="visually-hidden">搜索文章</span>
-                <input id="search-input" type="search" autocomplete="off" enterkeyhint="search" aria-controls="post-list" placeholder="搜索标题、项目、分类或日期">
-            </label>
         </div>
     </header>
 
-    <main class="shell" id="blog">
-        <p class="result-count" id="result-count" role="status"></p>
+    <main class="shell" id="products">
+        <p class="result-count" id="product-count" role="status"></p>
         <button type="button" id="retry-load" class="button" hidden>重试加载</button>
-        <div class="post-list" id="post-list">
-            <div id="skeleton" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
-        </div>
+        <div id="product-list"></div>
         <p class="empty-state" id="empty-state" hidden></p>
     </main>
-    <template id="row-template">
-        <article class="post-row">
-            <a class="row-link">
-                <time class="row-date"></time>
-                <span class="row-title"></span>
-            </a>
-            <button type="button" class="project-tag"></button>
+    <template id="product-template">
+        <article class="product">
+            <header class="product-head">
+                <div class="product-title">
+                    <img class="product-icon" alt="" hidden loading="lazy" decoding="async">
+                    <h2 class="product-name"></h2>
+                </div>
+                <div class="product-tags"></div>
+            </header>
+            <div class="product-details">
+                <p class="product-intro"></p>
+                <div class="product-gallery" hidden></div>
+                <a class="product-link" hidden rel="noopener noreferrer" target="_blank"></a>
+                <a class="product-qr" hidden rel="noopener noreferrer" target="_blank" title="点击查看大图">
+                    <img alt="微信小程序码" loading="lazy">
+                    <span>微信扫码进入</span>
+                </a>
+                <p class="product-note" hidden></p>
+            </div>
+            <section class="product-posts" hidden>
+                <h3>相关手记</h3>
+                <ul></ul>
+            </section>
         </article>
     </template>
+
+    <dialog id="preview" aria-label="产品截图">
+        <form method="dialog">
+            <img alt="">
+            <p aria-live="polite"></p>
+            <div>
+                <button type="button" class="previous">上一张</button>
+                <button autofocus>关闭</button>
+                <button type="button" class="next">下一张</button>
+            </div>
+        </form>
+    </dialog>
 
     <footer class="site-footer">
         <p>© 2026 技术博客</p>
     </footer>
 
-    <script type="module" src="assets/js/home.js"></script>
+    <script type="module" src="assets/js/products.js"></script>
 </body>
 </html>

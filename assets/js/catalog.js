@@ -47,7 +47,7 @@ export async function loadPosts() {
     return posts.sort((a, b) => String(b.date || '').localeCompare(a.date || ''));
 }
 
-export function matchesQuery(term) {
+function matchesQuery(term) {
     const words = normalize(term).split(/\s+/);
     return post => words.every(word => post.searchText.includes(word));
 }

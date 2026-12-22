@@ -1,4 +1,4 @@
-import { pageUrl, postUrl, productName, query, readingList } from './catalog.js';
+import { pageUrl, postUrl, readingList } from './catalog.js';
 import { prepareCode } from './code.js';
 import { buildOutline, restoreReadingPosition } from './reading.js';
 
@@ -10,15 +10,14 @@ const mdFile = document.body.dataset.markdown;
 const id = Number(mdFile.match(/^post(\d+)\.md$/)?.[1]);
 const back = document.querySelector('.side-back');
 
-function setBackLink(term, product) {
-    back.href = pageUrl(product ? 'products.html' : 'index.html', term) + '#post-' + id;
-    back.textContent = product ? '← 返回产品' : '← 返回列表';
-    back.setAttribute('aria-label', product ? '返回产品列表' : '返回博客列表');
+function setBackLink() {
+    // 产品页已合并进首页，返回定位始终指向首页中该产品的手记列表。
+    back.href = pageUrl('index.html') + '#post-' + id;
 }
 
 async function addPostNav() {
     const { posts, term, product } = await readingList(id);
-    setBackLink(term, product);
+    setBackLink();
     const index = posts.findIndex(post => post.id === id);
     if (index < 0) return;
     const nav = document.querySelector('.post-nav');
@@ -101,6 +100,6 @@ retry.addEventListener('click', () => {
     if (!window.marked || !window.DOMPurify) location.reload();
     else loadMarkdown(true);
 });
-setBackLink(query, productName);
+setBackLink();
 loadMarkdown();
 addPostNav().catch(error => console.warn('相邻文章不可用', error));

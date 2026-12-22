@@ -57,8 +57,6 @@ class BrowserTests(unittest.TestCase):
         page = self.page
         posts = json.loads((ROOT / 'posts-config.json').read_text('utf-8'))['posts']
         posts.sort(key=lambda p: p['date'], reverse=True)
-        page.goto(self.url)
-        expect(page.locator('.post-row:visible')).to_have_count(len(posts))
         for i, post in enumerate(posts):
             with self.subTest(post=post['id']):
                 page.goto(self.url + f"post{post['id']}.html")
@@ -84,125 +82,15 @@ class BrowserTests(unittest.TestCase):
                         document.querySelector('#markdown-content')].every(
                             el => el.scrollWidth <= el.clientWidth + 1)'''), width)
 
-    def test_search_navigation(self):
-        page = self.page
-        page.goto(self.url)
-        expect(page.locator('.post-row').first).to_be_visible()
-        search = page.locator('#search-input')
-        page.evaluate('window.originalRow = document.querySelector(".post-row")')
-        search.fill('不存在的文章')
-        expect(page.locator('#empty-state')).to_be_visible()
-        search.fill('地球防卫队')
-        self.assertTrue(page.evaluate('originalRow === document.querySelector(".post-row")'))
-        posts = json.loads((ROOT / 'posts-config.json').read_text('utf-8'))['posts']
-        matching = sorted((p for p in posts
-                           if '地球防卫队' in ' '.join(p[key] for key in ('title', 'category', 'date', 'project'))),
-                          key=lambda p: p['date'], reverse=True)
-        expect(page.locator('.post-row:visible')).to_have_count(len(matching))
-        search.press('ArrowDown')
-        expect(page.locator(f"#post-{matching[0]['id']} a")).to_be_focused()
-        page.keyboard.press('Enter')
-        page.wait_for_url(self.url + f"post{matching[0]['id']}.html?*")
-        page.locator('[rel=next]').click()
-        page.wait_for_url(self.url + f"post{matching[1]['id']}.html?*")
-        page.locator('.side-back').click()
-        expect(search).to_have_value('地球防卫队')
-        expect(page.locator(f"#post-{matching[1]['id']} a")).to_be_focused()
-        search.press('Escape')
-        expect(search).to_have_value('')
-        expect(page.locator('#empty-state')).to_be_hidden()
-
     def test_retry(self):
         page = self.page
-        page.route('**/posts-config.json', lambda r: r.fulfill(status=503), times=1)
-        page.goto(self.url)
-        page.locator('#retry-load').click()
-        expect(page.locator('.post-row').first).to_be_visible()
         page.route('**/post33.md', lambda r: r.fulfill(status=404), times=1)
-        page.locator('#post-33 a').click()
+        page.goto(self.url + 'post33.html')
         expect(page.locator('#error-message')).to_contain_text('404')
         page.locator('#retry-load').click()
         expect(page.locator('#markdown-content')).to_be_visible()
         expect(page.locator('#reading-time')).to_have_count(1)
         expect(page.locator('.post-nav')).to_have_count(1)
-
-    def test_search_terms_history_and_keyboard(self):
-        page = self.page
-        page.goto(self.url)
-        expect(page.locator('.post-row').first).to_be_visible()
-        search = page.locator('#search-input')
-        search.fill('2026   地球防卫队')
-        cards = page.locator('.post-row:visible a')
-        self.assertGreater(cards.count(), 2)
-        search.press('ArrowDown')
-        expect(cards.first).to_be_focused()
-        page.keyboard.press('ArrowUp')
-        expect(search).to_be_focused()
-        search.press('Enter')
-        expect(page.locator('[rel=next]')).to_be_visible()
-        page.go_back()
-        expect(search).to_have_value('2026   地球防卫队')
-        last = cards.last
-        last.focus()
-        page.evaluate('scrollTo(0, document.body.scrollHeight)')
-        position = page.evaluate('window.scrollY')
-        self.assertGreater(position, 0)
-        last.press('Enter')
-        expect(page.locator('#markdown-content')).to_be_visible()
-        page.go_back()
-        expect(last).to_be_focused()
-        self.assertAlmostEqual(position, page.evaluate('window.scrollY'), delta=2)
-        last.press('Escape')
-        expect(search).to_be_focused()
-        expect(search).to_have_value('')
-        self.assertEqual(page.evaluate('window.scrollY'), 0)
-
-    def test_search_composition_and_empty_result(self):
-        page = self.page
-        page.goto(self.url)
-        expect(page.locator('.post-row').first).to_be_visible()
-        search = page.locator('#search-input')
-        search.evaluate('''el => {
-            el.focus();
-            el.value = "diqiu";
-            el.dispatchEvent(new InputEvent("input", {bubbles: true, isComposing: true}));
-            el.dispatchEvent(new KeyboardEvent("keydown", {key: "Enter", bubbles: true, isComposing: true}));
-        }''')
-        self.assertEqual(page.url, self.url)
-        search.evaluate('''el => {
-            el.value = "地球防卫队";
-            el.dispatchEvent(new CompositionEvent("compositionend", {bubbles: true}));
-        }''')
-        expect(page.locator('.post-row:visible').first).to_contain_text('地球防卫队')
-        search.fill('找不到的词')
-        search.press('ArrowDown')
-        search.press('Enter')
-        expect(search).to_be_focused()
-        expect(page.locator('#empty-state')).to_be_visible()
-        search.press('Escape')
-        self.assertEqual(page.url, self.url)
-
-    def test_product_display_name_search_and_navigation(self):
-        page = self.page
-        requests = []
-        page.on('request', lambda req: requests.append(req.url))
-        page.goto(self.url)
-        expect(page.locator('.post-row').first).to_be_visible()
-        search = page.locator('#search-input')
-        posts = json.loads((ROOT / 'posts-config.json').read_text('utf-8'))['posts']
-        related = sorted((p for p in posts if p['project'] == 'rungoddness'),
-                         key=lambda p: p['date'], reverse=True)
-        for term in ('rungoddness', 'Run Goddess', 'Ｒｕｎ！ Ｇｏｄｄｅｓｓ', 'Run! Goddess'):
-            search.fill(term)
-            expect(page.locator('.post-row:visible .project-tag')).to_have_text(['Run! Goddess'] * len(related))
-        search.press('Enter')
-        expect(page.locator('[rel=next] strong')).to_have_text(related[1]['title'])
-        page.locator('[rel=next]').click()
-        expect(page.locator('h1')).to_have_text(related[1]['title'])
-        page.locator('.side-back').click()
-        expect(search).to_have_value('Run! Goddess')
-        expect(page.locator(f"#post-{related[1]['id']} a")).to_be_focused()
-        self.assertNotIn(self.url + 'products.json', requests)
 
     def test_reading_position_and_outline(self):
         page = self.page
@@ -260,7 +148,7 @@ class BrowserTests(unittest.TestCase):
         products = json.loads((ROOT / 'products.json').read_text('utf-8'))['products']
         posts = json.loads((ROOT / 'posts-config.json').read_text('utf-8'))['posts']
         posts.sort(key=lambda p: p['date'], reverse=True)
-        page.goto(self.url + 'products.html')
+        page.goto(self.url)
         expect(page.locator('.product')).to_have_count(len(products))
         expect(page.locator('#product-count')).to_have_text(f'共 {len(products)} 款产品')
         for i, product in enumerate(products):
@@ -305,17 +193,11 @@ class BrowserTests(unittest.TestCase):
             self.assertTrue(page.evaluate('''() => [document.documentElement,
                 document.querySelector('#product-list')].every(
                     el => el.scrollWidth <= el.clientWidth + 1)'''), width)
-        page.goto(self.url)
-        expect(page.locator('.site-nav a', has_text='文章')).to_have_attribute('aria-current', 'page')
-        expect(page.locator('.site-nav a', has_text='产品')).not_to_have_attribute('aria-current', 'page')
-        page.locator('.site-nav a', has_text='产品').click()
-        page.wait_for_url(self.url + 'products.html')
-        expect(page.locator('.site-nav a[aria-current=page]')).to_have_text('产品')
 
     def test_products_retry(self):
         page = self.page
         page.route('**/products.json', lambda r: r.fulfill(status=503), times=1)
-        page.goto(self.url + 'products.html')
+        page.goto(self.url)
         expect(page.locator('#product-count')).to_contain_text('加载失败')
         page.locator('#retry-load').click()
         expect(page.locator('.product').first).to_be_visible()
@@ -323,10 +205,8 @@ class BrowserTests(unittest.TestCase):
 
     def test_products_independent_retry_and_reading_context(self):
         page = self.page
-        page.goto(self.url + '?q=Unity')
-        expect(page.locator('#search-input')).to_be_enabled()
         page.route('**/posts-config.json', lambda route: route.fulfill(status=503), times=1)
-        page.locator('.site-nav a', has_text='产品').click()
+        page.goto(self.url)
         expect(page.locator('#product-count')).to_contain_text('相关手记加载失败')
         first = page.locator('.product').first
         expect(first).to_be_visible()
@@ -342,14 +222,12 @@ class BrowserTests(unittest.TestCase):
         expect(page.locator('[rel=next] strong')).to_have_text(second)
         page.locator('[rel=next]').click()
         expect(page.locator('h1')).to_have_text(second)
-        page.get_by_role('link', name='返回产品列表').click()
+        page.get_by_role('link', name='返回博客列表').click()
         expect(links.nth(1)).to_be_focused()
-        page.locator('.site-nav a', has_text='文章').click()
-        expect(page.locator('#search-input')).to_have_value('Unity')
 
     def test_gallery_keyboard_and_focus(self):
         page = self.page
-        page.goto(self.url + 'products.html')
+        page.goto(self.url)
         buttons = page.locator('.product').first.locator('.product-gallery button')
         buttons.first.press('Enter')
         preview = page.get_by_role('dialog')
@@ -531,7 +409,7 @@ class BrowserTests(unittest.TestCase):
         page = self.page
         posts = json.loads((ROOT / 'posts-config.json').read_text('utf-8'))['posts']
         href = 'https://tokeiyo929.github.io/blog/rss.xml'
-        for path in ('', 'products.html', 'post21.html'):
+        for path in ('', 'post21.html'):
             page.goto(self.url + path)
             link_href = page.evaluate('''() => {
                 const link = document.querySelector('link[rel="alternate"][type="application/rss+xml"]');
@@ -543,7 +421,7 @@ class BrowserTests(unittest.TestCase):
         self.assertIn(f'https://tokeiyo929.github.io/blog/post{posts[0]["id"]}.html', rss)
         page.goto(self.url + '404.html')
         expect(page.locator('.not-found strong')).to_have_text('404')
-        expect(page.locator('.site-header .site-nav')).to_be_visible()
+        expect(page.locator('.site-header .brand')).to_be_visible()
         self.assertEqual(page.locator('.not-found .button').get_attribute('href'), './index.html')
 
 

@@ -6,9 +6,7 @@
 
 在仓库根目录运行 `python run_server.py`，访问 [本地首页](http://127.0.0.1:8000/)。直接双击 HTML 时浏览器会限制模块和 Markdown 请求。
 
-首页可按标题、项目、分类或日期搜索，用空格组合多个关键词，例如 `地球防卫队 2026`。上下方向键移动焦点，回车打开文章，Esc 清空搜索。搜索词保存在网址的 `q` 参数中，上一篇和下一篇遵循当前结果的日期倒序，同日文章使用目录顺序。返回列表会定位到刚才阅读的卡片。
-
-产品页读取 `products.json`，按 `name` 和可选的 `aliases` 匹配文章的 `project`，产品名和别名需全局唯一。从相关手记打开文章时，网址的 `product` 参数限定上下篇范围，返回时定位到对应手记。点击产品截图可放大，左右键翻页，Esc 关闭。
+首页展示产品与各自的相关手记：读取 `products.json`，按 `name` 和可选的 `aliases` 匹配文章的 `project`，产品名和别名需全局唯一。从相关手记打开文章时，网址的 `product` 参数限定上下篇范围，返回时定位到对应手记。点击产品截图可放大，左右键翻页，Esc 关闭。
 
 文章顶部的阅读导航随页面滚动保持可见。展开目录可以查看当前章节、跳到其他标题或回到顶部，按 Esc 收起。使用浏览器后退会恢复离开时的阅读位置。
 
@@ -36,8 +34,7 @@
 
 | 文件 | 职责 |
 | --- | --- |
-| `index.html`、`assets/js/home.js` | 首页卡片和搜索 |
-| `products.html`、`assets/js/products.js`、`assets/js/gallery.js` | 产品、相关手记和截图预览 |
+| `index.html`、`assets/js/products.js`、`assets/js/gallery.js` | 首页产品、相关手记和截图预览 |
 | `assets/js/catalog.js`、`assets/js/list-navigation.js` | 目录校验、筛选、上下篇范围和列表定位 |
 | `assets/css/` | 公共样式 site.css 和各页面样式 |
 | `templates/post.html`、`create_post.py` | 文章模板与生成工具，避免逐篇手改 HTML |
@@ -56,13 +53,12 @@ python -m pip install playwright
 python tests/browser_checks.py -v
 ```
 
-第二条命令只需在首次运行浏览器测试前执行。测试默认使用已安装的 Chrome，可设置环境变量 `BLOG_BROWSER=msedge` 改用 Edge。在临时本地端口和独立浏览器环境中以 `/blog/` 子路径运行，拦截外部请求并模拟 Gist。覆盖文章生成、模板一致性、移动和桌面布局、输入法、历史导航、章节跳转、产品图集、加载重试、代码复制和重叠批注。
+第二条命令只需在首次运行浏览器测试前执行。测试默认使用已安装的 Chrome，可设置环境变量 `BLOG_BROWSER=msedge` 改用 Edge。在临时本地端口和独立浏览器环境中以 `/blog/` 子路径运行，拦截外部请求并模拟 Gist。覆盖文章生成、模板一致性、移动和桌面布局、章节跳转、产品图集、加载重试、代码复制和重叠批注。
 
 ## 实现参考
 
-- [PaperMod 搜索](https://github.com/adityatelange/hugo-PaperMod/blob/master/assets/js/fastsearch.js) 和 [VitePress 路由](https://github.com/vuejs/vitepress/blob/v1.6.4/src/client/app/router.ts) 的键盘操作与滚动位置恢复。
+- [VitePress 路由](https://github.com/vuejs/vitepress/blob/v1.6.4/src/client/app/router.ts) 的键盘操作与滚动位置恢复。
 - [VitePress 章节目录](https://github.com/vuejs/vitepress/blob/v1.6.4/src/client/theme-default/components/VPLocalNavOutlineDropdown.vue) 的目录开关、外部点击关闭和回到顶部。
-- [MiniSearch](https://github.com/lucaong/minisearch/blob/v7.1.2/src/MiniSearch.ts) 对索引和查询使用一致的词项处理。本站仅使用浏览器内置的字符规范化和子串匹配。
 - [VueUse useStorage](https://github.com/vueuse/vueuse/blob/v13.9.0/packages/core/useStorage/index.ts) 的跨标签页存储事件过滤和错误处理。
 - [Prism Autoloader](https://github.com/PrismJS/prism/blob/v1.30.0/plugins/autoloader/prism-autoloader.js) 的语言别名和依赖处理。
 - [mark.js](https://github.com/julkue/mark.js/blob/8.11.1/src/lib/mark.js) 的跨文本节点范围计算。

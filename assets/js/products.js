@@ -1,4 +1,4 @@
-import { loadPosts, loadProducts, pageUrl, postUrl, query, relatedPosts } from './catalog.js';
+import { loadPosts, loadProducts, postUrl, relatedPosts } from './catalog.js';
 import { restorePosition } from './list-navigation.js';
 import { addGallery } from './gallery.js';
 
@@ -8,10 +8,6 @@ const empty = document.querySelector('#empty-state');
 const retry = document.querySelector('#retry-load');
 const template = document.querySelector('#product-template');
 let products;
-
-for (const link of document.querySelectorAll('a[href="./index.html"]')) {
-    link.href = pageUrl('index.html', query);
-}
 
 function createProduct(product) {
     const item = template.content.firstElementChild.cloneNode(true);
@@ -62,7 +58,7 @@ function showRelated(item, product, posts) {
         const li = document.createElement('li');
         const link = document.createElement('a');
         link.id = 'post-' + post.id;
-        link.href = postUrl(post, query, product.name);
+        link.href = postUrl(post, '', product.name);
         link.textContent = post.title;
         const time = document.createElement('time');
         time.textContent = post.date || '';
