@@ -7,6 +7,13 @@
     <language>zh-CN</language>
     <lastBuildDate>Tue, 22 Dec 2026 00:00:00 +0000</lastBuildDate>
     <item>
+      <title>UIListBatch 列表动态合批实现</title>
+      <link>https://tokeiyo929.github.io/blog/post52.html</link>
+      <guid isPermaLink="true">https://tokeiyo929.github.io/blog/post52.html</guid>
+      <pubDate>Tue, 22 Dec 2026 00:00:00 +0000</pubDate>
+      <description>《地球防卫队》12-17 引入 UIListBatch 列表动态合批（25cddc2e）：武器满库存 Draw Call 从 76 降到 17，挂载先扩到 48 个预制体又收窄回 17 个。</description>
+    </item>
+    <item>
       <title>Resources 移除与 Frame 包重组</title>
       <link>https://tokeiyo929.github.io/blog/post51.html</link>
       <guid isPermaLink="true">https://tokeiyo929.github.io/blog/post51.html</guid>
