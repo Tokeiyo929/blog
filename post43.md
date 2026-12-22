@@ -1,8 +1,8 @@
 ---
 title: IL2CPP APK 的静态还原流水线
-category: "[代码解析]"
+category: 代码解析
 date: 2026-12-22
-project: Wonder Drill 还原
+project: Wonder Drill
 ---
 
 还原安卓游戏 Wonder Drill（`com.abstratum.drill` 1.0.0，Unity 6000.0.78f1 的 IL2CPP 构建）时，C# 全部编成了 ARM64 机器码，玩法证据只能从 APK 里抠。我们用 10 个脚本共 795 行的静态流水线，把 1,245 个方法入口、105 份玩法配置、21 段 GLES3 着色器程序从二进制里还原出来——终版数据能逐字节接续原版玩家的存档。

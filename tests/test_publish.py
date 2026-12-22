@@ -92,19 +92,19 @@ class PublishTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, '编号'):
             blog.build_post(Path('draft.md'), 2**53)
 
-    def test_thumbnail_invalidated_when_source_changes(self):
-        image = Path('cover.png')
-        image.write_bytes(b'first')
-        source = Path('post1.md')
-        source.write_text('![cover](cover.png)', 'utf-8')
-        target = blog.thumbnail_path(image)
-        target.parent.mkdir(parents=True)
-        target.write_bytes(b'thumb')
+    def test_catalog_sorted_and_link_free(self):
+        Path('post5.md').write_text('---\ntitle: 旧的\ndate: 2024-01-01\n---\n正文', 'utf-8')
+        blog.publish(Path('post5.md'))
+        Path('post6.md').write_text('---\ntitle: 新的\ndate: 2024-06-01\n---\n正文', 'utf-8')
+        blog.publish(Path('post6.md'))
+        Path('post7.md').write_text('---\ntitle: 今天\n---\n正文', 'utf-8')
+        blog.publish(Path('post7.md'))
+        config = blog.load_posts_config()
+        self.assertEqual([post['id'] for post in config['posts']], [7, 6, 5])
+        self.assertNotIn('link', config['posts'][0])
         blog.rebuild()
-        self.assertEqual(blog.load_posts_config()['posts'][0]['thumbnail'], target.as_posix())
-        image.write_bytes(b'second')
-        blog.rebuild()
-        self.assertNotIn('thumbnail', blog.load_posts_config()['posts'][0])
+        config = blog.load_posts_config()
+        self.assertEqual([post['id'] for post in config['posts']], [7, 6, 5])
 
     def test_html_cannot_replace_markdown(self):
         Path('post1.md').write_text('正文', 'utf-8')
@@ -129,5 +129,5 @@ class PublishTests(unittest.TestCase):
                                      blog.render_page(post).decode())
                     if 'image' in post:
                         self.assertTrue(Path(post['image']).is_file())
-                    if 'thumbnail' in post:
-                        self.assertLess(Path(post['thumbnail']).stat().st_size, Path(post['image']).stat().st_size)
+                    self.assertNotIn('link', post)
+                    self.assertNotIn('thumbnail', post)

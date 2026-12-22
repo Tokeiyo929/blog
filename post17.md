@@ -1,14 +1,21 @@
-*当前游戏版本采用的Spine版本为4.0.43，Unity运行库如下：​
-​spine-unity-4.0-2021-09-17.unitypackage6.54MB​​
-*对Spine版本的更新或运行库的更新，都会导致项目内所有的Spine动画重导，甚至重做（部分文件无法在新版本导出）​
-*本文参考的官方文档：http://zh.esotericsoftware.com/spine-unity#%E5%9C%A8Unity%E4%B8%AD%E7%BC%96%E7%A0%81​
-​
+---
+title: SXXM - Spine动画导出&引擎/FGUI配置
+category: 代码解析
+date: 2025-12-03
+project: rungoddness
+---
 
-## 一.导出注意​
+*当前游戏版本采用的Spine版本为4.0.43，Unity运行库如下：
+spine-unity-4.0-2021-09-17.unitypackage6.54MB
+*对Spine版本的更新或运行库的更新，都会导致项目内所有的Spine动画重导，甚至重做（部分文件无法在新版本导出）
+*本文参考的官方文档：http://zh.esotericsoftware.com/spine-unity#%E5%9C%A8Unity%E4%B8%AD%E7%BC%96%E7%A0%81
+
+
+## 一.导出注意
 因为项目采用线性光照，所以导出时，勾选需要进行下列勾选
 ![image.png](images/img_017_001.png)
 
-## 二.导入引擎​
+## 二.导入引擎
 导出文件为以下三个：
 ![image_(1).png](images/img_017_002.png)
 统一存放至工程文件价：\Assets\Resources\Spine
@@ -26,9 +33,9 @@
 
 材质文件：
 ![图片](images/img_017_005.png)
-勾选后导入即完成​
+勾选后导入即完成
 
-## 三.制作Perfab​
+## 三.制作Perfab
 制作Perfab有两种方式
 1.直接用Spine文件制作Perfab
 2.用一个GameObject嵌套
@@ -40,7 +47,7 @@
 
 
 
-然后对生成的文件进行设置​
+然后对生成的文件进行设置
 
 ![530c509e_8bb4_4652_8ac0_650e3aded47c.png](images/img_017_008.png)
 
@@ -50,13 +57,13 @@
 
 其他需求下可提交给程序添加功能
 
-## 四.用FGUI播放Spine动画的Perfab​
+## 四.用FGUI播放Spine动画的Perfab
 
-1.现在对应的FGUI界面内添加一个装载器：PropEffect​
+1.现在对应的FGUI界面内添加一个装载器：PropEffect
 ![图片](images/img_017_010.png)
-将其定位于希望播放的位置（适配设置好）​
-保存-发布​
-2.搜索需要添加这个动画的代码文件（和FGUI同名），如：​
+将其定位于希望播放的位置（适配设置好）
+保存-发布
+2.搜索需要添加这个动画的代码文件（和FGUI同名），如：
 
 ![4cfbaa0c_a614_42f7_9bea_42d5c8056bb9.png](images/img_017_011.png)
 
@@ -78,94 +85,94 @@ let defineWidth = 750;
 let yScale = defineWidth/UnityEngine.Screen.height;
 ```
 
-yScale 是基于当前分辨率的“高”，除以标准的750，得到的比值来做缩放​
+yScale 是基于当前分辨率的“高”，除以标准的750，得到的比值来做缩放
 
 ```kotlin
 S.FXManager.ShowEffectOnGGraphDefault("Spine\\SXGameSuccessAni", 
-this.m_PropEffect);​
+this.m_PropEffect);
 ```
 
-表示把Spine\\SXGameSuccessAni这个文件，播放于PropEffect​
+表示把Spine\\SXGameSuccessAni这个文件，播放于PropEffect
 
 ```csharp
-this.m_PropEffect.SetScale(100*yScale,100*yScale);​​
+this.m_PropEffect.SetScale(100*yScale,100*yScale);
 ```
 
-表示这个PropEffect需要进行如何缩放，即xy都用 100 乘 适配比​
-100是因为代码里的特效都需要放大100倍，基于100倍大小另作大小调整​
+表示这个PropEffect需要进行如何缩放，即xy都用 100 乘 适配比
+100是因为代码里的特效都需要放大100倍，基于100倍大小另作大小调整
 
-## 五.目前项目Spine文件​
-### 5.1 三消结算成功提示​
-Spine源文件：​
-Spine导入文件：\Assets\Resources\Spine\Success​
-Spine工程文件：SXGameSuccessAni​
-FGUI文件：SXGameSuccessView​
-FGUI节点：PropEffect​
-### 5.2 启动动画&主页动画&Loading动画​
-Spine源文件：​
-启动动画：SXG.spine​
-Spine导入文件：\Assets\Resources\Spine\LoadingAnim​
-Spine工程文件：SXGameMainMove​
-动画：SXGamekaichang​
-
-
-
-主页动画前景：SXGameAnimationDemo.spine​
-Spine导入文件：\Assets\Resources\Spine\LoadingAnim2​
-Spine工程文件：LogoAnim_Run2​
+## 五.目前项目Spine文件
+### 5.1 三消结算成功提示
+Spine源文件：
+Spine导入文件：\Assets\Resources\Spine\Success
+Spine工程文件：SXGameSuccessAni
+FGUI文件：SXGameSuccessView
+FGUI节点：PropEffect
+### 5.2 启动动画&主页动画&Loading动画
+Spine源文件：
+启动动画：SXG.spine
+Spine导入文件：\Assets\Resources\Spine\LoadingAnim
+Spine工程文件：SXGameMainMove
+动画：SXGamekaichang
 
 
 
-Loading动画：SXG.spine​
-Spine导入文件：\Assets\Resources\Spine\LoadingAnim​
-Spine工程文件：SXGameMainMove​
-动画：​
-Loading_aiji​
-Loading_bosi​
-Loading_heben​
+主页动画前景：SXGameAnimationDemo.spine
+Spine导入文件：\Assets\Resources\Spine\LoadingAnim2
+Spine工程文件：LogoAnim_Run2
 
 
 
-成功动画Spine (2).zip124.38KB​​
-​片头动画.zip15.23MB​​
-Loading_mulan​
+Loading动画：SXG.spine
+Spine导入文件：\Assets\Resources\Spine\LoadingAnim
+Spine工程文件：SXGameMainMove
+动画：
+Loading_aiji
+Loading_bosi
+Loading_heben
 
 
 
-主页动画背景：​
-​logobg.zip6.48MB​​
-Spine导入文件：\Assets\Resources\Spine\Logobg​
-Spine工程文件：logobg​
+成功动画Spine (2).zip124.38KB
+片头动画.zip15.23MB
+Loading_mulan
 
-### 5.3 三消结算奖励​
-上层：SXGameRewardUp​
-中层：照片（于FGUI中）​
-下层：SXGameRewardDown​
-### 5.4 装扮界面功能Spine​
-结算界面.zip3.75MB​​
-​场景动画.zip24.47MB​​
-工程内仍为导出的帧动画，尚未改为Spine动画​
-文件地址：\Assets\Resources\Effect\DressUp​
-（可通过用Spine文件替换Perfab的方式直接替换，程序直接用之前的文件做功能）​
-### 5.5 三消提示Tips动画​
-目前游戏里没有使用​
-​Tips.zip446.63KB​​
-### 5.6 三消元素Spine​
-飞机飞行：​
-飞机触发：​
-加速道具生成特效Spine：​
-​PlaneFly_2.zip518.15KB​​
-​飞机触发.zip252.84KB​​
-​道具生成.zip173.60KB​​
-法杖动画：​
-​法杖.zip5.84MB​​
-## 六.部分参考文件​
-6.1 ​
-​Spine女巫动画.rar5.80MB​​
-6.2 ​
-6.3​
-​Spine女巫动画附带PSD.psd7.08MB​​
-​Spine发丝飘动.zip2.70MB​​
-​cgjoy-钻石练习.zip629.93KB​​
+
+
+主页动画背景：
+logobg.zip6.48MB
+Spine导入文件：\Assets\Resources\Spine\Logobg
+Spine工程文件：logobg
+
+### 5.3 三消结算奖励
+上层：SXGameRewardUp
+中层：照片（于FGUI中）
+下层：SXGameRewardDown
+### 5.4 装扮界面功能Spine
+结算界面.zip3.75MB
+场景动画.zip24.47MB
+工程内仍为导出的帧动画，尚未改为Spine动画
+文件地址：\Assets\Resources\Effect\DressUp
+（可通过用Spine文件替换Perfab的方式直接替换，程序直接用之前的文件做功能）
+### 5.5 三消提示Tips动画
+目前游戏里没有使用
+Tips.zip446.63KB
+### 5.6 三消元素Spine
+飞机飞行：
+飞机触发：
+加速道具生成特效Spine：
+PlaneFly_2.zip518.15KB
+飞机触发.zip252.84KB
+道具生成.zip173.60KB
+法杖动画：
+法杖.zip5.84MB
+## 六.部分参考文件
+6.1 
+Spine女巫动画.rar5.80MB
+6.2 
+6.3
+Spine女巫动画附带PSD.psd7.08MB
+Spine发丝飘动.zip2.70MB
+cgjoy-钻石练习.zip629.93KB
 
 ---

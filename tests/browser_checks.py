@@ -181,17 +181,6 @@ class BrowserTests(unittest.TestCase):
         search.press('Escape')
         self.assertEqual(page.url, self.url)
 
-    def test_thumbnail_fallback(self):
-        page = self.page
-        page.route('**/assets/thumbs/*.webp', lambda route: route.fulfill(status=404))
-        page.goto(self.url)
-        thumb = page.locator('.post-thumb').first
-        thumb.scroll_into_view_if_needed()
-        page.wait_for_function('''() => {
-            const image = document.querySelector('.post-thumb');
-            return image.src.includes('/images/') && image.naturalWidth > 0;
-        }''')
-
     def test_product_display_name_search_and_navigation(self):
         page = self.page
         requests = []

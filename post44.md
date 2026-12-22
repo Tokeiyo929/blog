@@ -1,6 +1,6 @@
 ---
 title: 循环音效的生命周期管理
-category: "[代码解析]"
+category: 代码解析
 date: 2026-12-22
 project: 炮塔大作战
 ---

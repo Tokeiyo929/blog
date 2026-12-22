@@ -33,7 +33,7 @@ function createCard(post) {
             if (image.getAttribute('src') !== post.image) image.src = post.image;
             else image.remove();
         });
-        image.src = post.thumbnail || post.image;
+        image.src = post.image;
         link.prepend(image);
     }
     return { post, card, link };

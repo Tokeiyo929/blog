@@ -1,6 +1,6 @@
 ---
 title: 肉鸽词条系统与武器 Skill 基类演进
-category: "[代码解析]"
+category: 代码解析
 date: 2026-12-22
 project: 炮塔大作战
 ---

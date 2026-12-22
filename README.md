@@ -23,14 +23,12 @@
 | 更新指定编号的文章 | `python create_post.py post33.md` |
 | 检查文章和文件状态 | `python create_post.py --list` |
 | 同步目录并重新生成所有页面 | `python create_post.py --rebuild` |
-| 同时为本地封面生成 WebP 缩略图 | `python create_post.py --thumbnails` |
 
 - 只改正文时刷新文章页即可。修改标题、日期、分类、项目、封面或模板后需要重新生成。保留 `postN.md` 文件名即可改标题。导入其他同名稿件会先询问是否覆盖。
 - 新稿可在开头的两行 `---` 之间填写单行字段 `title`、`date`（YYYY-MM-DD）、`category`、`project`、`cover_image`。已填写字段优先于目录。未填写时沿用现有目录，新稿默认使用开头的一级标题或文件名、当天日期和首张图片。
-- `posts-config.json` 保存公开绝对链接和列表元数据。站内跳转按编号在当前目录解析，兼容本地和子路径部署。保留该文件的备份，旧文章的项目和分类可能只保存在目录中。
+- `posts-config.json` 保存文章列表元数据（编号、标题、日期、分类、项目、封面）。站内跳转按编号在当前目录解析，兼容本地和子路径部署。保留该文件的备份，旧文章的项目和分类可能只保存在目录中。
 - 修改 `products.json` 的 `name`、`title` 或 `aliases` 后运行 `--rebuild`，同步文章目录中的 `projects` 索引。首页和文章页用它匹配展示名、内部名称和别名，保留原有 `project` 字段。只改产品截图或介绍可以直接刷新。
 - 删除文章会记录已删除的最大编号 `last_id`，新稿自动编号时跳过这些旧地址。手工指定 `postN.md` 仍会使用该编号。
-- 生成缩略图前运行一次 `python -m pip install Pillow`。文件放在 `assets/thumbs/`，按原图内容命名，动图只取首帧。替换原图后执行 `--rebuild` 会停止使用旧缩略图，执行 `--thumbnails` 生成新图。缺少缩略图时首页回退到原图。正文始终使用原图。
 - 重建会检查缺失正文、重复编号和日期格式。校验失败时先修复报错，避免手工删除目录记录。部署时一并提交 Markdown、生成的 HTML、目录和引用的图片。
 - 可将 `BLOG_PUSH_SCRIPT` 设为本机 Node.js 同步脚本路径。单篇发布或菜单同步后会运行它，默认关闭。命令行 `--rebuild` 只生成本地文件。
 

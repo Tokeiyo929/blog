@@ -1,6 +1,6 @@
 ---
 title: 注水按钮实现
-category: "[代码解析]"
+category: 代码解析
 date: 2026-11-30
 project: 地球防卫队
 ---

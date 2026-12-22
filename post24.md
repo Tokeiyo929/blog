@@ -1,6 +1,6 @@
 ---
 title: ETC2 实测出局
-category: "[代码解析]"
+category: 代码解析
 date: 2026-11-16
 project: 猫骑士
 ---

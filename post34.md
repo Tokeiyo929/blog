@@ -1,6 +1,6 @@
 ---
 title: 微信小游戏包体瘦身流水线
-category: "[代码解析]"
+category: 代码解析
 date: 2026-12-22
 project: 地球防卫队
 ---

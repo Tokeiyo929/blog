@@ -1,6 +1,6 @@
 ---
 title: 多层血条实现
-category: "[代码解析]"
+category: 代码解析
 date: 2026-11-26
 project: 炮塔大作战
 ---

@@ -7,18 +7,14 @@ import re
 import subprocess
 import sys
 from datetime import date, datetime
-from hashlib import sha256
 from html import escape, unescape
-from io import BytesIO
 from pathlib import Path
 from string import Template
 from tempfile import NamedTemporaryFile
 
 ROOT = Path(__file__).resolve().parent
-SITE_BASE_URL = 'https://tokeiyo929.github.io/blog/'
 CONFIG = Path('posts-config.json')
 PRODUCTS = Path('products.json')
-THUMBNAILS = Path('assets/thumbs')
 MAX_ID = 2**53 - 1  # 与浏览器 Number.isSafeInteger 一致
 TEMPLATE = Template((ROOT / 'templates/post.html').read_text(encoding='utf-8'))
 POST_NAME = re.compile(r'post([1-9]\d*)\.(?:html|md)')
@@ -84,6 +80,11 @@ def write_file(path, data):
         temp.unlink(missing_ok=True)
 
 
+def sort_posts(posts):
+    """目录统一按日期倒序、同日按编号倒序排列，保证重建结果稳定。"""
+    posts.sort(key=lambda post: (post['date'], post['id']), reverse=True)
+
+
 def save_config(config):
     data = json.dumps(config, ensure_ascii=False, indent=2)
     if CONFIG.exists() and CONFIG.read_text(encoding='utf-8-sig').strip() == data:
@@ -131,37 +132,6 @@ def recover_metadata(number):
     return fields
 
 
-def thumbnail_path(cover):
-    source = Path(cover)
-    if source.is_absolute() or '..' in source.parts or not source.is_file():
-        return None
-    return THUMBNAILS / (sha256(source.read_bytes()).hexdigest()[:24] + '.webp')
-
-
-def make_thumbnails(posts):
-    """可选的离线优化。普通发布和静态站点不依赖 Pillow。"""
-    try:
-        from PIL import Image, ImageOps
-    except ImportError as error:
-        raise ValueError('生成缩略图需要 python -m pip install Pillow') from error
-
-    THUMBNAILS.mkdir(parents=True, exist_ok=True)
-    for post in posts:
-        if 'image' not in post:
-            continue
-        target = thumbnail_path(post['image'])
-        if not target:
-            continue
-        with Image.open(post['image']) as image:
-            preview = ImageOps.exif_transpose(image)
-            preview.thumbnail((640, 640), Image.Resampling.LANCZOS)
-            data = BytesIO()
-            preview.save(data, 'WEBP', quality=82)
-        if data.tell() < Path(post['image']).stat().st_size:
-            write_file(target, data.getvalue())
-            post['thumbnail'] = target.as_posix()
-
-
 def build_post(path, number, previous=None):
     if not 1 <= number <= MAX_ID:
         raise ValueError(f'文章编号无效：{number}')
@@ -179,16 +149,13 @@ def build_post(path, number, previous=None):
         'date': published,
         'category': fields.get('category', old.get('category', '其他')),
         'project': fields.get('project', old.get('project', '')),
-        'link': f'{SITE_BASE_URL}post{number}.html',
     }
+    post.pop('link', None)
     image = re.search(r'!\[[^]]*\]\(([^)\s]+)', content)
     cover = fields.get('cover_image') or (image[1] if image else None)
     post.pop('thumbnail', None)
     if cover:
         post['image'] = cover
-        thumbnail = thumbnail_path(cover)
-        if thumbnail and thumbnail.is_file():
-            post['thumbnail'] = thumbnail.as_posix()
     else:
         post.pop('image', None)
     return post
@@ -201,7 +168,7 @@ def render_page(post):
     ).encode('utf-8')
 
 
-def rebuild(*, thumbnails=False):
+def rebuild():
     config = load_posts_config()
     config['projects'] = project_index()
     existing = {post['id']: post for post in config['posts']}
@@ -212,11 +179,9 @@ def rebuild(*, thumbnails=False):
         raise ValueError(f'缺少 Markdown，未同步：{sorted(missing)}')
     if not sources:
         raise ValueError('没有找到 postN.md')
-    # 保持已有同日文章的先后顺序。新发现的编号放在前面。
     order = sorted(sources.keys() - existing.keys(), reverse=True) + list(existing)
     posts = [build_post(sources[n], n, existing.get(n)) for n in order]
-    if thumbnails:
-        make_thumbnails(posts)
+    sort_posts(posts)
     outputs = [(Path(f"post{post['id']}.html"), render_page(post)) for post in posts]
     for path, data in outputs:
         write_file(path, data)
@@ -252,7 +217,8 @@ def publish(path):
     if number in existing:
         posts[posts.index(existing[number])] = post
     else:
-        posts.insert(0, post)
+        posts.append(post)
+    sort_posts(posts)
     target = Path(f'post{number}.md')
     if target.resolve() != path.resolve():
         write_file(target, path.read_bytes())
@@ -293,14 +259,13 @@ def main():
     actions = parser.add_mutually_exclusive_group()
     actions.add_argument('source', nargs='?', type=Path, help='新稿或现有 postN.md')
     actions.add_argument('--rebuild', action='store_true', help='同步目录并重建全部页面')
-    actions.add_argument('--thumbnails', action='store_true', help='重建并为本地封面生成静态缩略图')
     actions.add_argument('--list', action='store_true', help='查看文章状态')
     args = parser.parse_args()
     if args.source:
         args.source = args.source.resolve()
     os.chdir(ROOT)
-    if args.rebuild or args.thumbnails:
-        return rebuild(thumbnails=args.thumbnails)
+    if args.rebuild:
+        return rebuild()
     if args.list:
         return list_posts(load_posts_config()['posts'])
     if args.source:

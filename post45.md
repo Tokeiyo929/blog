@@ -1,6 +1,6 @@
 ---
 title: Google Play 内购桥实现
-category: "[代码解析]"
+category: 代码解析
 date: 2026-12-22
 project: 猫骑士
 ---

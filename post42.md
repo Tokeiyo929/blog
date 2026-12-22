@@ -1,6 +1,6 @@
 ---
 title: 手动 aim 模式的操作手感
-category: "[代码解析]"
+category: 代码解析
 date: 2026-12-22
 project: 炮塔大作战
 ---

@@ -2,6 +2,7 @@
     "products": [
         {
             "name": "地球防卫队",
+            "aliases": ["最强斗士"],
             "tags": ["抖音小游戏", "微信小游戏", "Google Play"],
             "link": "https://play.google.com/store/apps/details?id=com.IdleDuckGunner.cusky",
             "icon": "assets/products/earthdefensesquad/icon.png",
@@ -44,6 +45,12 @@
             ],
             "intro": "跑酷战斗向的放置手游：主角沿城市赛道奔跑射击，沿途选择加减数值的增益清灭追兵，收集 SSR 角色并驱动战车推进关卡。",
             "note": "博客手记为该项目的团队工程规范与组件使用文档：热更代码分组、UI 搭建流程、Spine 动画导出、图文混排与 UIParticle 等使用标准。"
+        },
+        {
+            "name": "Wonder Drill",
+            "tags": ["Unity", "Android"],
+            "intro": "休闲挖掘类手游（com.abstratum.drill，Unity IL2CPP 构建）。博客手记是对其安卓包的静态还原：C# 全部编成了机器码，靠脚本流水线把方法入口、玩法配置和着色器从二进制里还原出来，终版数据能逐字节接续原版玩家存档。",
+            "note": "手记为对第三方游戏的逆向研究：IL2CPP 静态还原流水线的脚本与产出，不涉及该游戏的开发。"
         }
     ]
 }

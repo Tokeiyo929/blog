@@ -4,324 +4,279 @@
       "id": 47,
       "title": "肉鸽词条系统与武器 Skill 基类演进",
       "date": "2026-12-22",
-      "category": "[代码解析]",
-      "project": "炮塔大作战",
-      "link": "https://tokeiyo929.github.io/blog/post47.html"
+      "category": "代码解析",
+      "project": "炮塔大作战"
     },
     {
       "id": 46,
       "title": "命中特效与跳字的统一挂点",
       "date": "2026-12-22",
-      "category": "[代码解析]",
-      "project": "炮塔大作战",
-      "link": "https://tokeiyo929.github.io/blog/post46.html"
+      "category": "代码解析",
+      "project": "炮塔大作战"
     },
     {
       "id": 45,
       "title": "Google Play 内购桥实现",
       "date": "2026-12-22",
-      "category": "[代码解析]",
-      "project": "猫骑士",
-      "link": "https://tokeiyo929.github.io/blog/post45.html"
+      "category": "代码解析",
+      "project": "猫骑士"
     },
     {
       "id": 44,
       "title": "循环音效的生命周期管理",
       "date": "2026-12-22",
-      "category": "[代码解析]",
-      "project": "炮塔大作战",
-      "link": "https://tokeiyo929.github.io/blog/post44.html"
+      "category": "代码解析",
+      "project": "炮塔大作战"
     },
     {
       "id": 43,
       "title": "IL2CPP APK 的静态还原流水线",
       "date": "2026-12-22",
-      "category": "[代码解析]",
-      "project": "Wonder Drill 还原",
-      "link": "https://tokeiyo929.github.io/blog/post43.html"
-    },
-    {
-      "id": 41,
-      "title": "UI 合批与动态图集耗尽",
-      "date": "2026-12-22",
-      "category": "[代码解析]",
-      "project": "地球防卫队",
-      "link": "https://tokeiyo929.github.io/blog/post41.html"
+      "category": "代码解析",
+      "project": "Wonder Drill"
     },
     {
       "id": 42,
       "title": "手动 aim 模式的操作手感",
       "date": "2026-12-22",
-      "category": "[代码解析]",
-      "project": "炮塔大作战",
-      "link": "https://tokeiyo929.github.io/blog/post42.html"
+      "category": "代码解析",
+      "project": "炮塔大作战"
+    },
+    {
+      "id": 41,
+      "title": "UI 合批与动态图集耗尽",
+      "date": "2026-12-22",
+      "category": "代码解析",
+      "project": "地球防卫队"
     },
     {
       "id": 40,
       "title": "埋点与 AB 实验基建搭建",
       "date": "2026-12-22",
-      "category": "[代码解析]",
-      "project": "炮塔大作战",
-      "link": "https://tokeiyo929.github.io/blog/post40.html"
-    },
-    {
-      "id": 37,
-      "title": "微信小游戏引力归因的三个坑",
-      "date": "2026-12-22",
-      "category": "[代码解析]",
-      "project": "地球防卫队",
-      "link": "https://tokeiyo929.github.io/blog/post37.html"
+      "category": "代码解析",
+      "project": "炮塔大作战"
     },
     {
       "id": 38,
       "title": "分版本埋点实现",
       "date": "2026-12-22",
-      "category": "[代码解析]",
-      "project": "炮塔大作战",
-      "link": "https://tokeiyo929.github.io/blog/post38.html"
+      "category": "代码解析",
+      "project": "炮塔大作战"
+    },
+    {
+      "id": 37,
+      "title": "微信小游戏引力归因的三个坑",
+      "date": "2026-12-22",
+      "category": "代码解析",
+      "project": "地球防卫队"
     },
     {
       "id": 35,
       "title": "微信小游戏 iOS 高性能+与 60 帧的构建开关",
       "date": "2026-12-22",
-      "category": "[代码解析]",
-      "project": "地球防卫队",
-      "link": "https://tokeiyo929.github.io/blog/post35.html"
+      "category": "代码解析",
+      "project": "地球防卫队"
     },
     {
       "id": 34,
       "title": "微信小游戏包体瘦身流水线",
       "date": "2026-12-22",
-      "category": "[代码解析]",
-      "project": "地球防卫队",
-      "link": "https://tokeiyo929.github.io/blog/post34.html"
+      "category": "代码解析",
+      "project": "地球防卫队"
     },
     {
       "id": 33,
       "title": "微信订阅消息按需续订实现",
       "date": "2026-12-22",
-      "category": "[代码解析]",
-      "project": "地球防卫队",
-      "link": "https://tokeiyo929.github.io/blog/post33.html"
+      "category": "代码解析",
+      "project": "地球防卫队"
     },
     {
       "id": 32,
       "title": "抖音推荐流直玩接入",
       "date": "2026-12-16",
-      "category": "[代码解析]",
-      "project": "地球防卫队",
-      "link": "https://tokeiyo929.github.io/blog/post32.html"
+      "category": "代码解析",
+      "project": "地球防卫队"
     },
     {
       "id": 31,
       "title": "分享奖励的存档合并",
       "date": "2026-12-16",
-      "category": "[代码解析]",
-      "project": "地球防卫队",
-      "link": "https://tokeiyo929.github.io/blog/post31.html"
+      "category": "代码解析",
+      "project": "地球防卫队"
     },
     {
       "id": 29,
       "title": "注水按钮实现",
       "date": "2026-11-30",
-      "category": "[代码解析]",
-      "project": "地球防卫队",
-      "link": "https://tokeiyo929.github.io/blog/post29.html"
+      "category": "代码解析",
+      "project": "地球防卫队"
     },
     {
       "id": 28,
       "title": "Mask 的 drawcall 成本",
       "date": "2026-11-27",
-      "category": "[代码解析]",
-      "project": "地球防卫队",
-      "link": "https://tokeiyo929.github.io/blog/post28.html"
+      "category": "代码解析",
+      "project": "地球防卫队"
     },
     {
       "id": 27,
       "title": "性能优化先测瓶颈",
       "date": "2026-11-26",
-      "category": "[代码解析]",
-      "project": "地球防卫队",
-      "link": "https://tokeiyo929.github.io/blog/post27.html"
-    },
-    {
-      "id": 26,
-      "title": "战场分层容器实现",
-      "date": "2026-11-23",
-      "category": "[代码解析]",
-      "project": "猫骑士",
-      "link": "https://tokeiyo929.github.io/blog/post26.html"
-    },
-    {
-      "id": 25,
-      "title": "死亡结算的延迟展示",
-      "date": "2026-11-23",
-      "category": "[代码解析]",
-      "project": "炮塔大作战",
-      "link": "https://tokeiyo929.github.io/blog/post25.html"
-    },
-    {
-      "id": 24,
-      "title": "ETC2 实测出局",
-      "date": "2026-11-16",
-      "category": "[代码解析]",
-      "project": "猫骑士",
-      "link": "https://tokeiyo929.github.io/blog/post24.html"
+      "category": "代码解析",
+      "project": "地球防卫队"
     },
     {
       "id": 23,
       "title": "多层血条实现",
       "date": "2026-11-26",
-      "category": "[代码解析]",
-      "project": "炮塔大作战",
-      "link": "https://tokeiyo929.github.io/blog/post23.html"
+      "category": "代码解析",
+      "project": "炮塔大作战"
     },
     {
       "id": 22,
       "title": "构建产物只读",
       "date": "2026-11-26",
-      "category": "[代码解析]",
-      "project": "炮塔大作战",
-      "link": "https://tokeiyo929.github.io/blog/post22.html"
+      "category": "代码解析",
+      "project": "炮塔大作战"
     },
     {
       "id": 21,
       "title": "图标等比缩放实现",
       "date": "2026-11-26",
-      "category": "[代码解析]",
-      "project": "炮塔大作战",
-      "link": "https://tokeiyo929.github.io/blog/post21.html"
+      "category": "代码解析",
+      "project": "炮塔大作战"
     },
     {
-      "id": 18,
-      "title": "EnhancedScroller使用说明文档",
-      "date": "2025-12-03",
-      "category": "[代码解析]",
-      "project": "rungoddness",
-      "link": "https://tokeiyo929.github.io/blog/post18.html",
-      "image": "images/img_018_001.png",
-      "thumbnail": "assets/thumbs/3480a63f04ab460af33cbe5f.webp"
+      "id": 26,
+      "title": "战场分层容器实现",
+      "date": "2026-11-23",
+      "category": "代码解析",
+      "project": "猫骑士"
     },
     {
-      "id": 17,
-      "title": "SXXM - Spine动画导出&引擎/FGUI配置",
-      "date": "2025-12-03",
-      "category": "[代码解析]",
-      "project": "rungoddness",
-      "link": "https://tokeiyo929.github.io/blog/post17.html",
-      "image": "images/img_017_001.png",
-      "thumbnail": "assets/thumbs/297f6db72cf7fae9ffe7ad28.webp"
-    },
-    {
-      "id": 16,
-      "title": "RG UI搭建规范",
-      "date": "2025-12-03",
-      "category": "[代码解析]",
-      "project": "rungoddness",
-      "link": "https://tokeiyo929.github.io/blog/post16.html",
-      "image": "images/img_016_001.png",
-      "thumbnail": "assets/thumbs/f20760155c51c182278e7183.webp"
-    },
-    {
-      "id": 15,
-      "title": "UI 开发流程",
-      "date": "2025-12-03",
-      "category": "[代码解析]",
-      "project": "rungoddness",
-      "link": "https://tokeiyo929.github.io/blog/post15.html",
-      "image": "images/img_015_001.jpg",
-      "thumbnail": "assets/thumbs/fb8a1a901bb60ea115fcb515.webp"
-    },
-    {
-      "id": 14,
-      "title": "RG2.0版UI搭建流程及规范",
-      "date": "2025-12-03",
-      "category": "[代码解析]",
-      "project": "rungoddness",
-      "link": "https://tokeiyo929.github.io/blog/post14.html",
-      "image": "images/img_014_001.png",
-      "thumbnail": "assets/thumbs/6b09648cf6dcd7a8ad25c008.webp"
-    },
-    {
-      "id": 13,
-      "title": "华佗热更项目总结",
-      "date": "2025-12-03",
-      "category": "[代码解析]",
-      "project": "rungoddness",
-      "link": "https://tokeiyo929.github.io/blog/post13.html",
-      "image": "images/img_013_001.png",
-      "thumbnail": "assets/thumbs/d2d071c35e1007d5e5454cac.webp"
-    },
-    {
-      "id": 12,
-      "title": "RG项目热更规范",
-      "date": "2025-12-03",
-      "category": "[代码解析]",
-      "project": "rungoddness",
-      "link": "https://tokeiyo929.github.io/blog/post12.html",
-      "image": "images/img_012_001.png",
-      "thumbnail": "assets/thumbs/a98f8250c760f1742eb99b34.webp"
-    },
-    {
-      "id": 11,
-      "title": "图文混排制作使用",
-      "date": "2025-12-03",
-      "category": "[代码解析]",
-      "project": "rungoddness",
-      "link": "https://tokeiyo929.github.io/blog/post11.html",
-      "image": "images/img_011_001.png",
-      "thumbnail": "assets/thumbs/f50df0848d49771c8e3761fe.webp"
-    },
-    {
-      "id": 10,
-      "title": "UIParticle使用",
-      "date": "2025-12-03",
-      "category": "[代码解析]",
-      "project": "rungoddness",
-      "link": "https://tokeiyo929.github.io/blog/post10.html",
-      "image": "images/img_010_001.gif",
-      "thumbnail": "assets/thumbs/9861af041b82a4a66bc56bd1.webp"
-    },
-    {
-      "id": 9,
-      "title": "RG美术资源管理标准",
-      "date": "2025-12-03",
-      "category": "[代码解析]",
-      "project": "rungoddness",
-      "link": "https://tokeiyo929.github.io/blog/post9.html",
-      "image": "images/img_009_001.png",
-      "thumbnail": "assets/thumbs/152d853621bcfa23f4148c48.webp"
-    },
-    {
-      "id": 8,
-      "title": "代码编写规范​",
-      "date": "2025-12-03",
-      "category": "[代码解析]",
-      "project": "rungoddness",
-      "link": "https://tokeiyo929.github.io/blog/post8.html"
-    },
-    {
-      "id": 7,
-      "title": "RG程序入职文档",
-      "date": "2025-12-03",
-      "category": "[代码解析]",
-      "project": "rungoddness",
-      "link": "https://tokeiyo929.github.io/blog/post7.html",
-      "image": "images/img_007_001.jpg",
-      "thumbnail": "assets/thumbs/d6ad81b87b52f68bf8c9adaf.webp"
+      "id": 25,
+      "title": "死亡结算的延迟展示",
+      "date": "2026-11-23",
+      "category": "代码解析",
+      "project": "炮塔大作战"
     },
     {
       "id": 2,
       "title": "弹窗遮罩的两种行为",
       "date": "2026-11-18",
-      "category": "[代码解析]",
-      "project": "猫骑士",
-      "link": "https://tokeiyo929.github.io/blog/post2.html"
+      "category": "代码解析",
+      "project": "猫骑士"
+    },
+    {
+      "id": 24,
+      "title": "ETC2 实测出局",
+      "date": "2026-11-16",
+      "category": "代码解析",
+      "project": "猫骑士"
+    },
+    {
+      "id": 18,
+      "title": "EnhancedScroller使用说明文档",
+      "date": "2025-12-03",
+      "category": "代码解析",
+      "project": "rungoddness",
+      "image": "images/img_018_001.png"
+    },
+    {
+      "id": 17,
+      "title": "SXXM - Spine动画导出&引擎/FGUI配置",
+      "date": "2025-12-03",
+      "category": "代码解析",
+      "project": "rungoddness",
+      "image": "images/img_017_001.png"
+    },
+    {
+      "id": 16,
+      "title": "RG UI搭建规范",
+      "date": "2025-12-03",
+      "category": "代码解析",
+      "project": "rungoddness",
+      "image": "images/img_016_001.png"
+    },
+    {
+      "id": 15,
+      "title": "UI 开发流程",
+      "date": "2025-12-03",
+      "category": "代码解析",
+      "project": "rungoddness",
+      "image": "images/img_015_001.jpg"
+    },
+    {
+      "id": 14,
+      "title": "RG2.0版UI搭建流程及规范",
+      "date": "2025-12-03",
+      "category": "代码解析",
+      "project": "rungoddness",
+      "image": "images/img_014_001.png"
+    },
+    {
+      "id": 13,
+      "title": "华佗热更项目总结",
+      "date": "2025-12-03",
+      "category": "代码解析",
+      "project": "rungoddness",
+      "image": "images/img_013_001.png"
+    },
+    {
+      "id": 12,
+      "title": "RG项目热更规范",
+      "date": "2025-12-03",
+      "category": "代码解析",
+      "project": "rungoddness",
+      "image": "images/img_012_001.png"
+    },
+    {
+      "id": 11,
+      "title": "图文混排制作使用",
+      "date": "2025-12-03",
+      "category": "代码解析",
+      "project": "rungoddness",
+      "image": "images/img_011_001.png"
+    },
+    {
+      "id": 10,
+      "title": "UIParticle使用",
+      "date": "2025-12-03",
+      "category": "代码解析",
+      "project": "rungoddness",
+      "image": "images/img_010_001.gif"
+    },
+    {
+      "id": 9,
+      "title": "RG美术资源管理标准",
+      "date": "2025-12-03",
+      "category": "代码解析",
+      "project": "rungoddness",
+      "image": "images/img_009_001.png"
+    },
+    {
+      "id": 8,
+      "title": "代码编写规范",
+      "date": "2025-12-03",
+      "category": "代码解析",
+      "project": "rungoddness"
+    },
+    {
+      "id": 7,
+      "title": "RG程序入职文档",
+      "date": "2025-12-03",
+      "category": "代码解析",
+      "project": "rungoddness",
+      "image": "images/img_007_001.jpg"
     }
   ],
   "projects": [
     {
-      "name": "地球防卫队"
+      "name": "地球防卫队",
+      "aliases": [
+        "最强斗士"
+      ]
     },
     {
       "name": "猫骑士"
@@ -332,6 +287,9 @@
     {
       "name": "rungoddness",
       "title": "Run! Goddess"
+    },
+    {
+      "name": "Wonder Drill"
     }
   ]
 }

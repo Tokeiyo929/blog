@@ -1,6 +1,6 @@
 ---
 title: 微信订阅消息按需续订实现
-category: "[代码解析]"
+category: 代码解析
 date: 2026-12-22
 project: 地球防卫队
 ---
