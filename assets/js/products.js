@@ -58,11 +58,16 @@ function createProduct(product) {
             link.hidden = false;
         }
     }
-    const qr = item.querySelector('.product-qr');
-    if (product.qr) qr.href = product.qr;
-    if (product.qr && qr.origin === location.origin && /^https?:$/.test(qr.protocol)) {
-        qr.querySelector('img').src = product.qr;
-        qr.hidden = false;
+    for (const [qr, path] of [
+        [item.querySelector('.product-qr.wechat'), product.qr],
+        [item.querySelector('.product-qr.douyin'), product.douyin_qr],
+    ]) {
+        if (!path) continue;
+        qr.href = path;
+        if (qr.origin === location.origin && /^https?:$/.test(qr.protocol)) {
+            qr.querySelector('img').src = path;
+            qr.hidden = false;
+        }
     }
     const note = item.querySelector('.product-note');
     if (product.note) {

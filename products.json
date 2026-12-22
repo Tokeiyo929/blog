@@ -52,6 +52,7 @@
             "name": "炮塔大作战",
             "start": "2026-05",
             "tags": ["douyin:1", "wechat:1"],
+            "douyin_qr": "assets/products/towercar/douyicode.png",
             "intro": "炮塔类小游戏，开启抖音官方 iOS 高性能模式。手记覆盖多层血条、图标缩放、死亡结算等战斗表现，以及构建产物与 CI 的工程链路。",
             "images": [
                 {"src": "assets/products/towercar/stage.png", "width": 415, "height": 736, "preview": "assets/products/towercar/stage.webp", "alt": "关卡选择：1-雪域防线"},
