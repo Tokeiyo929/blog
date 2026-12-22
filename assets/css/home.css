@@ -79,7 +79,8 @@
 .project-tag:hover { color: var(--accent); border-color: var(--accent); }
 
 @media (max-width: 640px) {
-    .search { width: 100%; }
+    /* min-width:0 让搜索框给导航让位，避免中文链接被挤成逐字竖排 */
+    .search { width: 100%; min-width: 0; }
     .row-link { flex-basis: 100%; }
     .project-tag { margin-left: 58px; }
 }
