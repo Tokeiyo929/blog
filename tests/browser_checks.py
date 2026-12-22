@@ -120,8 +120,24 @@ class BrowserTests(unittest.TestCase):
         expect(page.locator('#product-count')).to_have_text(f'共 {len(products)} 款产品')
         for i, product in enumerate(products):
             section = page.locator('.product').nth(i)
-            expect(section.locator('.product-name')).to_have_text(product['name'])
+            expect(section.locator('.product-name')).to_have_text(product.get('title', product['name']))
             expect(section.locator('.product-tag')).to_have_text(product['tags'])
+            icons = section.locator('.product-icon')
+            if product.get('icon'):
+                expect(icons).to_have_count(1)
+                self.assertTrue((ROOT / product['icon']).is_file(), product['icon'])
+            else:
+                expect(icons).to_have_count(0)
+            gallery = section.locator('.product-gallery img')
+            expect(gallery).to_have_count(len(product.get('images', [])))
+            for image in product.get('images', []):
+                self.assertTrue((ROOT / image['src']).is_file(), image['src'])
+            links = section.locator('.product-link')
+            if product.get('link'):
+                expect(links).to_have_count(1)
+                expect(links).to_have_attribute('href', product['link'])
+            else:
+                expect(links).to_have_count(0)
             names = [product['name'], *product.get('aliases', [])]
             expect(section.locator('li')).to_have_count(
                 sum(1 for p in posts if p.get('project') in names))

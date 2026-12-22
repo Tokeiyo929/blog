@@ -19,8 +19,18 @@
         },
         {
             "name": "rungoddness",
-            "tags": ["Unity", "HybridCLR"],
-            "intro": "Unity 项目的团队工程规范与组件使用文档：热更代码分组、UI 搭建流程、Spine 动画导出、图文混排与 UIParticle 等使用标准。"
+            "title": "Run! Goddess",
+            "tags": ["Unity", "HybridCLR", "Google Play"],
+            "link": "https://play.google.com/store/apps/details?id=com.topgamesinc.rg",
+            "icon": "assets/products/rungoddness/icon.png",
+            "images": [
+                {"src": "assets/products/rungoddness/cover.png", "alt": "主视觉：主角在城市赛道奔跑射击"},
+                {"src": "assets/products/rungoddness/choose.png", "alt": "跑酷对战：选择加减数值清灭追兵"},
+                {"src": "assets/products/rungoddness/reward.png", "alt": "3200 连抽奖励：战车推进关卡"},
+                {"src": "assets/products/rungoddness/collect.png", "alt": "SSR 角色收集卡牌墙"}
+            ],
+            "intro": "跑酷战斗向的放置手游：主角沿城市赛道奔跑射击，沿途选择加减数值的增益清灭追兵，收集 SSR 角色并驱动战车推进关卡。",
+            "note": "博客手记为该项目的团队工程规范与组件使用文档：热更代码分组、UI 搭建流程、Spine 动画导出、图文混排与 UIParticle 等使用标准。"
         }
     ]
 }

@@ -13,14 +13,35 @@ async function loadProducts() {
     if (!Array.isArray(products)) throw new Error('产品配置格式错误');
     for (const product of products) {
         if (!product.name?.trim() || !Array.isArray(product.tags)) throw new Error('产品条目无效');
+        if (product.images && (!Array.isArray(product.images) || product.images.some(img => !img.src))) {
+            throw new Error(`产品 ${product.name} 的 images 配置无效`);
+        }
     }
     return products;
+}
+
+const LINK_LABELS = { 'play.google.com': 'Google Play' };
+
+function linkLabel(url) {
+    try {
+        const host = new URL(url).host;
+        return LINK_LABELS[host] || host;
+    } catch {
+        return url;
+    }
 }
 
 function createProduct(product, posts) {
     const names = [product.name, ...(product.aliases || [])];
     const item = template.content.firstElementChild.cloneNode(true);
-    item.querySelector('.product-name').textContent = product.name;
+    item.querySelector('.product-name').textContent = product.title || product.name;
+    const icon = item.querySelector('.product-icon');
+    if (product.icon) {
+        icon.src = product.icon;
+        icon.hidden = false;
+    } else {
+        icon.remove();
+    }
     const tags = item.querySelector('.product-tags');
     for (const tag of product.tags) {
         const span = document.createElement('span');
@@ -29,6 +50,26 @@ function createProduct(product, posts) {
         tags.append(span);
     }
     item.querySelector('.product-intro').textContent = product.intro;
+
+    const gallery = item.querySelector('.product-gallery');
+    for (const image of product.images || []) {
+        const img = document.createElement('img');
+        img.src = image.src;
+        img.alt = image.alt || '';
+        img.loading = 'lazy';
+        gallery.append(img);
+    }
+    if (!gallery.children.length) gallery.remove();
+
+    const link = item.querySelector('.product-link');
+    if (product.link) {
+        link.href = product.link;
+        link.textContent = linkLabel(product.link);
+        link.hidden = false;
+    } else {
+        link.remove();
+    }
+
     const note = item.querySelector('.product-note');
     if (product.note) note.textContent = product.note;
     else note.remove();
