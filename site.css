@@ -32,7 +32,47 @@ button { cursor: pointer; }
     margin-inline: auto;
 }
 
-.post-card, .empty-state, .article-header, .markdown-content,
+.site-header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    border-bottom: 1px solid var(--art-line);
+    background: var(--art-paper);
+}
+
+.header-inner {
+    min-height: 78px;
+    display: flex;
+    align-items: center;
+    gap: 22px;
+}
+
+.brand h1 {
+    font-family: var(--heading);
+    font-size: clamp(1.2rem, 1vw + 0.95rem, 1.8rem);
+    white-space: nowrap;
+}
+
+.site-nav {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    font-size: 0.95rem;
+    letter-spacing: 0.04em;
+}
+
+.site-nav a { color: var(--art-muted); }
+.site-nav a:hover { color: var(--art-ink); }
+.site-nav a[aria-current="page"] { color: var(--art-ink); font-weight: 600; }
+
+.result-count { color: var(--art-muted); font-size: 0.9rem; margin-bottom: 20px; }
+.site-footer { text-align: center; color: var(--art-muted); font-size: 0.85rem; padding-bottom: 40px; }
+
+@media (max-width: 640px) {
+    .header-inner { flex-direction: column; gap: 8px; padding: 10px 0 14px; }
+}
+
+.post-card, .empty-state, .product, .article-header, .markdown-content,
 .loading-indicator, .error-container, .post-nav-link {
     border: 1px solid var(--art-line);
     border-radius: var(--art-radius);

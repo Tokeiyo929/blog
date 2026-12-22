@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self'; style-src 'self'; font-src 'self' data:; img-src 'self' data:; connect-src 'self'; upgrade-insecure-requests">
+    <title>游戏产品 - 技术博客</title>
+    <meta name="description" content="博客手记背后的游戏产品：地球防卫队、猫骑士、炮塔大作战的平台、玩法与相关实现文章。">
+    <meta property="og:title" content="游戏产品 - 技术博客">
+    <meta property="og:description" content="博客手记背后的游戏产品：地球防卫队、猫骑士、炮塔大作战。">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://tokeiyo929.github.io/blog/products.html">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="site.css">
+    <link rel="stylesheet" href="products.css">
+</head>
+<body>
+    <header class="site-header">
+        <div class="shell header-inner">
+            <a class="brand" href="./index.html" aria-label="返回首页">
+                <h1>技术博客</h1>
+            </a>
+
+            <nav class="site-nav" aria-label="站内导航">
+                <a href="./index.html">文章</a>
+                <a href="./products.html" aria-current="page">产品</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="shell" id="products">
+        <p class="result-count" id="product-count" role="status"></p>
+        <button type="button" id="retry-load" hidden>重试加载</button>
+        <div id="product-list"></div>
+        <p class="empty-state" id="empty-state" hidden></p>
+    </main>
+    <template id="product-template">
+        <article class="product">
+            <header class="product-head">
+                <h2 class="product-name"></h2>
+                <div class="product-tags"></div>
+            </header>
+            <p class="product-intro"></p>
+            <p class="product-note" hidden></p>
+            <section class="product-posts">
+                <h3>相关手记</h3>
+                <ul></ul>
+            </section>
+        </article>
+    </template>
+
+    <footer class="site-footer">
+        <p>© 2026 技术博客</p>
+    </footer>
+
+    <script type="module" src="products.js"></script>
+</body>
+</html>

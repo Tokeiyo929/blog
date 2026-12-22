@@ -110,6 +110,46 @@ class BrowserTests(unittest.TestCase):
         expect(page.locator('#reading-time')).to_have_count(1)
         expect(page.locator('.post-nav')).to_have_count(1)
 
+    def test_products(self):
+        page = self.page
+        products = json.loads((ROOT / 'products.json').read_text('utf-8'))['products']
+        posts = json.loads((ROOT / 'posts-config.json').read_text('utf-8'))['posts']
+        posts.sort(key=lambda p: p['date'], reverse=True)
+        page.goto(self.url + 'products.html')
+        expect(page.locator('.product')).to_have_count(len(products))
+        expect(page.locator('#product-count')).to_have_text(f'共 {len(products)} 款产品')
+        for i, product in enumerate(products):
+            section = page.locator('.product').nth(i)
+            expect(section.locator('.product-name')).to_have_text(product['name'])
+            expect(section.locator('.product-tag')).to_have_text(product['tags'])
+            names = [product['name'], *product.get('aliases', [])]
+            expect(section.locator('li')).to_have_count(
+                sum(1 for p in posts if p.get('project') in names))
+        links = page.locator('.product-posts a').evaluate_all(
+            'links => links.map(link => link.getAttribute("href"))')
+        for href in links:
+            self.assertTrue((ROOT / href.removeprefix(self.url).split('?')[0]).is_file(), href)
+        for width in (320, 768, 1280):
+            page.set_viewport_size({'width': width, 'height': 740})
+            self.assertTrue(page.evaluate('''() => [document.documentElement,
+                document.querySelector('#product-list')].every(
+                    el => el.scrollWidth <= el.clientWidth + 1)'''), width)
+        page.goto(self.url)
+        expect(page.locator('.site-nav a', has_text='文章')).to_have_attribute('aria-current', 'page')
+        expect(page.locator('.site-nav a', has_text='产品')).not_to_have_attribute('aria-current', 'page')
+        page.locator('.site-nav a', has_text='产品').click()
+        page.wait_for_url(self.url + 'products.html')
+        expect(page.locator('.site-nav a[aria-current=page]')).to_have_text('产品')
+
+    def test_products_retry(self):
+        page = self.page
+        page.route('**/products.json', lambda r: r.fulfill(status=503), times=1)
+        page.goto(self.url + 'products.html')
+        expect(page.locator('#product-count')).to_contain_text('加载失败')
+        page.locator('#retry-load').click()
+        expect(page.locator('.product').first).to_be_visible()
+        expect(page.locator('#retry-load')).to_be_hidden()
+
     def test_sync_merges_legacy_keys_and_preserves_deletions(self):
         page = self.page
         page.route('**/post33.md', lambda r: r.fulfill(body='甲乙丙丁戊己', content_type='text/plain'))

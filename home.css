@@ -1,28 +1,7 @@
 a { text-decoration: none; }
 h1, h2, p { margin: 0; }
 
-.site-header {
-    position: sticky;
-    top: 0;
-    z-index: 10;
-    border-bottom: 1px solid var(--art-line);
-    background: var(--art-paper);
-}
-
-.header-inner {
-    min-height: 78px;
-    display: flex;
-    align-items: center;
-    gap: 22px;
-}
-
-.brand h1 {
-    font-family: var(--heading);
-    font-size: clamp(1.2rem, 1vw + 0.95rem, 1.8rem);
-    white-space: nowrap;
-}
-
-.search { position: relative; width: min(520px, 100%); }
+.search { position: relative; width: min(520px, 100%); margin-left: auto; }
 
 .search svg {
     position: absolute;
@@ -44,8 +23,6 @@ h1, h2, p { margin: 0; }
 
 .search input::placeholder { color: var(--art-muted); }
 #blog { padding-block: clamp(24px, 4vw, 50px) clamp(60px, 8vw, 108px); }
-.result-count { color: var(--art-muted); font-size: 0.9rem; margin-bottom: 20px; }
-.site-footer { text-align: center; color: var(--art-muted); font-size: 0.85rem; padding-bottom: 40px; }
 
 .post-list {
     display: grid;
@@ -111,7 +88,6 @@ h1, h2, p { margin: 0; }
 }
 
 @media (max-width: 640px) {
-    .header-inner { flex-direction: column; gap: 8px; padding: 10px 0 14px; }
     .post-card-link { flex-direction: column; min-height: 116px; scroll-margin-top: 135px; }
     .post-thumb { width: 100%; aspect-ratio: 16 / 9; }
     .post-body { flex: 1; }
