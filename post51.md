@@ -1,6 +1,6 @@
 ---
 title: Resources 移除与 Frame 包重组
-category: "[代码解析]"
+category: 优化
 date: 2026-12-22
 project: 厨房大逃亡
 ---

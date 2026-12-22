@@ -4,7 +4,7 @@
       "id": 53,
       "title": "微信存储桥空存档判定",
       "date": "2026-12-22",
-      "category": "[代码解析]",
+      "category": "sdk",
       "project": "兽人"
     },
     {
@@ -18,7 +18,7 @@
       "id": 51,
       "title": "Resources 移除与 Frame 包重组",
       "date": "2026-12-22",
-      "category": "[代码解析]",
+      "category": "优化",
       "project": "厨房大逃亡"
     },
     {
@@ -32,14 +32,14 @@
       "id": 49,
       "title": "独立云档服务端实现",
       "date": "2026-12-22",
-      "category": "[代码解析]",
+      "category": "sdk",
       "project": "兽人"
     },
     {
       "id": 48,
       "title": "Google Play 兑换码接入",
       "date": "2026-12-22",
-      "category": "[代码解析]",
+      "category": "sdk",
       "project": "兽人"
     },
     {

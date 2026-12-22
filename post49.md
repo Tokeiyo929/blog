@@ -1,6 +1,6 @@
 ---
 title: 独立云档服务端实现
-category: "[代码解析]"
+category: sdk
 date: 2026-12-22
 project: 兽人
 ---

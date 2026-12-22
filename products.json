@@ -17,9 +17,9 @@
             "qr": "assets/products/earthdefensesquad/wxacode.jpg",
             "intro": "放置挂机向的小游戏，围绕存钱罐与离线收益做留存和召回。抖音端接了推荐流直玩，微信端接了订阅消息提醒与云存档，分享领奖的存档合并也在这一版打磨成型。",
             "images": [
-                {"src": "assets/products/earthdefensesquad/combat.png", "alt": "关卡战斗：陨石雨中输出与数值暴涨"},
-                {"src": "assets/products/earthdefensesquad/wave.png", "alt": "波次迎击：沙滩防线阻挡蛇形敌群"},
-                {"src": "assets/products/earthdefensesquad/weapons.png", "alt": "武器库：上阵武器卡片"}
+                {"src": "assets/products/earthdefensesquad/combat.png", "width": 540, "height": 960, "preview": "assets/products/earthdefensesquad/combat.webp", "alt": "关卡战斗：陨石雨中输出与数值暴涨"},
+                {"src": "assets/products/earthdefensesquad/wave.png", "width": 166, "height": 296, "alt": "波次迎击：沙滩防线阻挡蛇形敌群"},
+                {"src": "assets/products/earthdefensesquad/weapons.png", "width": 166, "height": 296, "alt": "武器库：上阵武器卡片"}
             ]
         },
         {
@@ -28,11 +28,11 @@
             "tags": ["googleplay:0"],
             "intro": "从 Laya 迁到 Unity UGUI 的战场类游戏，以 WebGL 包发布。手记集中在迁移后的层序恢复、纹理格式实测与弹窗遮罩这类渲染细节。",
             "images": [
-                {"src": "assets/products/catknight/combat.png", "alt": "战斗推进：骑乘冲锋迎击敌人，底部装备栏选武器"},
-                {"src": "assets/products/catknight/skill.png", "alt": "突突神技：战斗内三选一增益"},
-                {"src": "assets/products/catknight/fund.png", "alt": "大关成长基金：通关里程碑免费与基金奖励"},
-                {"src": "assets/products/catknight/vip.png", "alt": "VIP 特权：宝物行会兑换次数与 VIP 奖励"},
-                {"src": "assets/products/catknight/progress.png", "alt": "VIP 进度：登录任务广告活跃与强敌战斗"}
+                {"src": "assets/products/catknight/combat.png", "width": 466, "height": 932, "preview": "assets/products/catknight/combat.webp", "alt": "战斗推进：骑乘冲锋迎击敌人，底部装备栏选武器"},
+                {"src": "assets/products/catknight/skill.png", "width": 466, "height": 932, "preview": "assets/products/catknight/skill.webp", "alt": "突突神技：战斗内三选一增益"},
+                {"src": "assets/products/catknight/fund.png", "width": 466, "height": 932, "preview": "assets/products/catknight/fund.webp", "alt": "大关成长基金：通关里程碑免费与基金奖励"},
+                {"src": "assets/products/catknight/vip.png", "width": 466, "height": 932, "preview": "assets/products/catknight/vip.webp", "alt": "VIP 特权：宝物行会兑换次数与 VIP 奖励"},
+                {"src": "assets/products/catknight/progress.png", "width": 466, "height": 932, "preview": "assets/products/catknight/progress.webp", "alt": "VIP 进度：登录任务广告活跃与强敌战斗"}
             ]
         },
         {
@@ -41,13 +41,13 @@
             "tags": ["douyin:1", "wechat:1"],
             "intro": "炮塔类小游戏，开启抖音官方 iOS 高性能模式。手记覆盖多层血条、图标缩放、死亡结算等战斗表现，以及构建产物与 CI 的工程链路。",
             "images": [
-                {"src": "assets/products/towercar/stage.png", "alt": "关卡选择：1-雪域防线"},
-                {"src": "assets/products/towercar/combat.png", "alt": "战斗表现：战车推进与底部血条"},
-                {"src": "assets/products/towercar/powerup.png", "alt": "强化火力：战斗内三选一词条"},
-                {"src": "assets/products/towercar/upgrade.png", "alt": "升级：攻击、血量与暴击伤害"},
-                {"src": "assets/products/towercar/weapons.png", "alt": "武器：上阵武器与未拥有列表"},
-                {"src": "assets/products/towercar/tech.png", "alt": "科技：未解锁的科技树"},
-                {"src": "assets/products/towercar/shop.png", "alt": "商店：每日购物与免费钻石"}
+                {"src": "assets/products/towercar/stage.png", "width": 415, "height": 736, "preview": "assets/products/towercar/stage.webp", "alt": "关卡选择：1-雪域防线"},
+                {"src": "assets/products/towercar/combat.png", "width": 415, "height": 736, "preview": "assets/products/towercar/combat.webp", "alt": "战斗表现：战车推进与底部血条"},
+                {"src": "assets/products/towercar/powerup.png", "width": 415, "height": 736, "preview": "assets/products/towercar/powerup.webp", "alt": "强化火力：战斗内三选一词条"},
+                {"src": "assets/products/towercar/upgrade.png", "width": 415, "height": 736, "preview": "assets/products/towercar/upgrade.webp", "alt": "升级：攻击、血量与暴击伤害"},
+                {"src": "assets/products/towercar/weapons.png", "width": 415, "height": 736, "preview": "assets/products/towercar/weapons.webp", "alt": "武器：上阵武器与未拥有列表"},
+                {"src": "assets/products/towercar/tech.png", "width": 415, "height": 736, "preview": "assets/products/towercar/tech.webp", "alt": "科技：未解锁的科技树"},
+                {"src": "assets/products/towercar/shop.png", "width": 415, "height": 736, "preview": "assets/products/towercar/shop.webp", "alt": "商店：每日购物与免费钻石"}
             ]
         },
         {
@@ -58,10 +58,10 @@
             "link": "https://play.google.com/store/apps/details?id=com.topgamesinc.rg",
             "icon": "assets/products/rungoddness/icon.jpg",
             "images": [
-                {"src": "assets/products/rungoddness/cover.jpg", "alt": "主视觉：主角在城市赛道奔跑射击"},
-                {"src": "assets/products/rungoddness/choose.jpg", "alt": "跑酷对战：选择加减数值清灭追兵"},
-                {"src": "assets/products/rungoddness/reward.jpg", "alt": "3200 连抽奖励：战车推进关卡"},
-                {"src": "assets/products/rungoddness/collect.jpg", "alt": "SSR 角色收集卡牌墙"}
+                {"src": "assets/products/rungoddness/cover.jpg", "width": 526, "height": 296, "alt": "主视觉：主角在城市赛道奔跑射击"},
+                {"src": "assets/products/rungoddness/choose.jpg", "width": 526, "height": 296, "alt": "跑酷对战：选择加减数值清灭追兵"},
+                {"src": "assets/products/rungoddness/reward.jpg", "width": 526, "height": 296, "alt": "3200 连抽奖励：战车推进关卡"},
+                {"src": "assets/products/rungoddness/collect.jpg", "width": 526, "height": 296, "alt": "SSR 角色收集卡牌墙"}
             ],
             "intro": "跑酷战斗向的放置手游：主角沿城市赛道奔跑射击，沿途选择加减数值的增益清灭追兵，收集 SSR 角色并驱动战车推进关卡。",
             "note": "博客手记为该项目的团队工程规范与组件使用文档：热更代码分组、UI 搭建流程、Spine 动画导出、图文混排与 UIParticle 等使用标准。"

@@ -6,18 +6,17 @@ import os
 import re
 import subprocess
 import sys
-from datetime import date, datetime, timezone
-from email.utils import format_datetime
+from datetime import date, datetime
 from html import escape, unescape
 from pathlib import Path
 from string import Template
-from tempfile import NamedTemporaryFile
+
+from publishing import PRODUCTS, write_file
+from publishing.feed import SITE_URL, render_feed
 
 ROOT = Path(__file__).resolve().parent
 CONFIG = Path('posts-config.json')
-PRODUCTS = Path('products.json')
 RSS = Path('rss.xml')
-SITE_URL = 'https://tokeiyo929.github.io/blog/'
 MAX_ID = 2**53 - 1  # 与浏览器 Number.isSafeInteger 一致
 TEMPLATE = Template((ROOT / 'templates/post.html').read_text(encoding='utf-8'))
 POST_NAME = re.compile(r'post([1-9]\d*)\.(?:html|md)')
@@ -32,7 +31,7 @@ def post_id(path):
 
 
 def project_index():
-    """只把检索和导航用到的字段写入文章目录，不重复产品图文。"""
+    """只把导航需要的产品名称和别名写入文章目录，不重复产品图文。"""
     if not PRODUCTS.exists():
         return []
     source = json.loads(PRODUCTS.read_text(encoding='utf-8-sig'))
@@ -67,25 +66,6 @@ def load_posts_config():
     if type(last_id) is not int or not 0 <= last_id <= MAX_ID:
         raise ValueError('last_id 必须是有效的文章编号')
     return config
-
-
-def write_file(path, data):
-    """先在同目录写完，单文件替换失败时保留原件。"""
-    if path.exists() and path.read_bytes() == data:
-        return
-    tmp = NamedTemporaryFile(dir=path.parent, delete=False)
-    temp = Path(tmp.name)
-    try:
-        with tmp:
-            tmp.write(data)
-        temp.replace(path)
-    finally:
-        temp.unlink(missing_ok=True)
-
-
-def sort_posts(posts):
-    """目录统一按日期倒序、同日按编号倒序排列，保证重建结果稳定。"""
-    posts.sort(key=lambda post: (post['date'], post['id']), reverse=True)
 
 
 def save_config(config):
@@ -135,10 +115,10 @@ def recover_metadata(number):
     return fields
 
 
-def build_post(path, number, previous=None):
+def build_post(path, number, previous=None, *, parsed=None):
     if not 1 <= number <= MAX_ID:
         raise ValueError(f'文章编号无效：{number}')
-    fields, content = parse_source(path)
+    fields, content = parsed or parse_source(path)
     old = previous or recover_metadata(number)
     heading = re.match(r'^#\s+([^\n]+)', content.lstrip())
     title = fields.get('title') or old.get('title') or (heading[1].strip() if heading else path.stem)
@@ -171,57 +151,24 @@ def render_page(post):
     ).encode('utf-8')
 
 
-def rfc822(date_text):
-    """RSS 日期用 RFC 822 格式，固定 UTC 且不依赖本地语言环境。"""
-    parsed = datetime.strptime(date_text, '%Y-%m-%d')
-    return format_datetime(parsed.replace(tzinfo=timezone.utc))
-
-
-def post_summary(number):
-    """取正文第一个纯文本段作为订阅摘要，图片、代码块和分隔线跳过。"""
-    source = Path(f'post{number}.md')
-    try:
-        text = FRONT_MATTER.sub('', source.read_text(encoding='utf-8-sig'), count=1)
-    except OSError:
-        return ''
-    for paragraph in re.split(r'\n[ \t]*\n', text):
-        body = ' '.join(line.strip() for line in paragraph.splitlines() if line.strip())
-        if not body or body.startswith(('![', '```', '---')):
-            continue
-        body = re.sub(r'[*_`>]', '', re.sub(r'^#+\s*', '', body))
-        return body[:300]
-    return ''
-
-
-def render_rss(posts):
-    items = []
+def render_rss(posts, bodies=None):
+    bodies = {} if bodies is None else bodies
     for post in posts:
-        link = f"{SITE_URL}post{post['id']}.html"
-        summary = post_summary(post['id'])
-        description = f'\n      <description>{escape(summary)}</description>' if summary else ''
-        items.append(
-            f"    <item>\n"
-            f"      <title>{escape(post['title'])}</title>\n"
-            f"      <link>{link}</link>\n"
-            f"      <guid isPermaLink=\"true\">{link}</guid>\n"
-            f"      <pubDate>{rfc822(post['date'])}</pubDate>{description}\n"
-            f"    </item>"
-        )
-    build = rfc822(posts[0]['date']) if posts else rfc822(date(1970, 1, 1).isoformat())
-    data = (
-        '<?xml version="1.0" encoding="UTF-8"?>\n'
-        '<rss version="2.0">\n'
-        '  <channel>\n'
-        '    <title>技术博客</title>\n'
-        f'    <link>{SITE_URL}</link>\n'
-        '    <description>游戏客户端开发手记：Unity 实现细节、性能优化与工程规范解析。</description>\n'
-        '    <language>zh-CN</language>\n'
-        f'    <lastBuildDate>{build}</lastBuildDate>\n'
-        + '\n'.join(items) + '\n'
-        '  </channel>\n'
-        '</rss>\n'
-    )
-    return data.encode('utf-8')
+        number = post['id']
+        if number not in bodies:
+            bodies[number] = parse_source(Path(f'post{number}.md'))[1]
+    return render_feed(posts, bodies)
+
+
+def write_outputs(config, outputs, bodies=None):
+    """所有入口都先完成校验和渲染，再写页面、订阅和目录。"""
+    posts = config['posts']
+    posts.sort(key=lambda post: (post['date'], post['id']), reverse=True)
+    feed = render_rss(posts, bodies)
+    for path, data in outputs:
+        write_file(path, data)
+    write_file(RSS, feed)
+    save_config(config)
 
 
 def rebuild():
@@ -235,15 +182,15 @@ def rebuild():
         raise ValueError(f'缺少 Markdown，未同步：{sorted(missing)}')
     if not sources:
         raise ValueError('没有找到 postN.md')
-    order = sorted(sources.keys() - existing.keys(), reverse=True) + list(existing)
-    posts = [build_post(sources[n], n, existing.get(n)) for n in order]
-    sort_posts(posts)
-    outputs = [(Path(f"post{post['id']}.html"), render_page(post)) for post in posts]
-    for path, data in outputs:
-        write_file(path, data)
-    write_file(RSS, render_rss(posts))
+    posts = []
+    bodies = {}
+    for number, source in sources.items():
+        parsed = parse_source(source)
+        posts.append(build_post(source, number, existing.get(number), parsed=parsed))
+        bodies[number] = parsed[1]
     config['posts'] = posts
-    save_config(config)
+    outputs = [(Path(f"post{post['id']}.html"), render_page(post)) for post in posts]
+    write_outputs(config, outputs, bodies)
     print(f'已同步 {len(posts)} 篇文章')
 
 
@@ -261,7 +208,8 @@ def publish(path):
         raise ValueError('文章文件名应为 postN.md，编号从 1 开始且不带前导零')
     if not number:
         number = max(config.get('last_id', 0), max(occupied, default=0)) + 1
-    post = build_post(path, number, existing.get(number))
+    parsed = parse_source(path)
+    post = build_post(path, number, existing.get(number), parsed=parsed)
     matches = [p for p in posts if p['title'] == post['title'] and p['id'] != number]
     if matches:
         if len(matches) != 1 or number in occupied:
@@ -269,19 +217,18 @@ def publish(path):
         number = matches[0]['id']
         if input(f'存在同名文章，覆盖 post{number}.md？[y/N] ').strip().lower() != 'y':
             return
-        post = build_post(path, number, matches[0])
+        post = build_post(path, number, matches[0], parsed=parsed)
     page = render_page(post)
     if number in existing:
         posts[posts.index(existing[number])] = post
     else:
         posts.append(post)
-    sort_posts(posts)
     target = Path(f'post{number}.md')
+    outputs = []
     if target.resolve() != path.resolve():
-        write_file(target, path.read_bytes())
-    write_file(target.with_suffix('.html'), page)
-    write_file(RSS, render_rss(posts))
-    save_config(config)
+        outputs.append((target, path.read_bytes()))
+    outputs.append((target.with_suffix('.html'), page))
+    write_outputs(config, outputs, {number: parsed[1]})
     print(f"已保存 post{number}.html 和文章目录：{post['title']}")
     push_blog_facts()
 
@@ -306,7 +253,7 @@ def delete_post(config):
     config['posts'].remove(post)
     # 自动编号不复用已删除的 URL，避免旧链接和本机批注落到新文章。
     config['last_id'] = max(number, config.get('last_id', 0))
-    save_config(config)
+    write_outputs(config, [])
     for ext in ('html', 'md'):
         Path(f'post{number}.{ext}').unlink(missing_ok=True)
     print('已删除文章')
@@ -332,7 +279,8 @@ def main():
     print('1. 生成或更新文章   2. 删除文章   3. 查看列表   4. 同步并重建全部页面')
     choice = input('请选择 [1]：').strip() or '1'
     if choice == '1':
-        files = sorted(p for p in Path('.').glob('*.md') if p.name not in {'README.md', 'PRODUCT.md'})
+        files = sorted(Path('drafts').glob('*.md'))
+        files += sorted(p for p in Path('.').glob('*.md') if p.name not in {'README.md', 'PRODUCT.md'})
         for i, path in enumerate(files, 1):
             print(f'{i}. {path}')
         value = input('Markdown 文件序号或路径：').strip().strip('"')

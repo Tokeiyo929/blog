@@ -1,6 +1,7 @@
 import json
 import os
 import unittest
+import xml.etree.ElementTree as ET
 from contextlib import chdir, redirect_stdout
 from io import StringIO
 from pathlib import Path
@@ -121,6 +122,35 @@ class PublishTests(unittest.TestCase):
         blog.RSS.unlink()
         blog.rebuild()
         self.assertEqual(rss.count('<item>'), blog.RSS.read_text('utf-8').count('<item>'))
+        with patch('builtins.input', side_effect=['2', 'y']):
+            blog.delete_post(blog.load_posts_config())
+        items = ET.parse(blog.RSS).findall('channel/item')
+        self.assertEqual([item.findtext('title') for item in items], ['A'])
+        with patch('builtins.input', side_effect=['1', 'y']):
+            blog.delete_post(blog.load_posts_config())
+        self.assertEqual(ET.parse(blog.RSS).findall('channel/item'), [])
+
+    def test_rebuild_reads_each_source_once_and_skips_fenced_examples(self):
+        for i, fence in enumerate(('~~~', '```'), start=1):
+            Path(f'post{i}.md').write_text(
+                f'{fence}js\nlet x;\n\nexample\n{fence}\n\n![图](x.png)\n\n摘要 & 正文', 'utf-8')
+        with patch.object(blog, 'parse_source', wraps=blog.parse_source) as parse:
+            blog.rebuild()
+        self.assertEqual(parse.call_count, 2)
+        items = ET.parse(blog.RSS).findall('channel/item')
+        self.assertEqual([item.findtext('description') for item in items], ['摘要 & 正文'] * 2)
+
+    def test_failure_before_publish_keeps_feed_and_catalog(self):
+        Path('post1.md').write_text('旧文章', 'utf-8')
+        blog.rebuild()
+        before = (blog.CONFIG.read_bytes(), blog.RSS.read_bytes())
+        Path('post1.md').unlink()
+        Path('draft.md').write_text('新文章', 'utf-8')
+        with self.assertRaises(FileNotFoundError):
+            blog.publish(Path('draft.md'))
+        self.assertEqual(before, (blog.CONFIG.read_bytes(), blog.RSS.read_bytes()))
+        self.assertFalse(Path('post2.md').exists())
+        self.assertFalse(Path('post2.html').exists())
 
     def test_html_cannot_replace_markdown(self):
         Path('post1.md').write_text('正文', 'utf-8')

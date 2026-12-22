@@ -4,57 +4,6 @@
     overflow-wrap: anywhere;
 }
 
-/* 吸顶由 site-header 承担，阅读导航只是条内右侧的一组控件。 */
-.reading-nav {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-left: auto;
-}
-
-.outline { position: relative; }
-
-.side-back, .outline summary {
-    padding: 8px 6px;
-    color: var(--accent);
-    text-decoration: none;
-    cursor: pointer;
-    white-space: nowrap;
-}
-
-.side-back:hover, .outline summary:hover { text-decoration: underline; }
-
-.outline-links {
-    position: absolute;
-    top: calc(100% + 6px);
-    right: 0;
-    /* 绝对定位的 % 相对收合后的 details 而非视口，宽度改按视口计算 */
-    width: min(26rem, calc(100vw - 32px));
-    max-height: min(65dvh, 32rem);
-    overflow: auto;
-    overscroll-behavior: contain;
-    padding: 8px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: var(--bg);
-    box-shadow: var(--shadow);
-}
-
-.outline-links a {
-    display: block;
-    padding: 8px 12px;
-    text-decoration: none;
-    border-radius: 6px;
-}
-
-.outline-links .subheading { padding-left: 28px; font-size: 0.92rem; }
-.outline-links a:hover, .outline-links [aria-current] {
-    background: var(--bg-soft);
-    color: var(--accent);
-}
-.outline-links [aria-current] { font-weight: bold; }
-.outline-links a:focus-visible { outline-offset: -3px; }
-
 .article-header { padding: 20px clamp(18px, 4vw, 44px); }
 
 .article-title {
@@ -186,17 +135,13 @@
     padding: 1px 0;
     color: inherit;
     cursor: pointer;
-    transition: background 0.15s;
-}
-
-.text-anno:hover {
-    background: var(--accent-soft);
 }
 
 .markdown-content pre .text-anno {
-    background: var(--accent-soft);
     box-shadow: none;
 }
+
+.text-anno:hover { outline: 1px solid var(--accent); }
 
 .anno-pop {
     position: fixed;

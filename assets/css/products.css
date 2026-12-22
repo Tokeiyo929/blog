@@ -55,6 +55,8 @@
     margin-top: 16px;
     overflow-x: auto;
     scrollbar-width: thin;
+    scroll-snap-type: x proximity;
+    overscroll-behavior-x: contain;
 }
 
 .product-gallery button {
@@ -64,11 +66,13 @@
     border: none;
     background: none;
     cursor: zoom-in;
+    scroll-snap-align: start;
 }
 
 .product-gallery button:focus-visible { outline-offset: -4px; }
 .product-gallery img {
     display: block;
+    width: auto;
     height: clamp(220px, 30vw, 320px);
     max-width: 100%;
     border: 1px solid var(--line);
@@ -125,13 +129,16 @@ body:has(#preview[open]) { overflow: hidden; }
 #preview img {
     display: block;
     max-width: 100%;
-    max-height: 72dvh;
+    max-height: min(72dvh, 96dvh - 9rem);
+    touch-action: pan-y pinch-zoom;
     margin: auto;
     object-fit: contain;
 }
-#preview p { margin: 10px 0; font-size: 0.9rem; }
+#preview p { margin: 10px 0; font-size: 0.9rem; overflow-wrap: anywhere; }
+#preview form > div { display: flex; justify-content: center; gap: 6px; }
 #preview button {
-    padding: 6px 12px;
+    padding: 6px 10px;
+    min-height: 44px;
     border: 1px solid var(--line);
     border-radius: 6px;
     color: inherit;
@@ -168,8 +175,7 @@ body:has(#preview[open]) { overflow: hidden; }
     gap: 16px;
 }
 
-.product .product-posts a {
-    scroll-margin-top: calc(var(--header-h) + 16px);
+.shell .product-posts a {
     min-width: 0;
     overflow-wrap: anywhere;
     text-decoration: underline;
@@ -191,12 +197,15 @@ body:has(#preview[open]) { overflow: hidden; }
         column-gap: clamp(24px, 3vw, 40px);
     }
     .product-head { grid-column: 1 / -1; }
-    .product-posts {
+    .product .product-posts {
         border-top: 0;
         border-left: 1px solid var(--line);
         padding: 0 0 0 clamp(24px, 3vw, 40px);
     }
 }
+
+#other-posts { margin-top: 32px; padding: 24px 0; }
+#other-posts h2 { font-size: 1.2rem; }
 
 @media (max-width: 640px) {
     .product-posts li { flex-direction: column; gap: 2px; }

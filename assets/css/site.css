@@ -92,6 +92,57 @@ main.shell { padding-block: clamp(28px, 4vw, 48px) clamp(60px, 8vw, 108px); }
     gap: 20px;
 }
 
+/* 吸顶由 site-header 承担，阅读导航只是条内右侧的一组控件。 */
+.reading-nav, .home-nav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+}
+
+.outline { position: relative; }
+
+.side-back, .home-nav > a, .outline summary {
+    padding: 8px 6px;
+    color: var(--accent);
+    text-decoration: none;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.side-back:hover, .home-nav > a:hover, .outline summary:hover { text-decoration: underline; }
+
+.outline-links {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    /* 绝对定位的 % 相对收合后的 details 而非视口，宽度改按视口计算 */
+    width: min(26rem, calc(100vw - 32px));
+    max-height: min(65dvh, 32rem);
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 8px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--bg);
+    box-shadow: var(--shadow);
+}
+
+.outline-links a {
+    display: block;
+    padding: 8px 12px;
+    text-decoration: none;
+    border-radius: 6px;
+}
+
+.outline-links .subheading { padding-left: 28px; font-size: 0.92rem; }
+.outline-links a:hover, .outline-links [aria-current] {
+    background: var(--bg-soft);
+    color: var(--accent);
+}
+.outline-links [aria-current] { font-weight: bold; }
+.outline-links a:focus-visible { outline-offset: -3px; }
+
 .brand h1, .brand p {
     font-size: 1.12rem;
     font-weight: 700;
@@ -102,7 +153,7 @@ main.shell { padding-block: clamp(28px, 4vw, 48px) clamp(60px, 8vw, 108px); }
 .shell .result-count { color: var(--muted); font-size: 0.9rem; margin-bottom: 20px; }
 .site-footer { text-align: center; color: var(--muted); font-size: 0.85rem; padding-bottom: 40px; }
 
-.project-tag, .product-tag {
+.product-tag {
     padding: 2px 9px;
     border: 1px solid var(--line);
     border-radius: 999px;

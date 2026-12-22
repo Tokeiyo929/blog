@@ -7,6 +7,13 @@
     <language>zh-CN</language>
     <lastBuildDate>Tue, 22 Dec 2026 00:00:00 +0000</lastBuildDate>
     <item>
+      <title>微信存储桥空存档判定</title>
+      <link>https://tokeiyo929.github.io/blog/post53.html</link>
+      <guid isPermaLink="true">https://tokeiyo929.github.io/blog/post53.html</guid>
+      <pubDate>Tue, 22 Dec 2026 00:00:00 +0000</pubDate>
+      <description>《兽人》（Horde Gates）微信小游戏 0.0.2 首次启动在开发者工具模拟器里抛 InvalidDataException: Campaign save is empty: horderush.campaign，新账号被当成坏档挡在启动页。修复只改了 CampaignStorage.jslib 的缺键判定，重建上传后总包 16,084,366 字节、主包 1,185,149 字节，第 1 关检查点写入通过。</description>
+    </item>
+    <item>
       <title>UIListBatch 列表动态合批实现</title>
       <link>https://tokeiyo929.github.io/blog/post52.html</link>
       <guid isPermaLink="true">https://tokeiyo929.github.io/blog/post52.html</guid>

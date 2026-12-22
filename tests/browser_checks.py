@@ -1,16 +1,18 @@
 """本地 Chrome 或 Edge 回归检查，所有外部请求均拦截。"""
 import json
 import os
+import sys
 import threading
 import unittest
-from functools import partial
-from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from http.server import ThreadingHTTPServer
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright, expect
 
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from run_server import PreviewHandler
 
 # 镜像 products.js 的 tagLabel：「平台:状态」→ 显示文案（0=计划只靠灰色，不加文案）。
 TAG_LABELS = {'wechat': '微信小游戏', 'douyin': '抖音小游戏', 'googleplay': 'Google Play'}
@@ -21,11 +23,7 @@ def tag_label(tag):
     return TAG_LABELS.get(platform, platform)
 
 
-class QuietHandler(SimpleHTTPRequestHandler):
-    def translate_path(self, path):
-        # 模拟 GitHub Pages 的仓库子路径。根路径请求由浏览器测试拦截。
-        return super().translate_path(path.removeprefix('/blog'))
-
+class QuietHandler(PreviewHandler):
     def copyfile(self, source, outputfile):
         try:
             super().copyfile(source, outputfile)
@@ -40,7 +38,7 @@ class QuietHandler(SimpleHTTPRequestHandler):
 class BrowserTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        server = ThreadingHTTPServer(('127.0.0.1', 0), partial(QuietHandler, directory=str(ROOT)))
+        server = ThreadingHTTPServer(('127.0.0.1', 0), QuietHandler)
         threading.Thread(target=server.serve_forever, daemon=True).start()
         cls.addClassCleanup(server.server_close)
         cls.addClassCleanup(server.shutdown)
@@ -181,6 +179,8 @@ class BrowserTests(unittest.TestCase):
             expect(gallery).to_have_count(len(product.get('images', [])))
             for image in product.get('images', []):
                 self.assertTrue((ROOT / image['src']).is_file(), image['src'])
+                if image.get('preview'):
+                    self.assertLess((ROOT / image['preview']).stat().st_size, (ROOT / image['src']).stat().st_size)
             links = section.locator('.product-link')
             if product.get('link'):
                 expect(links).to_have_count(1)
@@ -201,20 +201,83 @@ class BrowserTests(unittest.TestCase):
             'links => links.map(link => link.getAttribute("href"))')
         for href in links:
             self.assertTrue((ROOT / href.removeprefix(self.url).split('?')[0]).is_file(), href)
+        self.assertCountEqual(page.locator('.product-posts a').evaluate_all('items => items.map(a => a.id)'),
+                              [f"post-{post['id']}" for post in posts])
         for width in (320, 768, 1280):
             page.set_viewport_size({'width': width, 'height': 740})
             self.assertTrue(page.evaluate('''() => [document.documentElement,
                 document.querySelector('#product-list')].every(
                     el => el.scrollWidth <= el.clientWidth + 1)'''), width)
 
+    def test_directory_unmatched_post_and_legacy_bookmark(self):
+        page = self.page
+        page.emulate_media(reduced_motion='reduce')
+        page.goto(self.url)
+        page.locator('.home-nav summary').click()
+        menu = page.locator('.outline-links')
+        menu.get_by_text('猫骑士').click()
+        expect(menu).to_be_hidden()
+        expect(page.locator('#product-猫骑士')).to_be_focused()
+        expect(page.locator('#product-猫骑士')).to_be_in_viewport()
+        page.locator('.home-nav summary').click()
+        menu.get_by_text('其他手记').click()
+        expect(page.locator('#post-51')).to_contain_text('厨房大逃亡')
+        page.go_back()
+        expect(page.locator('#product-猫骑士')).to_be_in_viewport()
+        expect(page.locator('#product-猫骑士')).to_be_focused()
+        page.go_forward()
+        expect(page.locator('#more-posts')).to_be_in_viewport()
+        expect(page.locator('#more-posts')).to_be_focused()
+        page.locator('#post-51').click()
+        expect(page.locator('#markdown-content')).to_be_visible()
+        page.locator('.side-back').click()
+        expect(page.locator('#post-51')).to_be_focused()
+        page.goto(self.url + 'products.html#post-33')
+        expect(page.locator('#post-33')).to_be_focused()
+        self.assertEqual(page.url, self.url + 'index.html#post-33')
+
+    def test_dark_mode_gallery_and_return_position(self):
+        page = self.page
+        page.emulate_media(color_scheme='dark', reduced_motion='reduce')
+        page.goto(self.url)
+        expect(page.locator('html')).to_have_css('color-scheme', 'dark')
+        target = page.locator('#post-33')
+        target.focus()
+        expect(target).to_be_in_viewport()
+        position = page.evaluate('scrollY')
+        target.press('Enter')
+        expect(page.locator('#markdown-content')).to_be_visible()
+        page.go_back()
+        expect(target).to_be_focused()
+        self.assertAlmostEqual(position, page.evaluate('scrollY'), delta=2)
+        page.locator('.product-gallery button').first.click()
+        expect(page.locator('#preview')).to_have_css('color-scheme', 'dark')
+        page.keyboard.press('Escape')
+
+    def test_retired_query_and_product_alias(self):
+        page = self.page
+        page.goto(self.url + 'post53.html?q=兽人')
+        expect(page.locator('[rel=next]')).to_have_attribute('href', self.url + 'post52.html')
+        page.goto(self.url + 'post33.html?product=最强斗士')
+        expect(page.locator('.post-nav')).to_be_visible()
+        self.assertEqual(page.locator('.post-nav a').evaluate_all(
+            'links => links.map(a => new URL(a.href).searchParams.get("product"))'),
+            ['地球防卫队'] * page.locator('.post-nav a').count())
+
     def test_products_retry(self):
         page = self.page
+        fetched = []
+        page.on('request', lambda req: fetched.append(req.url))
         page.route('**/products.json', lambda r: r.fulfill(status=503), times=1)
         page.goto(self.url)
         expect(page.locator('#product-count')).to_contain_text('加载失败')
+        expect(page.locator('#other-posts h2')).to_have_text('全部手记')
+        expect(page.locator('#post-53')).to_be_visible()
         page.locator('#retry-load').click()
         expect(page.locator('.product').first).to_be_visible()
         expect(page.locator('#retry-load')).to_be_hidden()
+        expect(page.locator('#post-53')).to_have_count(1)
+        self.assertEqual(fetched.count(self.url + 'posts-config.json'), 1)
 
     def test_products_independent_retry_and_reading_context(self):
         page = self.page
@@ -249,12 +312,51 @@ class BrowserTests(unittest.TestCase):
         buttons.first.press('Enter')
         preview = page.get_by_role('dialog')
         expect(preview).to_be_visible()
-        expect(preview.locator('img')).to_have_attribute('src', buttons.first.locator('img').get_attribute('src'))
+        products = json.loads((ROOT / 'products.json').read_text('utf-8'))['products']
+        images = next(item['images'] for item in products
+                      if item.get('title', item['name']) == card.locator('h2').text_content())
+        expect(preview.locator('img')).to_have_attribute('src', images[0]['src'])
         page.keyboard.press('ArrowRight')
-        expect(preview.locator('img')).to_have_attribute('src', buttons.nth(1).locator('img').get_attribute('src'))
+        expect(preview.locator('img')).to_have_attribute('src', images[1]['src'])
         page.keyboard.press('Escape')
         expect(preview).to_be_hidden()
         expect(buttons.first).to_be_focused()
+        page.keyboard.press('ArrowRight')
+        expect(buttons.nth(1)).to_be_focused()
+
+    def test_gallery_preview_swipe_and_fallback(self):
+        page = self.page
+        page.emulate_media(reduced_motion='reduce')
+        requests = []
+        page.on('request', lambda request: requests.append(request.url))
+        page.goto(self.url)
+        thumbs = page.locator('#product-猫骑士').locator('xpath=ancestor::article').locator('.product-gallery img')
+        thumbs.first.scroll_into_view_if_needed()
+        thumbs.first.evaluate('image => image.decode()')
+        base = 'assets/products/catknight/'
+        self.assertIn(self.url + base + 'combat.webp', requests)
+        self.assertNotIn(self.url + base + 'combat.png', requests)
+        thumbs.first.click()
+        image = page.locator('#preview img')
+        expect(image).to_have_attribute('src', base + 'combat.png')
+        page.route('**/catknight/skill.png', lambda route: route.fulfill(status=404))
+        for action, x in [('pointerdown', 250), ('pointerup', 60)]:
+            image.dispatch_event(action, dict(pointerType='touch', pointerId=8, isPrimary=True, clientX=x, clientY=120))
+        expect(image).to_have_attribute('src', base + 'skill.webp')
+        expect(page.locator('#preview p')).to_contain_text('原图不可用')
+        page.set_viewport_size({'width': 640, 'height': 320})
+        expect(page.get_by_role('button', name='关闭')).to_be_in_viewport()
+        page.keyboard.press('Escape')
+        expect(page.locator('#preview')).to_be_hidden()
+
+    def test_nested_404_can_return_home(self):
+        page = self.page
+        response = page.goto(self.url + 'missing/nested/page.html')
+        self.assertEqual(response.status, 404)
+        expect(page.locator('.site-header')).to_have_css('position', 'sticky')
+        page.locator('.not-found .button').click()
+        expect(page.locator('.product').first).to_be_visible()
+        self.assertEqual(page.url, self.url + 'index.html')
 
     def test_article_fragments_languages_and_stale_search(self):
         page = self.page

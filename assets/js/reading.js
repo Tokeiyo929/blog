@@ -1,9 +1,7 @@
-const outline = document.querySelector('.outline');
-const links = outline.querySelector('.outline-links');
-const summary = outline.querySelector('summary');
+import { fragmentTarget, setOutline } from './section-nav.js';
 
 export function buildOutline(fragment) {
-    const sections = [];
+    const headings = [];
     const used = new Set(Array.from(fragment.querySelectorAll('[id]'), node => node.id));
     for (const heading of fragment.querySelectorAll('h2,h3,h4,h5,h6')) {
         const title = heading.textContent.replaceAll('\u200b', '').trim();
@@ -19,44 +17,10 @@ export function buildOutline(fragment) {
         }
         if (!heading.matches('h2,h3')) continue;
         heading.tabIndex = -1;
-        const link = document.createElement('a');
-        link.href = '#' + encodeURIComponent(heading.id);
-        link.textContent = title;
-        if (heading.matches('h3')) link.className = 'subheading';
-        links.append(link);
-        sections.push({ heading, link });
+        headings.push(heading);
     }
-    if (!sections.length) return;
-    outline.hidden = false;
-    // 只在展开时计算当前章节，正常滚动不扫描标题。
-    outline.addEventListener('toggle', () => {
-        if (!outline.open) return;
-        const top = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop);
-        // 页尾空间可能不够将目标标题顶到导航下方，优先标识仍在视口中的锚点。
-        const target = sections.find(({ heading }) => heading.matches(':target'));
-        const y = target?.heading.getBoundingClientRect().top;
-        const current = y >= top - 1 && y < window.innerHeight ? target :
-            sections.findLast(({ heading }) => heading.getBoundingClientRect().top <= top + 1);
-        links.querySelector('[aria-current]')?.removeAttribute('aria-current');
-        const active = current?.link || links.firstElementChild;
-        active.setAttribute('aria-current', 'location');
-        links.scrollTop = active.offsetTop - links.clientHeight / 2;
-    });
+    setOutline(headings);
 }
-
-document.addEventListener('click', event => {
-    if (outline.open && !summary.contains(event.target)) outline.open = false;
-});
-document.addEventListener('keydown', event => {
-    if (outline.open && event.key === 'Escape' && !event.isComposing) {
-        event.preventDefault();
-        outline.open = false;
-        summary.focus({ preventScroll: true });
-    }
-});
-outline.addEventListener('focusout', event => {
-    if (event.relatedTarget && !outline.contains(event.relatedTarget)) outline.open = false;
-});
 
 export function restoreReadingPosition(content) {
     const saved = history.state;
@@ -70,10 +34,8 @@ export function restoreReadingPosition(content) {
         }
         window.scrollTo({ top: saved.scrollY, behavior: 'instant' });
     } else if (location.hash) {
-        let slug = location.hash.slice(1);
-        try { slug = decodeURIComponent(slug); } catch { /* 保留原始片段 */ }
-        const target = document.getElementById(slug);
-        if (content.contains(target)) target.scrollIntoView();
+        const target = fragmentTarget();
+        if (content.contains(target)) target.scrollIntoView({ behavior: 'instant' });
     }
     // 页面卸载时，浏览器可能已经撤掉滚动条并按新宽度重新排版。
     let position = window.scrollY;

@@ -1,24 +1,27 @@
-import { loadPosts, loadProducts, postUrl, relatedPosts } from './catalog.js';
+import { groupPosts, loadPosts, loadProducts, postUrl } from './catalog.js';
 import { restorePosition } from './list-navigation.js';
 import { addGallery } from './gallery.js';
+import { setOutline } from './section-nav.js';
 
 const list = document.querySelector('#product-list');
 const status = document.querySelector('#product-count');
 const empty = document.querySelector('#empty-state');
 const retry = document.querySelector('#retry-load');
 const template = document.querySelector('#product-template');
-let products;
+const other = document.querySelector('#other-posts');
+const otherTitle = other.querySelector('h2');
+let catalog;
+let articles;
 
-// 产品标签是「平台:状态」编码：1=已上架，0=计划上架未上架（灰色即计划，不再写文案）。
+// 保留简短的平台标签，用提示和无障碍名称补充上架状态。
 const TAG_LABELS = { wechat: '微信小游戏', douyin: '抖音小游戏', googleplay: 'Google Play' };
-function tagLabel(tag) {
-    const [platform] = tag.split(':');
-    return TAG_LABELS[platform] ?? platform;
-}
 
 function createProduct(product) {
-    const item = template.content.firstElementChild.cloneNode(true);
-    item.querySelector('.product-name').textContent = product.title || product.name;
+    // 让相对图片和二维码链接在检查来源时就使用本站的文档地址。
+    const item = document.importNode(template.content.firstElementChild, true);
+    const heading = item.querySelector('.product-name');
+    heading.id = 'product-' + product.name;
+    heading.textContent = product.title || product.name;
     const icon = item.querySelector('.product-icon');
     if (product.icon) {
         icon.src = product.icon;
@@ -27,15 +30,21 @@ function createProduct(product) {
     }
     const tags = item.querySelector('.product-tags');
     for (const tag of product.tags) {
+        const [platform, status] = tag.split(':');
+        const planned = status === '0';
         const span = document.createElement('span');
         span.className = 'product-tag';
-        span.classList.add(tag.endsWith(':0') ? 'product-tag-planned' : 'product-tag-live');
-        span.textContent = tagLabel(tag);
+        span.classList.add(planned ? 'product-tag-planned' : 'product-tag-live');
+        span.textContent = TAG_LABELS[platform] ?? platform;
+        span.title = planned ? '计划上架' : '已上架';
+        span.setAttribute('role', 'img');
+        span.setAttribute('aria-label', span.textContent + '，' + span.title);
         tags.append(span);
     }
     const start = item.querySelector('.product-start');
     if (product.start) {
         start.textContent = product.start;
+        start.dateTime = product.start;
         start.hidden = false;
     }
     item.querySelector('.product-intro').textContent = product.intro;
@@ -50,8 +59,8 @@ function createProduct(product) {
         }
     }
     const qr = item.querySelector('.product-qr');
-    if (product.qr && new URL(product.qr, document.baseURI).origin === location.origin) {
-        qr.href = product.qr;
+    if (product.qr) qr.href = product.qr;
+    if (product.qr && qr.origin === location.origin && /^https?:$/.test(qr.protocol)) {
         qr.querySelector('img').src = product.qr;
         qr.hidden = false;
     }
@@ -64,54 +73,55 @@ function createProduct(product) {
     return item;
 }
 
-function showRelated(item, product, posts) {
-    const section = item.querySelector('.product-posts');
+function showPosts(section, posts = [], product) {
     const ul = section.querySelector('ul');
-    for (const post of relatedPosts(posts, product)) {
+    ul.replaceChildren(...posts.map(post => {
         const li = document.createElement('li');
         const link = document.createElement('a');
         link.id = 'post-' + post.id;
-        link.href = postUrl(post, '', product.name);
-        link.textContent = post.title;
+        link.href = postUrl(post, product);
+        link.textContent = !product && post.project ? post.project + ' · ' + post.title : post.title;
         const time = document.createElement('time');
         time.textContent = post.date || '';
         li.append(link, time);
-        ul.append(li);
-    }
-    section.hidden = !ul.childElementCount;
+        return li;
+    }));
+    section.hidden = !posts.length;
+}
+
+async function showProducts() {
+    const data = await loadProducts();
+    list.replaceChildren(...data.products.map(createProduct));
+    catalog = data;
+    empty.hidden = data.products.length > 0;
+    empty.textContent = '暂无产品';
 }
 
 async function init() {
     retry.hidden = true;
-    status.textContent = products ? '正在加载相关手记…' : '正在加载产品…';
-    // 文章目录故障时仍可查看产品，重试仅补全缺失的数据。
-    const posts = loadPosts().catch(error => {
-        console.warn(error);
-        return null;
-    });
-    if (!products) {
-        try {
-            const data = await loadProducts();
-            list.replaceChildren(...data.map(createProduct));
-            products = data;
-            empty.hidden = products.length > 0;
-            empty.textContent = '暂无产品';
-        } catch (error) {
-            console.error(error);
-            status.textContent = '产品加载失败，请重试。';
-            retry.hidden = false;
-            return;
-        }
+    status.textContent = catalog ? '正在加载相关手记…' : '正在加载产品…';
+    // 两份配置可独立失败。保留已成功加载的部分，重试时不重建图集。
+    const pending = [];
+    if (!catalog) pending.push(showProducts());
+    if (!articles) pending.push(loadPosts().then(data => { articles = data.posts; }));
+    for (const result of await Promise.allSettled(pending)) {
+        if (result.status === 'rejected') console.warn(result.reason);
     }
-    status.textContent = `共 ${products.length} 款产品`;
-    const articles = await posts;
+    const headings = [...list.querySelectorAll('.product-name')];
     if (articles) {
-        products.forEach((product, i) => showRelated(list.children[i], product, articles));
-        restorePosition(list);
-    } else {
-        status.textContent += '，相关手记加载失败。';
-        retry.hidden = false;
+        const groups = groupPosts(articles, catalog?.names ?? new Map());
+        catalog?.products.forEach((product, i) => {
+            showPosts(list.children[i].querySelector('.product-posts'), groups.get(product.name), product.name);
+        });
+        otherTitle.textContent = catalog ? '其他手记' : '全部手记';
+        showPosts(other, groups.get(''));
+        if (!other.hidden) headings.push(otherTitle);
     }
+    setOutline(headings);
+    status.textContent = catalog ? `共 ${catalog.products.length} 款产品` : '产品加载失败，请重试。';
+    if (catalog && !articles) status.textContent += '，相关手记加载失败。';
+    retry.hidden = Boolean(catalog && articles);
+    restorePosition(document.querySelector('#products'));
 }
 
 retry.addEventListener('click', init);

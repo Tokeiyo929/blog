@@ -1,6 +1,6 @@
 ---
 title: 微信存储桥空存档判定
-category: "[代码解析]"
+category: sdk
 date: 2026-12-22
 project: 兽人
 ---

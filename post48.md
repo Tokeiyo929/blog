@@ -1,6 +1,6 @@
 ---
 title: Google Play 兑换码接入
-category: "[代码解析]"
+category: sdk
 date: 2026-12-22
 project: 兽人
 ---

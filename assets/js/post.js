@@ -1,4 +1,4 @@
-import { pageUrl, postUrl, readingList } from './catalog.js';
+import { postUrl, readingList } from './catalog.js';
 import { prepareCode } from './code.js';
 import { buildOutline, restoreReadingPosition } from './reading.js';
 
@@ -8,16 +8,10 @@ const content = document.querySelector('#markdown-content');
 const retry = document.querySelector('#retry-load');
 const mdFile = document.body.dataset.markdown;
 const id = Number(mdFile.match(/^post(\d+)\.md$/)?.[1]);
-const back = document.querySelector('.side-back');
-
-function setBackLink() {
-    // 产品页已合并进首页，返回定位始终指向首页中该产品的手记列表。
-    back.href = pageUrl('index.html') + '#post-' + id;
-}
+document.querySelector('.side-back').href = new URL('index.html#post-' + id, document.baseURI);
 
 async function addPostNav() {
-    const { posts, term, product } = await readingList(id);
-    setBackLink();
+    const { posts, product } = await readingList(id);
     const index = posts.findIndex(post => post.id === id);
     if (index < 0) return;
     const nav = document.querySelector('.post-nav');
@@ -26,7 +20,7 @@ async function addPostNav() {
         if (!post) continue;
         const link = document.createElement('a');
         link.rel = offset < 0 ? 'prev' : 'next';
-        link.href = postUrl(post, term, product);
+        link.href = postUrl(post, product);
         link.className = 'post-nav-link';
         const label = document.createElement('small');
         label.textContent = offset < 0 ? '上一篇' : '下一篇';
@@ -100,6 +94,5 @@ retry.addEventListener('click', () => {
     if (!window.marked || !window.DOMPurify) location.reload();
     else loadMarkdown(true);
 });
-setBackLink();
 loadMarkdown();
 addPostNav().catch(error => console.warn('相邻文章不可用', error));
