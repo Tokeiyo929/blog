@@ -23,6 +23,12 @@
             ]
         },
         {
+            "name": "厨房大逃亡",
+            "start": "2026-10",
+            "tags": [],
+            "intro": "从 APK 恢复的 Unity 2021.3.45f2 工程（tangbing_u3d）。博客手记记录恢复后的工程化改造：Resources 清零、Frame 按归属分包，以及建包、加载与目录校验的配套链路。"
+        },
+        {
             "name": "猫骑士",
             "start": "2026-11",
             "tags": ["googleplay:0"],
