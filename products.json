@@ -5,7 +5,16 @@
             "start": "2026-12",
             "tags": ["googleplay:1"],
             "link": "https://play.google.com/store/apps/details?id=com.HordeGates.rush",
-            "intro": "兽人题材塔防，以 Horde Gates 上架 Google Play。手记覆盖兑换码发放、独立 Firebase 云档与埋点项目隔离、隐私政策与删号页这类上架链路。"
+            "intro": "兽人题材塔防，以 Horde Gates 上架 Google Play。手记覆盖兑换码发放、独立 Firebase 云档与埋点项目隔离、隐私政策与删号页这类上架链路。",
+            "images": [
+                {"src": "assets/products/hordegates/combat.png", "width": 466, "height": 932, "alt": "蛇形防线推进：战士与法师出兵清怪，军队面板显示攻速与伤害"},
+                {"src": "assets/products/hordegates/village.png", "width": 466, "height": 932, "alt": "村庄经营：村公所产出金币，波次进攻内城"},
+                {"src": "assets/products/hordegates/towers.png", "width": 466, "height": 932, "alt": "防御塔军械库：弓箭塔、榴炮、投石器与火箭架按召唤数升星"},
+                {"src": "assets/products/hordegates/heroes.png", "width": 466, "height": 932, "alt": "英雄军械库：上阵英雄与召唤升星，军队加成汇总"},
+                {"src": "assets/products/hordegates/rebirth.png", "width": 466, "height": 932, "alt": "转生：皇冠兑换单位字段、现金倍率与离线收益"},
+                {"src": "assets/products/hordegates/bundle.png", "width": 466, "height": 932, "alt": "防御塔礼包：稀有加特林塔、宝石与落币"},
+                {"src": "assets/products/hordegates/language.png", "width": 466, "height": 932, "alt": "多语言：界面十四种语言切换"}
+            ]
         },
         {
             "name": "地球防卫队",
