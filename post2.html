@@ -6,10 +6,15 @@
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self'; style-src 'self'; img-src 'self' https: data:; connect-src 'self' https://api.github.com; upgrade-insecure-requests">
     <title>弹窗遮罩的两种行为</title>
-    <meta name="description" content="游戏客户端开发手记：Unity 实现细节、性能优化与工程规范解析。">
+    <meta name="description" content="猫骑士把 110 个页面的遮罩收成两个枚举：CloseSelf 46 条、BlockOnly 24 条。点遮罩关闭必须复用页面自己的取消入口；想点外不关，先在清单里登记源码依据。一次提交动了 169 个文件。">
     <meta property="og:title" content="弹窗遮罩的两种行为">
-    <meta property="og:description" content="游戏客户端开发手记：Unity 实现细节、性能优化与工程规范解析。">
+    <meta property="og:description" content="猫骑士把 110 个页面的遮罩收成两个枚举：CloseSelf 46 条、BlockOnly 24 条。点遮罩关闭必须复用页面自己的取消入口；想点外不关，先在清单里登记源码依据。一次提交动了 169 个文件。">
     <meta property="og:type" content="article">
+    <meta property="og:url" content="https://tokeiyo929.github.io/blog/post2.html">
+    <meta property="article:published_time" content="2026-11-18">
+    <link rel="canonical" href="https://tokeiyo929.github.io/blog/post2.html">
+    <meta name="theme-color" content="#f8fafd" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0e1217" media="(prefers-color-scheme: dark)">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="alternate" type="application/rss+xml" title="技术博客" href="https://tokeiyo929.github.io/blog/rss.xml">
     <link rel="preload" href="post2.md" as="fetch" crossorigin>

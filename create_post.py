@@ -12,7 +12,7 @@ from pathlib import Path
 from string import Template
 
 from publishing import PRODUCTS, write_file
-from publishing.feed import SITE_URL, render_feed
+from publishing.feed import SITE_URL, render_feed, summary
 from publishing.sitemap import render_sitemap
 
 ROOT = Path(__file__).resolve().parent
@@ -146,9 +146,14 @@ def build_post(path, number, previous=None, *, parsed=None):
     return post
 
 
-def render_page(post):
+def render_page(post, body=None):
+    """body 为已剥离 front matter 的正文，取首段摘要作页面描述；缺省回退站点通用文案。"""
+    excerpt = summary(body) if body is not None else ''
+    description = excerpt or '游戏客户端开发手记：Unity 实现细节、性能优化与工程规范解析。'
     return TEMPLATE.substitute(
         title=escape(post['title']), date=escape(post['date']),
+        description=escape(description),
+        url=f"{SITE_URL}post{post['id']}.html",
         markdown=f"post{post['id']}.md",
     ).encode('utf-8')
 
@@ -193,7 +198,7 @@ def rebuild():
         posts.append(build_post(source, number, existing.get(number), parsed=parsed))
         bodies[number] = parsed[1]
     config['posts'] = posts
-    outputs = [(Path(f"post{post['id']}.html"), render_page(post)) for post in posts]
+    outputs = [(Path(f"post{post['id']}.html"), render_page(post, bodies[post['id']])) for post in posts]
     write_outputs(config, outputs, bodies)
     print(f'已同步 {len(posts)} 篇文章')
 
@@ -222,7 +227,7 @@ def publish(path):
         if input(f'存在同名文章，覆盖 post{number}.md？[y/N] ').strip().lower() != 'y':
             return
         post = build_post(path, number, matches[0], parsed=parsed)
-    page = render_page(post)
+    page = render_page(post, parsed[1])
     if number in existing:
         posts[posts.index(existing[number])] = post
     else:

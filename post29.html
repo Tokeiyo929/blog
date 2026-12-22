@@ -6,10 +6,15 @@
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self'; style-src 'self'; img-src 'self' https: data:; connect-src 'self' https://api.github.com; upgrade-insecure-requests">
     <title>注水按钮实现</title>
-    <meta name="description" content="游戏客户端开发手记：Unity 实现细节、性能优化与工程规范解析。">
+    <meta name="description" content="《地球防卫队》战斗 HUD 里有三张注水升级卡：280×170 的填充区，进度 = money/50，攒满 50 元整卡注满。这块绿色填充先后用模板缓冲（Mask）和节点缩放（ProgressBar）各救过一次场，11-30 的 bf378666「注水按钮」把裁切下沉到 SpriteFrame 的采样窗口，三张卡的 Mask 归零。">
     <meta property="og:title" content="注水按钮实现">
-    <meta property="og:description" content="游戏客户端开发手记：Unity 实现细节、性能优化与工程规范解析。">
+    <meta property="og:description" content="《地球防卫队》战斗 HUD 里有三张注水升级卡：280×170 的填充区，进度 = money/50，攒满 50 元整卡注满。这块绿色填充先后用模板缓冲（Mask）和节点缩放（ProgressBar）各救过一次场，11-30 的 bf378666「注水按钮」把裁切下沉到 SpriteFrame 的采样窗口，三张卡的 Mask 归零。">
     <meta property="og:type" content="article">
+    <meta property="og:url" content="https://tokeiyo929.github.io/blog/post29.html">
+    <meta property="article:published_time" content="2026-11-30">
+    <link rel="canonical" href="https://tokeiyo929.github.io/blog/post29.html">
+    <meta name="theme-color" content="#f8fafd" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0e1217" media="(prefers-color-scheme: dark)">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="alternate" type="application/rss+xml" title="技术博客" href="https://tokeiyo929.github.io/blog/rss.xml">
     <link rel="preload" href="post29.md" as="fetch" crossorigin>

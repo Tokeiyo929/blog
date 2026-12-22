@@ -186,8 +186,9 @@ class PublishTests(unittest.TestCase):
                 number = post['id']
                 with self.subTest(number=number):
                     self.assertEqual(post, blog.build_post(Path(f'post{number}.md'), number, post))
+                    body = blog.parse_source(Path(f'post{number}.md'))[1]
                     self.assertEqual(Path(f'post{number}.html').read_text('utf-8'),
-                                     blog.render_page(post).decode())
+                                     blog.render_page(post, body).decode())
                     if 'image' in post:
                         self.assertTrue(Path(post['image']).is_file())
                     self.assertNotIn('link', post)

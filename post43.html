@@ -6,10 +6,15 @@
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self'; style-src 'self'; img-src 'self' https: data:; connect-src 'self' https://api.github.com; upgrade-insecure-requests">
     <title>IL2CPP APK 的静态还原流水线</title>
-    <meta name="description" content="游戏客户端开发手记：Unity 实现细节、性能优化与工程规范解析。">
+    <meta name="description" content="还原安卓游戏 Wonder Drill（com.abstratum.drill 1.0.0，Unity 6000.0.78f1 的 IL2CPP 构建）时，C# 全部编成了 ARM64 机器码，玩法证据只能从 APK 里抠。我们用 10 个脚本共 795 行的静态流水线，把 1,245 个方法入口、105 份玩法配置、21 段 GLES3 着色器程序从二进制里还原出来——终版数据能逐字节接续原版玩家的存档。">
     <meta property="og:title" content="IL2CPP APK 的静态还原流水线">
-    <meta property="og:description" content="游戏客户端开发手记：Unity 实现细节、性能优化与工程规范解析。">
+    <meta property="og:description" content="还原安卓游戏 Wonder Drill（com.abstratum.drill 1.0.0，Unity 6000.0.78f1 的 IL2CPP 构建）时，C# 全部编成了 ARM64 机器码，玩法证据只能从 APK 里抠。我们用 10 个脚本共 795 行的静态流水线，把 1,245 个方法入口、105 份玩法配置、21 段 GLES3 着色器程序从二进制里还原出来——终版数据能逐字节接续原版玩家的存档。">
     <meta property="og:type" content="article">
+    <meta property="og:url" content="https://tokeiyo929.github.io/blog/post43.html">
+    <meta property="article:published_time" content="2026-12-22">
+    <link rel="canonical" href="https://tokeiyo929.github.io/blog/post43.html">
+    <meta name="theme-color" content="#f8fafd" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0e1217" media="(prefers-color-scheme: dark)">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="alternate" type="application/rss+xml" title="技术博客" href="https://tokeiyo929.github.io/blog/rss.xml">
     <link rel="preload" href="post43.md" as="fetch" crossorigin>

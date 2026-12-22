@@ -6,10 +6,15 @@
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self'; style-src 'self'; img-src 'self' https: data:; connect-src 'self' https://api.github.com; upgrade-insecure-requests">
     <title>UI 合批与动态图集耗尽</title>
-    <meta name="description" content="游戏客户端开发手记：Unity 实现细节、性能优化与工程规范解析。">
+    <meta name="description" content="《地球防卫队》12 月做 UI 抓帧，12 个高消耗页面五轮 drawcall 均值 46.08~62.25。12-16 一天内三笔提交：a7679f78 根因修复、cc80d875 运行时兜底、3d8314e4 又删掉兜底。三次改动的共同线索是动态图集被耗尽。">
     <meta property="og:title" content="UI 合批与动态图集耗尽">
-    <meta property="og:description" content="游戏客户端开发手记：Unity 实现细节、性能优化与工程规范解析。">
+    <meta property="og:description" content="《地球防卫队》12 月做 UI 抓帧，12 个高消耗页面五轮 drawcall 均值 46.08~62.25。12-16 一天内三笔提交：a7679f78 根因修复、cc80d875 运行时兜底、3d8314e4 又删掉兜底。三次改动的共同线索是动态图集被耗尽。">
     <meta property="og:type" content="article">
+    <meta property="og:url" content="https://tokeiyo929.github.io/blog/post41.html">
+    <meta property="article:published_time" content="2026-12-22">
+    <link rel="canonical" href="https://tokeiyo929.github.io/blog/post41.html">
+    <meta name="theme-color" content="#f8fafd" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0e1217" media="(prefers-color-scheme: dark)">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="alternate" type="application/rss+xml" title="技术博客" href="https://tokeiyo929.github.io/blog/rss.xml">
     <link rel="preload" href="post41.md" as="fetch" crossorigin>

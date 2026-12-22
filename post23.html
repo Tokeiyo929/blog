@@ -6,10 +6,15 @@
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self'; style-src 'self'; img-src 'self' https: data:; connect-src 'self' https://api.github.com; upgrade-insecure-requests">
     <title>多层血条实现</title>
-    <meta name="description" content="游戏客户端开发手记：Unity 实现细节、性能优化与工程规范解析。">
+    <meta name="description" content="炮塔大作战的 boss 血量上万，一根血条看不出打到了第几管。这条多层血条前后改了三版：phase 字段进过快照、33 天后整删；彩虹色轮换换成三张分段图；分段从「每管 1000 血」改成固定 100 管。改到最后，快照只传 hp/maxHp，分几段是渲染侧用除法算的。">
     <meta property="og:title" content="多层血条实现">
-    <meta property="og:description" content="游戏客户端开发手记：Unity 实现细节、性能优化与工程规范解析。">
+    <meta property="og:description" content="炮塔大作战的 boss 血量上万，一根血条看不出打到了第几管。这条多层血条前后改了三版：phase 字段进过快照、33 天后整删；彩虹色轮换换成三张分段图；分段从「每管 1000 血」改成固定 100 管。改到最后，快照只传 hp/maxHp，分几段是渲染侧用除法算的。">
     <meta property="og:type" content="article">
+    <meta property="og:url" content="https://tokeiyo929.github.io/blog/post23.html">
+    <meta property="article:published_time" content="2026-11-26">
+    <link rel="canonical" href="https://tokeiyo929.github.io/blog/post23.html">
+    <meta name="theme-color" content="#f8fafd" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0e1217" media="(prefers-color-scheme: dark)">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="alternate" type="application/rss+xml" title="技术博客" href="https://tokeiyo929.github.io/blog/rss.xml">
     <link rel="preload" href="post23.md" as="fetch" crossorigin>
