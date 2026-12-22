@@ -7,6 +7,36 @@
     <language>zh-CN</language>
     <lastBuildDate>Tue, 22 Dec 2026 00:00:00 +0000</lastBuildDate>
     <item>
+      <title>换肤执行层的验收注册表实现</title>
+      <link>https://tokeiyo929.github.io/blog/post69.html</link>
+      <guid isPermaLink="true">https://tokeiyo929.github.io/blog/post69.html</guid>
+      <pubDate>Tue, 22 Dec 2026 00:00:00 +0000</pubDate>
+      <description>地球防卫队换肤的第三步是执行层 cocos-ui-reskin：owner 预先授权自主执行，代价比是 ui-workspace/reskin/registry.json 里 80,377 行的验收账本，按资产、消费者、屏幕分条记。自主授权怎么被验收门和&quot;游戏内容默认保护&quot;边界框住，是这篇要拆的。</description>
+      <content:encoded>&lt;p&gt;地球防卫队换肤的第三步是执行层 &lt;code&gt;cocos-ui-reskin&lt;/code&gt;：owner 预先授权自主执行，代价比是 &lt;code&gt;ui-workspace/reskin/registry.json&lt;/code&gt; 里 80,377 行的验收账本，按资产、消费者、屏幕分条记。自主授权怎么被验收门和&quot;游戏内容默认保护&quot;边界框住，是这篇要拆的。&lt;/p&gt;
+&lt;h2&gt;一、自主授权不是放开手&lt;/h2&gt;
+&lt;p&gt;执行层拿到的授权写在 SKILL.md 的 &quot;Uninterrupted Execution Preference&quot; 一节，原文很直白：&quot;The owner has authorized autonomous visual decisions for this workflow, including future uses&quot;——尺寸、九宫格、alpha 清理、候选取舍都不许停下来问第二遍。授权同时带着刚性约束：自主权下全程只许一次事先宣布的纠正生成，用完之后要么用最佳可用结果，要么保留原图；不许换新 requestId 重试一个不确定的受理，也不许绕过 provider 的认证机制。&lt;/p&gt;
+&lt;p&gt;这条链有一个精确到单行的提交。&lt;code&gt;7725dbd2&lt;/code&gt;（2026-11-05 09:44，&quot;UI二次替换&quot;）整次提交只往 SKILL.md 加了一行：多屏工作时&quot;a screen-specific failure must not block other screens&quot;——失败屏幕记入 deferred 队列，立刻推进下一个未处理的屏幕，全部跑完第一遍再回头，不许在一屏上反复重试而其他屏幕原封不动。约束条件逐字保留：验收标准、生成预算、权限边界都不变。单行提交说明这是实战里撞出来的：某块屏幕卡死时，默认行为是停下来跟它死磕。&lt;/p&gt;
+&lt;p&gt;这个&quot;继续做能做的，失败照实上报&quot;的结构，GNU Make 的 &lt;code&gt;-k&lt;/code&gt; 是老前辈：手册原文说 &lt;code&gt;make -k&lt;/code&gt; 在一个目标文件编译失败后继续编译其他文件，&quot;the real purpose is to test as much as possible of the changes made in the program&quot;；失败目标及其依赖被跳过，但最后退出码仍是非零——继续不是为了把构建&quot;跑绿&quot;。deferred 队列加退出码照报，和它是同一件事。&lt;/p&gt;
+&lt;h2&gt;二、默认不碰游戏内容&lt;/h2&gt;
+&lt;p&gt;执行层的第二条边界是 &quot;Preserve Game Content Art by Default&quot;：换肤改的是界面装饰，不是界面里显示的游戏内容。角色立绘、皮肤、武器装备物品图标一律留在原位，文件、UUID、运行时路径、数据绑定都不动——&quot;Do not regenerate them for style consistency&quot;，周围 UI 全换了也不构成迁移理由。拿一张截图说&quot;把整个 UI 换掉&quot;不等于授权重画游戏内容；拿不准的内容归类为 preserved pending clarification，省下生成次数。&lt;/p&gt;
+&lt;p&gt;这条规则也是撞出来的。&lt;code&gt;ee83a9f4&lt;/code&gt;（11-04 18:35）补进了&quot;按角色分类标题吉祥物&quot;条款：明确授权的装饰性页首吉祥物可以当 UI chrome 重画，但这个例外不许扩散到列表立绘、皮肤和物品美术——分类看的是它在这块界面里的角色，不是它长得像不像玩法角色。海狸吉祥物换白鸭那次授权（见规划层一篇）就靠这条条款框住范围。&lt;/p&gt;
+&lt;p&gt;边界在注册表里的落点是一类专门状态。全库 80,377 行里 &lt;code&gt;retained-original&lt;/code&gt; 出现 201 次，每条记录精确到节点和 UUID：&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-json&quot;&gt;{&amp;quot;prefab&amp;quot;: &amp;quot;PopupPet&amp;quot;, &amp;quot;node&amp;quot;: 240,
+ &amp;quot;asset&amp;quot;: &amp;quot;assets\\Icon\\IconPet\\Pet_01.png&amp;quot;,
+ &amp;quot;uuid&amp;quot;: &amp;quot;a8d1f978-1130-546d-b58e-a9c44b563f43@f9941&amp;quot;,
+ &amp;quot;status&amp;quot;: &amp;quot;retained-original&amp;quot;}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;宠物图标留在原路径，新库不许收编它，legacy 清理也不许碰它。这套&quot;默认拒绝、明确授权才放行、授权范围不自动扩散&quot;的结构，和 AWS IAM 的策略评估逻辑是同一条原则：默认所有请求被隐式拒绝，任何一条策略里的 explicit deny 无条件压过 allow。换肤版的 explicit deny 就是这 201 条 retained-original，大范围授权语句改写不了它们。&lt;/p&gt;
+&lt;h2&gt;三、80,377 行的验收账本&lt;/h2&gt;
+&lt;p&gt;注册表是 &lt;code&gt;ui-workspace&lt;/code&gt; 里仅有的三个进 Git 的文件之一，87 个批次键，从 11 月一直记到 12 月。每个批次有 scope、implementation（动过的代码文件）、art、verification 分节，动一颗星星的 &lt;code&gt;mainDeepSpace20261120&lt;/code&gt; 批次连流星尾迹 UV 速度区间、首次彗星出现秒数区间都落在 JSON 里。&lt;/p&gt;
+&lt;p&gt;状态词汇表比多数迁移记录诚实。全库状态分布：&lt;code&gt;completed&lt;/code&gt; 264、&lt;code&gt;candidate&lt;/code&gt; 211、&lt;code&gt;retained-original&lt;/code&gt; 201、&lt;code&gt;accepted&lt;/code&gt; 65、&lt;code&gt;accepted-art-resource&lt;/code&gt; 28，剩下的全是复合状态——&quot;current-runtime-reviewed; reference-differences-remaining&quot; 21 条、&quot;layout-and-pointer-verified-with-disclosed-visual-differences&quot; 14 条、&quot;runtime images and states reviewed; owner review pending&quot; 11 条。collected、installed、进了新库都不等于 accepted，资产验收、逐消费者适用性、整屏验收是三条独立的线。&lt;/p&gt;
+&lt;p&gt;这个三层拆分也是 &lt;code&gt;ee83a9f4&lt;/code&gt; 补的。v1 的措辞是 &quot;A generated asset is a candidate until accepted&quot;，一句话管所有情况；v2 改成 &quot;Track asset acceptance, per-consumer suitability checks, and whole-screen acceptance separately&quot;。一张图标验收过，不代表它适合下一个消费者——复用时要按新消费者自己的参考、支持的尺寸和状态范围重新验证，一套源满足不了就造有理由的变体，不硬塞。分层验收在测试金字塔里有对应的说法：Fowler 的文章说得很硬，单元测试通过&quot;只是因为你的 Mock 是正确的&quot;，单层全绿证明不了上层——所以哪一层发现缺陷，检查就归属哪一层。&lt;/p&gt;
+&lt;h2&gt;四、自主权换来的交付纪律&lt;/h2&gt;
+&lt;p&gt;自主执行把人从逐项确认里解放出来，代价是验收门必须更密。SKILL.md 的 Acceptance Gates 一节列了六类门：真 alpha（画出来的棋盘格不算）、亮暗饱和三种底上的边缘检视、PNG 几何对 &lt;code&gt;.meta&lt;/code&gt; 和九宫格、运行时几何对 reviewed contract 出逐节点误差、真实指针序列断言状态变化（点一下成功不算数，要点穿、双触发、hold/cancel 都试）、布局/保真/内容/交互四类分开判定。最后还有一条对照 protected baseline 的审计——确认没有未授权的功能改动，而不是嘴上说&quot;功能没动&quot;。&lt;/p&gt;
+&lt;p&gt;交接报告同样被钉死：编辑了哪些文件、复用与生成的资产数、实际 API 调用数对最终切图数、来源与注册表位置、验证结果，加上排除项、未解决的动态路径依赖和未验证检查。一块屏幕做完不等于项目迁移做完——&quot;Do not imply that a finished screen means project-wide migration or cleanup is complete&quot;。&lt;/p&gt;
+&lt;p&gt;代价也要认。&lt;code&gt;ee83a9f4&lt;/code&gt; 把 &lt;code&gt;scripts/__pycache__/geometry.cpython-313.pyc&lt;/code&gt; 连同工具一起提交进了 Git，至今还在库里；&lt;code&gt;da0fb4f2&lt;/code&gt;（11-05）把 workspace 产物的存储政策反转成&quot;registry 留 Git、batches 本地留档&quot;时，只字未提清理这些字节码。验收账本管资产和屏幕，不管构建产物卫生；这类遗留就留在交付报告的&quot;unresolved&quot;里，不冒充干净。&lt;/p&gt;</content:encoded>
+    </item>
+    <item>
       <title>重绘规划层的状态分组实现</title>
       <link>https://tokeiyo929.github.io/blog/post68.html</link>
       <guid isPermaLink="true">https://tokeiyo929.github.io/blog/post68.html</guid>
