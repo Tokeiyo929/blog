@@ -7,6 +7,47 @@
     <language>zh-CN</language>
     <lastBuildDate>Tue, 22 Dec 2026 00:00:00 +0000</lastBuildDate>
     <item>
+      <title>UI 清点导出的资源映射链实现</title>
+      <link>https://tokeiyo929.github.io/blog/post67.html</link>
+      <guid isPermaLink="true">https://tokeiyo929.github.io/blog/post67.html</guid>
+      <pubDate>Tue, 22 Dec 2026 00:00:00 +0000</pubDate>
+      <description>地球防卫队换肤前先做 UI 清点导出：ui-workspace/exports/20261104-remaining-ui-01 一次 13 分钟的运行，产出 7 个界面、14 个状态、99 个资源的截图加节点映射包。这篇讲映射链怎么建——为什么截图必须带 GlobalObjectId 才算设计交接——以及第一版&quot;证据全部进 Git&quot;的政策怎么被 85.8 万行提交逼着改掉。</description>
+      <content:encoded>&lt;p&gt;地球防卫队换肤前先做 UI 清点导出：&lt;code&gt;ui-workspace/exports/20261104-remaining-ui-01&lt;/code&gt; 一次 13 分钟的运行，产出 7 个界面、14 个状态、99 个资源的截图加节点映射包。这篇讲映射链怎么建——为什么截图必须带 GlobalObjectId 才算设计交接——以及第一版&quot;证据全部进 Git&quot;的政策怎么被 85.8 万行提交逼着改掉。&lt;/p&gt;
+&lt;h2&gt;一、拍图容易，交接难&lt;/h2&gt;
+&lt;p&gt;直接让 agent 对着预览截图，产出是一堆 PNG 相册：图上某个按钮对应哪个 prefab 里的哪个节点、用的哪张 SpriteFrame，全都靠人肉对答案。换肤要改几十个界面，答案对不上就翻车。另一个更疼的坑是证据存储：第一版 workspace-contract（&lt;code&gt;ee83a9f4&lt;/code&gt;，2026-11-04）要求&quot;formal export packages under version control&quot;，大文件用 Git LFS。当时觉得合理——证据不进版本库就没法复核，规则原文写着 &quot;Never leave the only required copy in ignored storage&quot;。实际后果：一次 7 屏的导出提交了 &lt;strong&gt;287 个文件、858,043 行插入&lt;/strong&gt;，单个状态的节点映射 &lt;code&gt;SpeedRunWin.nodes.json&lt;/code&gt; 就有 60,530 行，PNG 二进制没配 LFS 直接进了 Git，仓库 pack 涨到 2.66 GiB。&lt;/p&gt;
+&lt;p&gt;第二天 &lt;code&gt;da0fb4f2&lt;/code&gt; 就反转了政策：&lt;code&gt;ui-workspace&lt;/code&gt; 里只跟踪 workspace.json、README.md 和 registry.json 三个文件，正式产物留在本地 Git-ignored 存储靠路径加 SHA-256 引用；fresh clone 缺证据时报 &lt;code&gt;local evidence unavailable&lt;/code&gt;，而不是伪造文件。哈希把&quot;可追溯&quot;和&quot;进仓库&quot;解耦了——校验在本地就能做，不需要仓库承载字节。&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;-# Disposable UI workflow intermediates; keep formal exports/designs tracked.
+-/ui-workspace/temp/
++# UI workflow: track only configuration, the canonical registry and overview.
++# All other artifacts stay local in place; do not force-add generated evidence.
++/ui-workspace/*
++!/ui-workspace/workspace.json
++!/ui-workspace/README.md
+&lt;/code&gt;&lt;/pre&gt;
+&lt;h2&gt;二、映射链的三段设计&lt;/h2&gt;
+&lt;p&gt;先解决&lt;strong&gt;定位&lt;/strong&gt;。&lt;code&gt;scan_project.py&lt;/code&gt;（213 行）先静态扫 prefab 出候选，再和运行时导航对账（manifest 里 &lt;code&gt;staticReconciled: true&lt;/code&gt;，跑了 2 轮运行时遍历）；每个节点落成一条可回溯记录，JSON 里连&quot;这个字段是手填的还是程序生成的&quot;都有标记：&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-json&quot;&gt;{&amp;quot;locator&amp;quot;: {&amp;quot;prefab&amp;quot;: &amp;quot;assets/Frames/Prefab/PopupOption.prefab&amp;quot;,
+  &amp;quot;path&amp;quot;: &amp;quot;PopupOption[0]/Background[0]&amp;quot;, &amp;quot;sourceIndex&amp;quot;: 2,
+  &amp;quot;fileId&amp;quot;: &amp;quot;GlobalObjectId_V1-2-18f85262...-1730242686860875-0&amp;quot;,
+  &amp;quot;authored&amp;quot;: true},
+ &amp;quot;runtimeUuid&amp;quot;: &amp;quot;Node.9508&amp;quot;,
+ &amp;quot;ownershipEvidence&amp;quot;: &amp;quot;Registered target panel subtree...&amp;quot;,
+ &amp;quot;rect&amp;quot;: [0, 0, 1080, 1920], &amp;quot;resourceIds&amp;quot;: [], &amp;quot;renderers&amp;quot;: [...]}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;截图上的像素靠 rect/quad 命中节点，节点靠 locator 指回 prefab 里的精确位置，renderers 再指到源 SpriteFrame——链路每一环都可以拿源工程核对。状态身份处理另一个问题：设置的 ON/OFF 是同一界面的证据，不是两次重绘任务；变化的金币计数器、计时器被排除出状态身份，避免把&quot;数字变了&quot;当成&quot;界面变了&quot;。到不了的状态（BossFail 这类结算画面正常流程触发不了）用隔离 prefab 渲染兜底，但逐个标注 &lt;code&gt;isolated fallback, not normally reached&lt;/code&gt;，7 个兜底图不冒充运行时覆盖。&lt;/p&gt;
+&lt;p&gt;coverage.json 本身就写着 &lt;code&gt;checksPassed: false&lt;/code&gt;、&lt;code&gt;&quot;Discovery has not demonstrated convergence&quot;&lt;/code&gt;，连 sourceConsistency 一致性检查失败都如实入库。共享资源的分级另有标准：99 个资源里只有 22 个进 &lt;code&gt;actualShared&lt;/code&gt;，判定标准是运行时证据——同一个 SpriteFrame 被 7 个界面、14 个状态同时消费才记录消费者列表，&quot;长得像&quot;只算候选，不冒充结论。&lt;/p&gt;
+&lt;h2&gt;三、成熟参考方案&lt;/h2&gt;
+&lt;p&gt;隔离截图这套，Playwright 的 &lt;code&gt;toHaveScreenshot&lt;/code&gt; 机制几乎逐条同构：元素级截图隔离单个组件、&lt;code&gt;mask&lt;/code&gt; 用粉色盒盖住时间戳广告等动态区域（官方明确 mask 不等于 &lt;code&gt;display:none&lt;/code&gt;——被盖区域仍占布局，布局塌了照样报 diff）、截图要连拍两帧一致才算稳定，基线按 browser-platform 后缀绑定，且更新基线必须人工审过 diff——静默刷基线等于销毁证据。我们排除计数器、标注兜底图这两处做法，对得上 Playwright&quot;mask 是有意的覆盖损失&quot;的定位。&lt;/p&gt;
+&lt;p&gt;映射链本身，浏览器世界的 Source Map 是更老的同构物：ECMA-426 规范里 &lt;code&gt;mappings&lt;/code&gt; 字段用 Base64 VLQ 把压缩产物的每个位置编码回 &lt;code&gt;sources&lt;/code&gt; 里的源文件，DevTools 靠它调试压缩后的代码。nodes.json 让截图可审计，source map 让压缩产物可调试，两者承担同一角色。没有现成先例的部分是&quot;共享资源三级分级&quot;和&quot;状态身份排除计数器&quot;，这是按换肤下游的实际需求做的取舍。遗留问题也明说：&lt;code&gt;.gitignore&lt;/code&gt; 不追溯已跟踪文件，今天 ui-workspace 下仍有 5857 个历史文件留在库里，2.66 GiB 的 pack 没做 filter-repo 清理。&lt;/p&gt;
+&lt;h2&gt;参考&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;a href=&quot;https://playwright.dev/docs/test-snapshots&quot;&gt;Visual comparisons（Playwright Docs）&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://playwright.dev/docs/api/class-pageassertions&quot;&gt;PageAssertions.toHaveScreenshot（Playwright API）&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://developer.chrome.com/blog/sourcemaps&quot;&gt;JavaScript Source Maps 简介（Chrome for Developers）&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://ecma-international.org/wp-content/uploads/ECMA-426_1st_edition_december_2024.pdf&quot;&gt;Source map format specification（ECMA-426）&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;</content:encoded>
+    </item>
+    <item>
       <title>自托管设计站的 REST 客户端实现</title>
       <link>https://tokeiyo929.github.io/blog/post66.html</link>
       <guid isPermaLink="true">https://tokeiyo929.github.io/blog/post66.html</guid>
