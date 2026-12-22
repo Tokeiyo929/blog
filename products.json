@@ -1,6 +1,13 @@
 {
     "products": [
         {
+            "name": "兽人",
+            "start": "2026-12",
+            "tags": ["googleplay:1"],
+            "link": "https://play.google.com/store/apps/details?id=com.HordeGates.rush",
+            "intro": "兽人题材塔防，以 Horde Gates 上架 Google Play。手记覆盖兑换码发放、独立 Firebase 云档与埋点项目隔离、隐私政策与删号页这类上架链路。"
+        },
+        {
             "name": "地球防卫队",
             "start": "2026-10",
             "aliases": ["最强斗士"],
