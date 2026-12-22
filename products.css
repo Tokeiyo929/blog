@@ -84,6 +84,27 @@ h1, h2, h3, p { margin: 0; }
 .product-link::after { content: '\2197'; font-size: 0.85em; }
 .product-link:hover { color: var(--art-rust); }
 
+.product-qr {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: fit-content;
+    margin-top: 14px;
+    font-size: 0.92rem;
+    color: var(--art-muted);
+}
+
+.product-qr img {
+    width: 120px;
+    height: 120px;
+    flex: none;
+    border: 1px solid var(--art-line);
+    border-radius: 8px;
+    background: #fff;
+}
+
+.product-qr:hover { color: var(--art-rust); }
+
 .product-note { margin-top: 10px; font-size: 0.88rem; color: var(--art-muted); }
 
 .product-posts {

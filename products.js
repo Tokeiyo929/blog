@@ -71,6 +71,15 @@ function createProduct(product, posts) {
         link.remove();
     }
 
+    const qr = item.querySelector('.product-qr');
+    if (product.qr) {
+        qr.href = product.qr;
+        qr.querySelector('img').src = product.qr;
+        qr.hidden = false;
+    } else {
+        qr.remove();
+    }
+
     const note = item.querySelector('.product-note');
     if (product.note) note.textContent = product.note;
     else note.remove();

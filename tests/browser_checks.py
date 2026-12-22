@@ -142,6 +142,13 @@ class BrowserTests(unittest.TestCase):
                 expect(links).to_have_attribute('href', product['link'])
             else:
                 expect(links).to_have_count(0)
+            qr_links = section.locator('.product-qr')
+            if product.get('qr'):
+                expect(qr_links).to_be_visible()
+                expect(qr_links).to_have_attribute('href', product['qr'])
+                self.assertTrue((ROOT / product['qr']).is_file(), product['qr'])
+            else:
+                expect(qr_links).to_have_count(0)
             names = [product['name'], *product.get('aliases', [])]
             expect(section.locator('li')).to_have_count(
                 sum(1 for p in posts if p.get('project') in names))
