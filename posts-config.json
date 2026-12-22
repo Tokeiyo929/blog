@@ -1,6 +1,13 @@
 {
   "posts": [
     {
+      "id": 50,
+      "title": "SpinePlayer 动画播放器封装",
+      "date": "2026-12-22",
+      "category": "gameplay",
+      "project": "炮塔大作战"
+    },
+    {
       "id": 49,
       "title": "独立云档服务端实现",
       "date": "2026-12-22",

@@ -7,6 +7,27 @@
     <language>zh-CN</language>
     <lastBuildDate>Tue, 22 Dec 2026 00:00:00 +0000</lastBuildDate>
     <item>
+      <title>SpinePlayer 动画播放器封装</title>
+      <link>https://tokeiyo929.github.io/blog/post50.html</link>
+      <guid isPermaLink="true">https://tokeiyo929.github.io/blog/post50.html</guid>
+      <pubDate>Tue, 22 Dec 2026 00:00:00 +0000</pubDate>
+      <description>炮塔大作战 9-24 落地自研 SpinePlayer（f109b5d0），四天后激光武器接上 sliced 播放。封装边界一条：业务代码 play(&quot;语义名&quot;)，不接触 trackIndex 和原始动画名。</description>
+    </item>
+    <item>
+      <title>独立云档服务端实现</title>
+      <link>https://tokeiyo929.github.io/blog/post49.html</link>
+      <guid isPermaLink="true">https://tokeiyo929.github.io/blog/post49.html</guid>
+      <pubDate>Tue, 22 Dec 2026 00:00:00 +0000</pubDate>
+      <description>《兽人》（Horde Gates）的 Google 账号云档分两晚接通：12-15 客户端接入（1b0858fa），12-18 独立服务端上线（6a91c978）——221 行 Python、五组服务端测试、新加坡生产部署（9d833882）。服务只接收 Horde Gates 的 Google 登录存档，Earth 继续用原接口，游客进度不迁移；只有已验签的 Firebase UID 能碰云档。</description>
+    </item>
+    <item>
+      <title>Google Play 兑换码接入</title>
+      <link>https://tokeiyo929.github.io/blog/post48.html</link>
+      <guid isPermaLink="true">https://tokeiyo929.github.io/blog/post48.html</guid>
+      <pubDate>Tue, 22 Dec 2026 00:00:00 +0000</pubDate>
+      <description>《兽人》（Horde Gates）的运营兑换码在 12-15 一晚接通：五个提交从模拟发奖跑到 34 张一次性码全量验收（f50ff67d），存档落下 34 张回执、购买次数保持 0。落盘做成两阶段提交，因为兑换码发的权益不在 Play 账单账本里，常规对账会把它清掉。</description>
+    </item>
+    <item>
       <title>肉鸽词条系统与武器 Skill 基类演进</title>
       <link>https://tokeiyo929.github.io/blog/post47.html</link>
       <guid isPermaLink="true">https://tokeiyo929.github.io/blog/post47.html</guid>
