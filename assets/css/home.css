@@ -19,63 +19,67 @@
 }
 
 .search input::placeholder { color: var(--muted); }
-.post-list {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
-    gap: clamp(18px, 2.2vw, 28px);
+
+#skeleton { display: grid; gap: 18px; padding-top: 4px; }
+
+#skeleton span {
+    height: 17px;
+    border-radius: 5px;
+    background: var(--bg-soft);
 }
 
-.post-card {
-    overflow: hidden;
-    transition: transform 0.2s, border-color 0.2s;
+.year-group + .year-group { margin-top: 34px; }
+
+.year-heading {
+    font-size: 1.08rem;
+    font-weight: 700;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--line);
 }
 
-.post-card:hover { border-color: var(--accent); transform: translateY(-3px); }
-
-.post-card-link {
+.post-row {
     display: flex;
-    height: 100%;
-    min-height: 150px;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 12px;
+    padding: 10px 2px;
+    border-bottom: 1px solid var(--line);
+}
+
+.row-link {
+    flex: 1 1 16em;
+    min-width: 0;
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
     scroll-margin-top: calc(var(--header-h) + 16px);
 }
 
-.post-card-link:focus-visible { outline-offset: -4px; }
+.row-link:focus-visible { outline-offset: -2px; }
 
-.post-thumb {
-    width: 35%;
-    object-fit: cover;
-    aspect-ratio: 1;
-    filter: saturate(0.78) contrast(1.08);
-}
-
-.post-body {
-    display: grid;
-    align-content: center;
-    gap: 12px;
-    min-width: 0;
-    overflow-wrap: anywhere;
-    padding: 20px;
-}
-
-.post-title {
-    font-family: var(--heading);
-    font-size: 1.4rem;
-    line-height: 1.32;
-    text-wrap: balance;
-}
-
-.meta-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px 14px;
-    font-size: 0.88rem;
+.row-date {
+    flex: none;
+    min-width: 44px;
     color: var(--muted);
+    font-size: 0.86rem;
+    font-variant-numeric: tabular-nums;
 }
+
+.row-title { overflow-wrap: anywhere; }
+
+.post-row:hover .row-title,
+.row-link:hover .row-title { color: var(--accent); }
+
+.project-tag {
+    margin-left: auto;
+    flex: none;
+    font-size: 0.82rem;
+}
+
+.project-tag:hover { color: var(--accent); border-color: var(--accent); }
 
 @media (max-width: 640px) {
     .search { width: 100%; }
-    .post-card-link { flex-direction: column; min-height: 116px; }
-    .post-thumb { width: 100%; aspect-ratio: 16 / 9; }
-    .post-body { flex: 1; }
+    .row-link { flex-basis: 100%; }
+    .project-tag { margin-left: 58px; }
 }

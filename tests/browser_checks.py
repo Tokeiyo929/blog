@@ -58,7 +58,7 @@ class BrowserTests(unittest.TestCase):
         posts = json.loads((ROOT / 'posts-config.json').read_text('utf-8'))['posts']
         posts.sort(key=lambda p: p['date'], reverse=True)
         page.goto(self.url)
-        expect(page.locator('.post-card:visible')).to_have_count(len(posts))
+        expect(page.locator('.post-row:visible')).to_have_count(len(posts))
         for i, post in enumerate(posts):
             with self.subTest(post=post['id']):
                 page.goto(self.url + f"post{post['id']}.html")
@@ -87,18 +87,18 @@ class BrowserTests(unittest.TestCase):
     def test_search_navigation(self):
         page = self.page
         page.goto(self.url)
+        expect(page.locator('.post-row').first).to_be_visible()
         search = page.locator('#search-input')
-        expect(search).to_be_enabled()
-        page.evaluate('window.originalCard = document.querySelector(".post-card")')
+        page.evaluate('window.originalRow = document.querySelector(".post-row")')
         search.fill('不存在的文章')
         expect(page.locator('#empty-state')).to_be_visible()
         search.fill('地球防卫队')
-        self.assertTrue(page.evaluate('originalCard === document.querySelector(".post-card")'))
+        self.assertTrue(page.evaluate('originalRow === document.querySelector(".post-row")'))
         posts = json.loads((ROOT / 'posts-config.json').read_text('utf-8'))['posts']
         matching = sorted((p for p in posts
                            if '地球防卫队' in ' '.join(p[key] for key in ('title', 'category', 'date', 'project'))),
                           key=lambda p: p['date'], reverse=True)
-        expect(page.locator('.post-card:visible')).to_have_count(len(matching))
+        expect(page.locator('.post-row:visible')).to_have_count(len(matching))
         search.press('ArrowDown')
         expect(page.locator(f"#post-{matching[0]['id']} a")).to_be_focused()
         page.keyboard.press('Enter')
@@ -117,7 +117,7 @@ class BrowserTests(unittest.TestCase):
         page.route('**/posts-config.json', lambda r: r.fulfill(status=503), times=1)
         page.goto(self.url)
         page.locator('#retry-load').click()
-        expect(page.locator('#search-input')).to_be_enabled()
+        expect(page.locator('.post-row').first).to_be_visible()
         page.route('**/post33.md', lambda r: r.fulfill(status=404), times=1)
         page.locator('#post-33 a').click()
         expect(page.locator('#error-message')).to_contain_text('404')
@@ -129,10 +129,10 @@ class BrowserTests(unittest.TestCase):
     def test_search_terms_history_and_keyboard(self):
         page = self.page
         page.goto(self.url)
+        expect(page.locator('.post-row').first).to_be_visible()
         search = page.locator('#search-input')
-        expect(search).to_be_enabled()
         search.fill('2026   地球防卫队')
-        cards = page.locator('.post-card:visible a')
+        cards = page.locator('.post-row:visible a')
         self.assertGreater(cards.count(), 2)
         search.press('ArrowDown')
         expect(cards.first).to_be_focused()
@@ -144,6 +144,7 @@ class BrowserTests(unittest.TestCase):
         expect(search).to_have_value('2026   地球防卫队')
         last = cards.last
         last.focus()
+        page.evaluate('scrollTo(0, document.body.scrollHeight)')
         position = page.evaluate('window.scrollY')
         self.assertGreater(position, 0)
         last.press('Enter')
@@ -159,8 +160,8 @@ class BrowserTests(unittest.TestCase):
     def test_search_composition_and_empty_result(self):
         page = self.page
         page.goto(self.url)
+        expect(page.locator('.post-row').first).to_be_visible()
         search = page.locator('#search-input')
-        expect(search).to_be_enabled()
         search.evaluate('''el => {
             el.focus();
             el.value = "diqiu";
@@ -172,7 +173,7 @@ class BrowserTests(unittest.TestCase):
             el.value = "地球防卫队";
             el.dispatchEvent(new CompositionEvent("compositionend", {bubbles: true}));
         }''')
-        expect(page.locator('.post-card:visible').first).to_contain_text('地球防卫队')
+        expect(page.locator('.post-row:visible').first).to_contain_text('地球防卫队')
         search.fill('找不到的词')
         search.press('ArrowDown')
         search.press('Enter')
@@ -186,14 +187,14 @@ class BrowserTests(unittest.TestCase):
         requests = []
         page.on('request', lambda req: requests.append(req.url))
         page.goto(self.url)
+        expect(page.locator('.post-row').first).to_be_visible()
         search = page.locator('#search-input')
-        expect(search).to_be_enabled()
         posts = json.loads((ROOT / 'posts-config.json').read_text('utf-8'))['posts']
         related = sorted((p for p in posts if p['project'] == 'rungoddness'),
                          key=lambda p: p['date'], reverse=True)
         for term in ('rungoddness', 'Run Goddess', 'Ｒｕｎ！ Ｇｏｄｄｅｓｓ', 'Run! Goddess'):
             search.fill(term)
-            expect(page.locator('.post-card:visible .project-tag')).to_have_text(['Run! Goddess'] * len(related))
+            expect(page.locator('.post-row:visible .project-tag')).to_have_text(['Run! Goddess'] * len(related))
         search.press('Enter')
         expect(page.locator('[rel=next] strong')).to_have_text(related[1]['title'])
         page.locator('[rel=next]').click()
@@ -229,6 +230,11 @@ class BrowserTests(unittest.TestCase):
         links.nth(2).click()
         expect(target).to_be_focused()
         expect(page.locator('.outline-links')).to_be_hidden()
+        # 锚点滚动是 smooth 动画，等目标行进到吸顶导航下方再量。
+        page.wait_for_function('''() => {
+            const el = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+            return el && el.getBoundingClientRect().top >= document.querySelector('.reading-nav').getBoundingClientRect().height;
+        }''')
         self.assertGreaterEqual(target.bounding_box()['y'], page.locator('.reading-nav').bounding_box()['height'])
         self.assertTrue(page.evaluate('decodeURIComponent(location.hash.slice(1)) === document.activeElement.id'))
         summary.press('Enter')

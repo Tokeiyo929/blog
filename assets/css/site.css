@@ -108,7 +108,7 @@ main.shell { padding-block: clamp(28px, 4vw, 48px) clamp(60px, 8vw, 108px); }
     font-size: 0.8rem;
 }
 
-.post-card, .empty-state, .product, .article-header, .markdown-content,
+.empty-state, .product, .article-header, .markdown-content,
 .loading-indicator, .error-container, .post-nav-link {
     border: 1px solid var(--line);
     border-radius: var(--radius);

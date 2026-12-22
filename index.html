@@ -30,7 +30,7 @@
             <label class="search" for="search-input">
                 <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
                 <span class="visually-hidden">搜索文章</span>
-                <input id="search-input" type="search" disabled autocomplete="off" enterkeyhint="search" aria-controls="post-list" placeholder="搜索标题、项目、分类或日期">
+                <input id="search-input" type="search" autocomplete="off" enterkeyhint="search" aria-controls="post-list" placeholder="搜索标题、项目、分类或日期">
             </label>
         </div>
     </header>
@@ -38,20 +38,18 @@
     <main class="shell" id="blog">
         <p class="result-count" id="result-count" role="status"></p>
         <button type="button" id="retry-load" class="button" hidden>重试加载</button>
-        <div class="post-list" id="post-list"></div>
+        <div class="post-list" id="post-list">
+            <div id="skeleton" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+        </div>
         <p class="empty-state" id="empty-state" hidden></p>
     </main>
-    <template id="card-template">
-        <article class="post-card">
-            <a class="post-card-link">
-                <div class="post-body">
-                    <h2 class="post-title"></h2>
-                    <div class="meta-row">
-                        <span class="project-tag"></span>
-                        <time></time>
-                    </div>
-                </div>
+    <template id="row-template">
+        <article class="post-row">
+            <a class="row-link">
+                <time class="row-date"></time>
+                <span class="row-title"></span>
             </a>
+            <button type="button" class="project-tag"></button>
         </article>
     </template>
 

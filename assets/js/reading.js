@@ -68,7 +68,7 @@ export function restoreReadingPosition(content) {
                 [image.width, image.height] = size;
             }
         }
-        window.scrollTo(0, saved.scrollY);
+        window.scrollTo({ top: saved.scrollY, behavior: 'instant' });
     } else if (location.hash) {
         let slug = location.hash.slice(1);
         try { slug = decodeURIComponent(slug); } catch { /* 保留原始片段 */ }
