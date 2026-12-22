@@ -1,6 +1,13 @@
 {
   "posts": [
     {
+      "id": 64,
+      "title": "Sys 层解耦的规范实现",
+      "date": "2026-12-22",
+      "category": "gameplay",
+      "project": "炮塔大作战"
+    },
+    {
       "id": 63,
       "title": "战斗模拟器的确定性改造",
       "date": "2026-12-22",
