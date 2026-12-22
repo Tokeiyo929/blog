@@ -527,6 +527,25 @@ class BrowserTests(unittest.TestCase):
         self.assertEqual(len(notes), 2)
         self.assertIn('deletedAt', notes[0])
 
+    def test_rss_discovery_and_404_page(self):
+        page = self.page
+        posts = json.loads((ROOT / 'posts-config.json').read_text('utf-8'))['posts']
+        href = 'https://tokeiyo929.github.io/blog/rss.xml'
+        for path in ('', 'products.html', 'post21.html'):
+            page.goto(self.url + path)
+            link_href = page.evaluate('''() => {
+                const link = document.querySelector('link[rel="alternate"][type="application/rss+xml"]');
+                return link ? link.href : '';
+            }''')
+            self.assertEqual(link_href, href, path)
+        rss = page.evaluate("() => fetch('rss.xml').then(r => r.text())")
+        self.assertEqual(rss.count('<item>'), len(posts))
+        self.assertIn(f'https://tokeiyo929.github.io/blog/post{posts[0]["id"]}.html', rss)
+        page.goto(self.url + '404.html')
+        expect(page.locator('.not-found strong')).to_have_text('404')
+        expect(page.locator('.site-header .site-nav')).to_be_visible()
+        self.assertEqual(page.locator('.not-found .button').get_attribute('href'), './index.html')
+
 
 if __name__ == '__main__':
     unittest.main()

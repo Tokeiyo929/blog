@@ -140,6 +140,21 @@ main.shell { padding-block: clamp(28px, 4vw, 48px) clamp(60px, 8vw, 108px); }
 
 .button:hover { border-color: var(--accent); color: var(--accent); }
 
+.not-found {
+    padding-block: clamp(64px, 12vw, 128px) 96px;
+    text-align: center;
+}
+
+.not-found strong {
+    display: block;
+    font-size: 4rem;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.not-found p { margin: 12px 0 24px; color: var(--muted); }
+
 .visually-hidden {
     position: absolute;
     width: 1px;

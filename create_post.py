@@ -6,7 +6,8 @@ import os
 import re
 import subprocess
 import sys
-from datetime import date, datetime
+from datetime import date, datetime, timezone
+from email.utils import format_datetime
 from html import escape, unescape
 from pathlib import Path
 from string import Template
@@ -15,6 +16,8 @@ from tempfile import NamedTemporaryFile
 ROOT = Path(__file__).resolve().parent
 CONFIG = Path('posts-config.json')
 PRODUCTS = Path('products.json')
+RSS = Path('rss.xml')
+SITE_URL = 'https://tokeiyo929.github.io/blog/'
 MAX_ID = 2**53 - 1  # 与浏览器 Number.isSafeInteger 一致
 TEMPLATE = Template((ROOT / 'templates/post.html').read_text(encoding='utf-8'))
 POST_NAME = re.compile(r'post([1-9]\d*)\.(?:html|md)')
@@ -168,6 +171,59 @@ def render_page(post):
     ).encode('utf-8')
 
 
+def rfc822(date_text):
+    """RSS 日期用 RFC 822 格式，固定 UTC 且不依赖本地语言环境。"""
+    parsed = datetime.strptime(date_text, '%Y-%m-%d')
+    return format_datetime(parsed.replace(tzinfo=timezone.utc))
+
+
+def post_summary(number):
+    """取正文第一个纯文本段作为订阅摘要，图片、代码块和分隔线跳过。"""
+    source = Path(f'post{number}.md')
+    try:
+        text = FRONT_MATTER.sub('', source.read_text(encoding='utf-8-sig'), count=1)
+    except OSError:
+        return ''
+    for paragraph in re.split(r'\n[ \t]*\n', text):
+        body = ' '.join(line.strip() for line in paragraph.splitlines() if line.strip())
+        if not body or body.startswith(('![', '```', '---')):
+            continue
+        body = re.sub(r'[*_`>]', '', re.sub(r'^#+\s*', '', body))
+        return body[:300]
+    return ''
+
+
+def render_rss(posts):
+    items = []
+    for post in posts:
+        link = f"{SITE_URL}post{post['id']}.html"
+        summary = post_summary(post['id'])
+        description = f'\n      <description>{escape(summary)}</description>' if summary else ''
+        items.append(
+            f"    <item>\n"
+            f"      <title>{escape(post['title'])}</title>\n"
+            f"      <link>{link}</link>\n"
+            f"      <guid isPermaLink=\"true\">{link}</guid>\n"
+            f"      <pubDate>{rfc822(post['date'])}</pubDate>{description}\n"
+            f"    </item>"
+        )
+    build = rfc822(posts[0]['date']) if posts else rfc822(date(1970, 1, 1).isoformat())
+    data = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<rss version="2.0">\n'
+        '  <channel>\n'
+        '    <title>技术博客</title>\n'
+        f'    <link>{SITE_URL}</link>\n'
+        '    <description>游戏客户端开发手记：Unity 实现细节、性能优化与工程规范解析。</description>\n'
+        '    <language>zh-CN</language>\n'
+        f'    <lastBuildDate>{build}</lastBuildDate>\n'
+        + '\n'.join(items) + '\n'
+        '  </channel>\n'
+        '</rss>\n'
+    )
+    return data.encode('utf-8')
+
+
 def rebuild():
     config = load_posts_config()
     config['projects'] = project_index()
@@ -185,6 +241,7 @@ def rebuild():
     outputs = [(Path(f"post{post['id']}.html"), render_page(post)) for post in posts]
     for path, data in outputs:
         write_file(path, data)
+    write_file(RSS, render_rss(posts))
     config['posts'] = posts
     save_config(config)
     print(f'已同步 {len(posts)} 篇文章')
@@ -223,6 +280,7 @@ def publish(path):
     if target.resolve() != path.resolve():
         write_file(target, path.read_bytes())
     write_file(target.with_suffix('.html'), page)
+    write_file(RSS, render_rss(posts))
     save_config(config)
     print(f"已保存 post{number}.html 和文章目录：{post['title']}")
     push_blog_facts()

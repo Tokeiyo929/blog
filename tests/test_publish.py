@@ -106,6 +106,22 @@ class PublishTests(unittest.TestCase):
         config = blog.load_posts_config()
         self.assertEqual([post['id'] for post in config['posts']], [7, 6, 5])
 
+    def test_rss_tracks_every_write(self):
+        Path('post1.md').write_text('---\ntitle: A\n---\n第一段\n\n![图](x.png)', 'utf-8')
+        blog.publish(Path('post1.md'))
+        rss = blog.RSS.read_text('utf-8')
+        self.assertIn('<title>A</title>', rss)
+        self.assertIn(f'<link>{blog.SITE_URL}post1.html</link>', rss)
+        self.assertIn('<description>第一段</description>', rss)
+        Path('post2.md').write_text('---\ntitle: C & D\n---\n新文章', 'utf-8')
+        blog.publish(Path('post2.md'))
+        rss = blog.RSS.read_text('utf-8')
+        self.assertEqual(rss.count('<item>'), 2)
+        self.assertIn('<title>C &amp; D</title>', rss)
+        blog.RSS.unlink()
+        blog.rebuild()
+        self.assertEqual(rss.count('<item>'), blog.RSS.read_text('utf-8').count('<item>'))
+
     def test_html_cannot_replace_markdown(self):
         Path('post1.md').write_text('正文', 'utf-8')
         blog.rebuild()
@@ -131,3 +147,4 @@ class PublishTests(unittest.TestCase):
                         self.assertTrue(Path(post['image']).is_file())
                     self.assertNotIn('link', post)
                     self.assertNotIn('thumbnail', post)
+            self.assertEqual(blog.RSS.read_text('utf-8'), blog.render_rss(posts).decode())

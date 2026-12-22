@@ -1,0 +1,269 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>技术博客</title>
+    <link>https://tokeiyo929.github.io/blog/</link>
+    <description>游戏客户端开发手记：Unity 实现细节、性能优化与工程规范解析。</description>
+    <language>zh-CN</language>
+    <lastBuildDate>Tue, 22 Dec 2026 00:00:00 +0000</lastBuildDate>
+    <item>
+      <title>肉鸽词条系统与武器 Skill 基类演进</title>
+      <link>https://tokeiyo929.github.io/blog/post47.html</link>
+      <guid isPermaLink="true">https://tokeiyo929.github.io/blog/post47.html</guid>
+      <pubDate>Tue, 22 Dec 2026 00:00:00 +0000</pubDate>
+      <description>炮塔大作战 6-26 一天之内删掉两个武器专属 Skill 类、新增派生伤害字段，9-28 又把伤害结算改成加法池。这套词条系统的形态基本是被 127 条词条逼出来的，不是先画好的架构图。</description>
+    </item>
+    <item>
+      <title>命中特效与跳字的统一挂点</title>
+      <link>https://tokeiyo929.github.io/blog/post46.html</link>
+      <guid isPermaLink="true">https://tokeiyo929.github.io/blog/post46.html</guid>
+      <pubDate>Tue, 22 Dec 2026 00:00:00 +0000</pubDate>
+      <description>炮塔大作战 10-13 起连修一周表现层挂点：瞄准点、命中特效、伤害跳字，最后全部归到「攻击者一侧的碰撞盒交点」上。这些表现层精度问题的根源相同，挂点是随手取的，不是推导出来的。</description>
+    </item>
+    <item>
+      <title>Google Play 内购桥实现</title>
+      <link>https://tokeiyo929.github.io/blog/post45.html</link>
+      <guid isPermaLink="true">https://tokeiyo929.github.io/blog/post45.html</guid>
+      <pubDate>Tue, 22 Dec 2026 00:00:00 +0000</pubDate>
+      <description>《猫骑士》12-03 一条提交 22f32bb6 接通 Google Play 内购：450 行 Java 桥加 340 行 C#，复用 11-16 就写好的发货与补单控制器。打开收银台不难，难的是支付结果&quot;不知道&quot;时——既不能发货，也不能算失败。</description>
+    </item>
+    <item>
+      <title>循环音效的生命周期管理</title>
+      <link>https://tokeiyo929.github.io/blog/post44.html</link>
+      <guid isPermaLink="true">https://tokeiyo929.github.io/blog/post44.html</guid>
+      <pubDate>Tue, 22 Dec 2026 00:00:00 +0000</pubDate>
+      <description>炮塔大作战 10-21 一天里连发三笔音频提交，之后到 11-18 还在补音量滑条。循环音效是那种每个环节都简单、合起来最容易做烂的子系统：谁负责停、暂停要不要跟着战斗走、退出清不清，各有各的坑。</description>
+    </item>
+    <item>
+      <title>IL2CPP APK 的静态还原流水线</title>
+      <link>https://tokeiyo929.github.io/blog/post43.html</link>
+      <guid isPermaLink="true">https://tokeiyo929.github.io/blog/post43.html</guid>
+      <pubDate>Tue, 22 Dec 2026 00:00:00 +0000</pubDate>
+      <description>还原安卓游戏 Wonder Drill（com.abstratum.drill 1.0.0，Unity 6000.0.78f1 的 IL2CPP 构建）时，C# 全部编成了 ARM64 机器码，玩法证据只能从 APK 里抠。我们用 10 个脚本共 795 行的静态流水线，把 1,245 个方法入口、105 份玩法配置、21 段 GLES3 着色器程序从二进制里还原出来——终版数据能逐字节接续原版玩家的存档。</description>
+    </item>
+    <item>
+      <title>手动 aim 模式的操作手感</title>
+      <link>https://tokeiyo929.github.io/blog/post42.html</link>
+      <guid isPermaLink="true">https://tokeiyo929.github.io/blog/post42.html</guid>
+      <pubDate>Tue, 22 Dec 2026 00:00:00 +0000</pubDate>
+      <description>炮塔大作战 9-17 上线手动 aim，到 10-15 五次提交都在修同一类问题：手动和 AI 托管的边界。方向不变会误判、拖动点击分不开、切换楼层会失控、托管旋转会瞬移。</description>
+    </item>
+    <item>
+      <title>UI 合批与动态图集耗尽</title>
+      <link>https://tokeiyo929.github.io/blog/post41.html</link>
+      <guid isPermaLink="true">https://tokeiyo929.github.io/blog/post41.html</guid>
+      <pubDate>Tue, 22 Dec 2026 00:00:00 +0000</pubDate>
+      <description>《地球防卫队》12 月做 UI 抓帧，12 个高消耗页面五轮 drawcall 均值 46.08~62.25。12-16 一天内三笔提交：a7679f78 根因修复、cc80d875 运行时兜底、3d8314e4 又删掉兜底。三次改动的共同线索是动态图集被耗尽。</description>
+    </item>
+    <item>
+      <title>埋点与 AB 实验基建搭建</title>
+      <link>https://tokeiyo929.github.io/blog/post40.html</link>
+      <guid isPermaLink="true">https://tokeiyo929.github.io/blog/post40.html</guid>
+      <pubDate>Tue, 22 Dec 2026 00:00:00 +0000</pubDate>
+      <description>炮塔大作战 10-26 开始接埋点，三周里从友盟扩展包换到实丰 SDK，从硬编码 A 组走到真 AB 测试。这条线的坑有一个共同点：埋点、AB、gm 这些观测工具自己也是线上产物，会反过来污染要观测的数据。</description>
+    </item>
+    <item>
+      <title>分版本埋点实现</title>
+      <link>https://tokeiyo929.github.io/blog/post38.html</link>
+      <guid isPermaLink="true">https://tokeiyo929.github.io/blog/post38.html</guid>
+      <pubDate>Tue, 22 Dec 2026 00:00:00 +0000</pubDate>
+      <description>炮塔大作战 10-28 接入埋点，11-19 a3e73b61 收口成「分版本埋点」：事件值的版本前缀不再跟随当前包体，固定成用户注册时的版本。起因是升级拆桶和 AB 回退重置两处静默的坑，都出在存档和埋点的交界处。</description>
+    </item>
+    <item>
+      <title>微信小游戏引力归因的三个坑</title>
+      <link>https://tokeiyo929.github.io/blog/post37.html</link>
+      <guid isPermaLink="true">https://tokeiyo929.github.io/blog/post37.html</guid>
+      <pubDate>Tue, 22 Dec 2026 00:00:00 +0000</pubDate>
+      <description>《地球防卫队》11 月底接入腾讯引力归因 SDK，上线后归因数据和事件对不上。12 月连修三个坑：事件漏报、归因参数丢失、跨项目凭据混用，a5ce2c1b（12-15）一笔收口。三个坑的共同点是静默——SDK 不报错，只是少记、记空、记到别的游戏头上。</description>
+    </item>
+    <item>
+      <title>微信小游戏 iOS 高性能+与 60 帧的构建开关</title>
+      <link>https://tokeiyo929.github.io/blog/post35.html</link>
+      <guid isPermaLink="true">https://tokeiyo929.github.io/blog/post35.html</guid>
+      <pubDate>Tue, 22 Dec 2026 00:00:00 +0000</pubDate>
+      <description>《地球防卫队》iOS 端有两个性能开关不归游戏代码管：渲染模式（高性能+）写在构建产物 game.json 里，帧率（60）靠运行时 API 显式请求。两件事的共同点是默认值靠不住——高性能+缺了前置条件会静默失效，60 帧&quot;默认&quot;着、引擎却从没向微信开口要过。12-17 两笔提交 612b8715、d2276caf 把它们钉进了 CI。</description>
+    </item>
+    <item>
+      <title>微信小游戏包体瘦身流水线</title>
+      <link>https://tokeiyo929.github.io/blog/post34.html</link>
+      <guid isPermaLink="true">https://tokeiyo929.github.io/blog/post34.html</guid>
+      <pubDate>Tue, 22 Dec 2026 00:00:00 +0000</pubDate>
+      <description>《地球防卫队》上微信小游戏前，源码树里 208 个预制体共 272MB，主包上限只有 4MB。11 月到 12 月，包体逼我们改了三回：预制体瘦身、资源分包、图片压缩，最后沉淀成 CI 上的质量预算流水线。</description>
+    </item>
+    <item>
+      <title>微信订阅消息按需续订实现</title>
+      <link>https://tokeiyo929.github.io/blog/post33.html</link>
+      <guid isPermaLink="true">https://tokeiyo929.github.io/blog/post33.html</guid>
+      <pubDate>Tue, 22 Dec 2026 00:00:00 +0000</pubDate>
+      <description>《地球防卫队》微信端要推两类提醒：存钱罐满额、离线收益到账。12-08 到 12-17 的八个提交加一次线上服务更新，把订阅从「存下来的开关」改成「意愿长存、额度按次补」，又补上首次合并申请、超时护栏和网页模拟预览。WechatSubscription.ts 从 92 行涨到 263 行，专项测试 631 行 17 条。</description>
+    </item>
+    <item>
+      <title>抖音推荐流直玩接入</title>
+      <link>https://tokeiyo929.github.io/blog/post32.html</link>
+      <guid isPermaLink="true">https://tokeiyo929.github.io/blog/post32.html</guid>
+      <pubDate>Wed, 16 Dec 2026 00:00:00 +0000</pubDate>
+      <description>《地球防卫队》抖音端 12-15 一天接入推荐流直玩：获客卡从推荐流直进主界面，复访卡按存钱罐、离线收益的就绪时间召回老玩家，提交 9c70401e 新增 449 行。真机首测就撞上「不存在相关就绪数据」。</description>
+    </item>
+    <item>
+      <title>分享奖励的存档合并</title>
+      <link>https://tokeiyo929.github.io/blog/post31.html</link>
+      <guid isPermaLink="true">https://tokeiyo929.github.io/blog/post31.html</guid>
+      <pubDate>Wed, 16 Dec 2026 00:00:00 +0000</pubDate>
+      <description>《地球防卫队》每日分享领 50 钻石上线第二天就出问题：领完奖退出重进，钻石、领取记录、账号进度一起回退。12-11 一天连传五轮修复包，改动归并进 b5efedc6「分享这种玩家主动行为存档」。分享产生的状态要单独合并、即时上云。</description>
+    </item>
+    <item>
+      <title>注水按钮实现</title>
+      <link>https://tokeiyo929.github.io/blog/post29.html</link>
+      <guid isPermaLink="true">https://tokeiyo929.github.io/blog/post29.html</guid>
+      <pubDate>Mon, 30 Nov 2026 00:00:00 +0000</pubDate>
+      <description>《地球防卫队》战斗 HUD 里有三张注水升级卡：280×170 的填充区，进度 = money/50，攒满 50 元整卡注满。这块绿色填充先后用模板缓冲（Mask）和节点缩放（ProgressBar）各救过一次场，11-30 的 bf378666「注水按钮」把裁切下沉到 SpriteFrame 的采样窗口，三张卡的 Mask 归零。</description>
+    </item>
+    <item>
+      <title>Mask 的 drawcall 成本</title>
+      <link>https://tokeiyo929.github.io/blog/post28.html</link>
+      <guid isPermaLink="true">https://tokeiyo929.github.io/blog/post28.html</guid>
+      <pubDate>Fri, 27 Nov 2026 00:00:00 +0000</pubDate>
+      <description>《地球防卫队》的性能战役还在继续。采样指认的 CPU 热点逐个落地之后，轮到了渲染侧。11-27 下午一条提交 7091135「删除无意义mask」，+1921/-2581 净删 660 行，没有新增渲染逻辑——删掉的是 28 个组件里的 19 个。Mask 一关，性能瞬间上来。</description>
+    </item>
+    <item>
+      <title>性能优化先测瓶颈</title>
+      <link>https://tokeiyo929.github.io/blog/post27.html</link>
+      <guid isPermaLink="true">https://tokeiyo929.github.io/blog/post27.html</guid>
+      <pubDate>Thu, 26 Nov 2026 00:00:00 +0000</pubDate>
+      <description>《地球防卫队》要在微信买量，真机帧率不达标。11-25 晚让 AI 通宵优化：15 小时 57 个 perf 提交改了 56 个文件，真机 FPS 纹丝不动，瓶颈一个没定位到，买量延后。</description>
+    </item>
+    <item>
+      <title>多层血条实现</title>
+      <link>https://tokeiyo929.github.io/blog/post23.html</link>
+      <guid isPermaLink="true">https://tokeiyo929.github.io/blog/post23.html</guid>
+      <pubDate>Thu, 26 Nov 2026 00:00:00 +0000</pubDate>
+      <description>炮塔大作战的 boss 血量上万，一根血条看不出打到了第几管。这条多层血条前后改了三版：phase 字段进过快照、33 天后整删；彩虹色轮换换成三张分段图；分段从「每管 1000 血」改成固定 100 管。改到最后，快照只传 hp/maxHp，分几段是渲染侧用除法算的。</description>
+    </item>
+    <item>
+      <title>构建产物只读</title>
+      <link>https://tokeiyo929.github.io/blog/post22.html</link>
+      <guid isPermaLink="true">https://tokeiyo929.github.io/blog/post22.html</guid>
+      <pubDate>Thu, 26 Nov 2026 00:00:00 +0000</pubDate>
+      <description>炮塔大作战要开抖音的 iOS 高性能模式，官方内测 80 分位 FPS 平均提升 69.01%，开关是产物 game.json 里的一行配置。10-30 的 8b039525 一次提交接完：声明进 CI profile、注入挂构建后钩子，游戏代码零改动。</description>
+    </item>
+    <item>
+      <title>图标等比缩放实现</title>
+      <link>https://tokeiyo929.github.io/blog/post21.html</link>
+      <guid isPermaLink="true">https://tokeiyo929.github.io/blog/post21.html</guid>
+      <pubDate>Thu, 26 Nov 2026 00:00:00 +0000</pubDate>
+      <description>炮塔大作战的图标从 45×45 到 156×158 不等，要塞进 52×52、88×88 这类固定格子。9-11 的 62b1940a 一次提交引入等比缩放组件并接进第一处 UI，现在四处各声明一个 fixedSize（46/88/100/100）。这四个值后来动过两个。</description>
+    </item>
+    <item>
+      <title>战场分层容器实现</title>
+      <link>https://tokeiyo929.github.io/blog/post26.html</link>
+      <guid isPermaLink="true">https://tokeiyo929.github.io/blog/post26.html</guid>
+      <pubDate>Mon, 23 Nov 2026 00:00:00 +0000</pubDate>
+      <description>猫骑士从 Laya 迁到 UGUI 后丢了战场层级：掉落糊在怪物身上，塔换层兄弟序乱抖。1ed9382 建起 Unit/Hero/Drop 三层固定容器恢复原版层序，顺手删掉活了十天的 ApplyBagLift 双源偏移。</description>
+    </item>
+    <item>
+      <title>死亡结算的延迟展示</title>
+      <link>https://tokeiyo929.github.io/blog/post25.html</link>
+      <guid isPermaLink="true">https://tokeiyo929.github.io/blog/post25.html</guid>
+      <pubDate>Mon, 23 Nov 2026 00:00:00 +0000</pubDate>
+      <description>炮塔大作战的死亡结算前后改了五版（35 天）：先后等过死亡动画、拦过双击、防过重开污染，最终收敛成一条不变量——奖励即时持久化，面板延迟 0.5 秒展示且可取消，两者零共享状态。</description>
+    </item>
+    <item>
+      <title>弹窗遮罩的两种行为</title>
+      <link>https://tokeiyo929.github.io/blog/post2.html</link>
+      <guid isPermaLink="true">https://tokeiyo929.github.io/blog/post2.html</guid>
+      <pubDate>Wed, 18 Nov 2026 00:00:00 +0000</pubDate>
+      <description>猫骑士把 110 个页面的遮罩收成两个枚举：CloseSelf 46 条、BlockOnly 24 条。点遮罩关闭必须复用页面自己的取消入口；想点外不关，先在清单里登记源码依据。一次提交动了 169 个文件。</description>
+    </item>
+    <item>
+      <title>ETC2 实测出局</title>
+      <link>https://tokeiyo929.github.io/blog/post24.html</link>
+      <guid isPermaLink="true">https://tokeiyo929.github.io/blog/post24.html</guid>
+      <pubDate>Mon, 16 Nov 2026 00:00:00 +0000</pubDate>
+      <description>做猫骑士的 Unity WebGL 包时，CI 硬拒了 ETC2：1509 张图里 1370 张（90.8%）宽或高不是 4 的倍数，Unity 实测全部导成 RGBA32，4bpp 优惠落空。</description>
+    </item>
+    <item>
+      <title>EnhancedScroller使用说明文档</title>
+      <link>https://tokeiyo929.github.io/blog/post18.html</link>
+      <guid isPermaLink="true">https://tokeiyo929.github.io/blog/post18.html</guid>
+      <pubDate>Wed, 03 Dec 2025 00:00:00 +0000</pubDate>
+      <description>本文讨论了 EnhancedScroller 组件的使用说明，涵盖组件特点、接口实现、制作方式、案例展示以及问题解决方法等内容。关键要点包括：</description>
+    </item>
+    <item>
+      <title>SXXM - Spine动画导出&amp;引擎/FGUI配置</title>
+      <link>https://tokeiyo929.github.io/blog/post17.html</link>
+      <guid isPermaLink="true">https://tokeiyo929.github.io/blog/post17.html</guid>
+      <pubDate>Wed, 03 Dec 2025 00:00:00 +0000</pubDate>
+      <description>当前游戏版本采用的Spine版本为4.0.43，Unity运行库如下： spine-unity-4.0-2021-09-17.unitypackage6.54MB 对Spine版本的更新或运行库的更新，都会导致项目内所有的Spine动画重导，甚至重做（部分文件无法在新版本导出） 本文参考的官方文档：http://zh.esotericsoftware.com/spine-unity#%E5%9C%A8Unity%E4%B8%AD%E7%BC%96%E7%A0%81</description>
+    </item>
+    <item>
+      <title>RG UI搭建规范</title>
+      <link>https://tokeiyo929.github.io/blog/post16.html</link>
+      <guid isPermaLink="true">https://tokeiyo929.github.io/blog/post16.html</guid>
+      <pubDate>Wed, 03 Dec 2025 00:00:00 +0000</pubDate>
+      <description>RG UI搭建规范</description>
+    </item>
+    <item>
+      <title>UI 开发流程</title>
+      <link>https://tokeiyo929.github.io/blog/post15.html</link>
+      <guid isPermaLink="true">https://tokeiyo929.github.io/blog/post15.html</guid>
+      <pubDate>Wed, 03 Dec 2025 00:00:00 +0000</pubDate>
+      <description>UI 开发流程</description>
+    </item>
+    <item>
+      <title>RG2.0版UI搭建流程及规范</title>
+      <link>https://tokeiyo929.github.io/blog/post14.html</link>
+      <guid isPermaLink="true">https://tokeiyo929.github.io/blog/post14.html</guid>
+      <pubDate>Wed, 03 Dec 2025 00:00:00 +0000</pubDate>
+      <description>RG2.0版UI搭建流程及规范</description>
+    </item>
+    <item>
+      <title>华佗热更项目总结</title>
+      <link>https://tokeiyo929.github.io/blog/post13.html</link>
+      <guid isPermaLink="true">https://tokeiyo929.github.io/blog/post13.html</guid>
+      <pubDate>Wed, 03 Dec 2025 00:00:00 +0000</pubDate>
+      <description>华佗热更项目总结:</description>
+    </item>
+    <item>
+      <title>RG项目热更规范</title>
+      <link>https://tokeiyo929.github.io/blog/post12.html</link>
+      <guid isPermaLink="true">https://tokeiyo929.github.io/blog/post12.html</guid>
+      <pubDate>Wed, 03 Dec 2025 00:00:00 +0000</pubDate>
+      <description>本文讨论了 RG 项目热更规范，包括代码调用规则、分组情况以及宏定义代码报错的解决办法。关键要点包括：</description>
+    </item>
+    <item>
+      <title>图文混排制作使用</title>
+      <link>https://tokeiyo929.github.io/blog/post11.html</link>
+      <guid isPermaLink="true">https://tokeiyo929.github.io/blog/post11.html</guid>
+      <pubDate>Wed, 03 Dec 2025 00:00:00 +0000</pubDate>
+      <description>1.制作imageFont</description>
+    </item>
+    <item>
+      <title>UIParticle使用</title>
+      <link>https://tokeiyo929.github.io/blog/post10.html</link>
+      <guid isPermaLink="true">https://tokeiyo929.github.io/blog/post10.html</guid>
+      <pubDate>Wed, 03 Dec 2025 00:00:00 +0000</pubDate>
+      <description>UIParticle使用 本文讨论了 UIParticle 的使用情况，包括其优缺点、当前 UI 特效处理方案、替换方案、属性说明、具体使用案例和常见问题。关键要点包括： 1. UIParticle 优点：减少 Canvas 使用，降低性能开销；支持 Mask 裁切；简化层级理解成本；避免异步加载带来的 Layer 错乱问题。 1. UIParticle 缺点：DrawCall 爆炸无法避免，尤其在同屏存在多个装备/品质框特效时影响性能。 1. 当前 UI 特效处理方案：FXImage 支持 Mask 裁切但性能代价高、难以批量处理；Canvas + ChildCanvas + Sorting</description>
+    </item>
+    <item>
+      <title>RG美术资源管理标准</title>
+      <link>https://tokeiyo929.github.io/blog/post9.html</link>
+      <guid isPermaLink="true">https://tokeiyo929.github.io/blog/post9.html</guid>
+      <pubDate>Wed, 03 Dec 2025 00:00:00 +0000</pubDate>
+      <description>RG美术资源管理标准</description>
+    </item>
+    <item>
+      <title>代码编写规范</title>
+      <link>https://tokeiyo929.github.io/blog/post8.html</link>
+      <guid isPermaLink="true">https://tokeiyo929.github.io/blog/post8.html</guid>
+      <pubDate>Wed, 03 Dec 2025 00:00:00 +0000</pubDate>
+      <description>代码编写规范</description>
+    </item>
+    <item>
+      <title>RG程序入职文档</title>
+      <link>https://tokeiyo929.github.io/blog/post7.html</link>
+      <guid isPermaLink="true">https://tokeiyo929.github.io/blog/post7.html</guid>
+      <pubDate>Wed, 03 Dec 2025 00:00:00 +0000</pubDate>
+      <description>RG程序入职文档 本文讨论了 RG 程序入职相关的一系列信息，涵盖软件安装、权限申请、游戏操作、代码规范等多方面内容。关键要点包括： 1. 软件安装教程：提供了 Unity 2018.4.36f1 (64 - bit)和 Unity 2022.3.49f1 的详细安装教程。 1. 网络地址信息：给出了 unity 连接 Cache Server 地址、内网地址、多个 SVN 地址、bamboo 发版打包地址和 App 下载地址。 1. 权限申请流程：SVN、bamboo 查看发版权限等申请均通过公司流息流 - 我的申请 - 系统权限进行，且有分组权限管理规范和申请流程图。 1. 游戏登录要点：</description>
+    </item>
+  </channel>
+</rss>
