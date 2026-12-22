@@ -1,6 +1,13 @@
 {
   "posts": [
     {
+      "id": 48,
+      "title": "Google Play 兑换码接入",
+      "date": "2026-12-22",
+      "category": "[代码解析]",
+      "project": "兽人"
+    },
+    {
       "id": 47,
       "title": "肉鸽词条系统与武器 Skill 基类演进",
       "date": "2026-12-22",
