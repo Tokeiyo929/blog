@@ -150,10 +150,26 @@ def render_page(post, body=None):
     """body 为已剥离 front matter 的正文，取首段摘要作页面描述；缺省回退站点通用文案。"""
     excerpt = summary(body) if body is not None else ''
     description = excerpt or '游戏客户端开发手记：Unity 实现细节、性能优化与工程规范解析。'
+    url = f"{SITE_URL}post{post['id']}.html"
+    # AstroPaper Layout.astro：socialImageURL = new URL(ogImage, Astro.url) 拼绝对地址，
+    # twitter 组与 og 组并列输出；无封面不兜底，整组不输出。
+    if post.get('image'):
+        social_url = f"{SITE_URL}{post['image']}"
+        og_meta = '\n'.join([
+            f'    <meta property="og:image" content="{escape(social_url)}">',
+            '    <meta property="twitter:card" content="summary_large_image">',
+            f'    <meta property="twitter:url" content="{escape(url)}">',
+            f'    <meta property="twitter:title" content="{escape(post["title"])}">',
+            f'    <meta property="twitter:description" content="{escape(description)}">',
+            f'    <meta property="twitter:image" content="{escape(social_url)}">',
+        ])
+    else:
+        og_meta = ''
     return TEMPLATE.substitute(
         title=escape(post['title']), date=escape(post['date']),
         description=escape(description),
-        url=f"{SITE_URL}post{post['id']}.html",
+        url=url,
+        og_meta=og_meta,
         markdown=f"post{post['id']}.md",
     ).encode('utf-8')
 

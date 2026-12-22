@@ -68,7 +68,7 @@ python tests/browser_checks.py -v
 - [PhotoSwipe 手势](https://github.com/dimsemenov/PhotoSwipe/blob/v5.4.4/src/js/gestures/drag-handler.js) 和 [键盘操作](https://github.com/dimsemenov/PhotoSwipe/blob/v5.4.4/src/js/keyboard.js) 的切图与焦点恢复。本站用原生对话框和指针事件实现。
 - [Pelican 订阅生成](https://github.com/getpelican/pelican/blob/4.11.0/pelican/writers.py) 将文章数据和订阅输出分离的做法。
 - [Pelican 站点地图插件](https://github.com/pelican-plugins/sitemap) 的 XML 站点地图输出：首页加文章页各占一个 url，lastmod 取文章日期。
-- [AstroPaper 文章布局](https://github.com/satnaing/astro-paper/blob/v5.5.0/src/layouts/Layout.astro) 每篇文章输出 canonical、og:url 和发布时间，meta 标签集中在同一布局里。
+- [AstroPaper 文章布局](https://github.com/satnaing/astro-paper/blob/v5.5.0/src/layouts/Layout.astro) 每篇文章输出 canonical、og:url、og:image 和 twitter:card 组，meta 标签集中在同一布局里。
 - [VitePress 路由](https://github.com/vuejs/vitepress/blob/v1.6.4/src/client/app/router.ts) 的键盘操作与滚动位置恢复。
 - [VitePress 章节目录](https://github.com/vuejs/vitepress/blob/v1.6.4/src/client/theme-default/components/VPLocalNavOutlineDropdown.vue) 的目录开关、外部点击关闭和回到顶部。
 - [VueUse useStorage](https://github.com/vueuse/vueuse/blob/v13.9.0/packages/core/useStorage/index.ts) 的跨标签页存储事件过滤和错误处理。
