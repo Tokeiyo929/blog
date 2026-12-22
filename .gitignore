@@ -2,3 +2,4 @@ __pycache__/
 .workbuddy/
 log/
 _tmp_evidence/
+.zcode/
