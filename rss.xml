@@ -7,6 +7,13 @@
     <language>zh-CN</language>
     <lastBuildDate>Tue, 22 Dec 2026 00:00:00 +0000</lastBuildDate>
     <item>
+      <title>WebGL 小游戏导出与存档实现</title>
+      <link>https://tokeiyo929.github.io/blog/post55.html</link>
+      <guid isPermaLink="true">https://tokeiyo929.github.io/blog/post55.html</guid>
+      <pubDate>Tue, 22 Dec 2026 00:00:00 +0000</pubDate>
+      <description>《厨房大逃亡》用 Unity 2021.3.45f2 导出微信/抖音小游戏，11-24 起修掉长路径、压缩卡死、假成功与存档丢失，CI 加离线数据包闸机。</description>
+    </item>
+    <item>
       <title>Excel 配表导出器实现</title>
       <link>https://tokeiyo929.github.io/blog/post54.html</link>
       <guid isPermaLink="true">https://tokeiyo929.github.io/blog/post54.html</guid>
