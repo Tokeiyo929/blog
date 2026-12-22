@@ -1,6 +1,13 @@
 {
   "posts": [
     {
+      "id": 61,
+      "title": "新手引导系统的解耦实现",
+      "date": "2026-12-22",
+      "category": "gameplay",
+      "project": "炮塔大作战"
+    },
+    {
       "id": 60,
       "title": "UI 换皮原位接入",
       "date": "2026-12-22",

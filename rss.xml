@@ -7,6 +7,40 @@
     <language>zh-CN</language>
     <lastBuildDate>Tue, 22 Dec 2026 00:00:00 +0000</lastBuildDate>
     <item>
+      <title>新手引导系统的解耦实现</title>
+      <link>https://tokeiyo929.github.io/blog/post61.html</link>
+      <guid isPermaLink="true">https://tokeiyo929.github.io/blog/post61.html</guid>
+      <pubDate>Tue, 22 Dec 2026 00:00:00 +0000</pubDate>
+      <description>炮塔大作战 10-15 用 b4a2cd6a 落地 72 文件的新手引导，10-16 16ba34f0 在 GameStage 补上通用只读查询，10-19 8692d943 把规范写进 skill。引导侧只消费中立事件和只读查询，战斗代码不含引导分支。</description>
+      <content:encoded>&lt;p&gt;炮塔大作战 10-15 用 &lt;code&gt;b4a2cd6a&lt;/code&gt; 落地 72 文件的新手引导，10-16 &lt;code&gt;16ba34f0&lt;/code&gt; 在 GameStage 补上通用只读查询，10-19 &lt;code&gt;8692d943&lt;/code&gt; 把规范写进 skill。引导侧只消费中立事件和只读查询，战斗代码不含引导分支。&lt;/p&gt;
+&lt;h2&gt;一、引导逻辑长在战斗系统里&lt;/h2&gt;
+&lt;p&gt;旧引导把判断挂在状态上：靠 &lt;code&gt;StageModel.isFirstEnter()&lt;/code&gt; 推断是不是第一次进关卡，再在 &lt;code&gt;GameStage&lt;/code&gt;、战斗系统和 Frame 里开专用分支——这一步高亮空投箱、那一步锁住瞄准、另一步改选卡候选。步骤本身还和 TowerWar 强耦合：拖塔、拖地基、按 &lt;code&gt;round&lt;/code&gt;/&lt;code&gt;cardIndex&lt;/code&gt;/&lt;code&gt;exCards&lt;/code&gt; 指定选哪张卡。加一步引导就要改一次战斗代码，战斗结构一变引导步骤先失效。&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;b4a2cd6a&lt;/code&gt; 先把引导资源整体搬进独立 &lt;code&gt;Guide&lt;/code&gt; bundle（&lt;code&gt;assets/Guide&lt;/code&gt;），首版就是 72 文件、5803 行：一个 &lt;code&gt;GuideFrame&lt;/code&gt; 管遮罩/手指/输入区域/专用摄像机，一个 &lt;code&gt;GuideStep&lt;/code&gt; 基类管生命周期，一个 &lt;code&gt;GuideGroup&lt;/code&gt; 顺序编排，加 7 个可复用步骤。Level1 被拆成 8 步——屏蔽输入、拖准星、空投箱、选卡、英雄箱、换楼层、切主攻手、等结算——每步是一个类，不是一段散落在战斗代码里的 if。&lt;/p&gt;
+&lt;h2&gt;二、战斗层只留中立事件和只读查询&lt;/h2&gt;
+&lt;p&gt;取数是难点：引导要拿到战斗事实，又不许改战斗代码。&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;16ba34f0&lt;/code&gt; 在 &lt;code&gt;GameStage&lt;/code&gt; 加了一批通用只读接口：&lt;code&gt;getCurrentCombatSnapshot()&lt;/code&gt; 给快照、&lt;code&gt;getEntityViewNode()&lt;/code&gt; / &lt;code&gt;getEntityVisualNodes()&lt;/code&gt; / &lt;code&gt;getEntityInteractionNode()&lt;/code&gt; 分别给表现节点、分层后的可视节点、真实命中节点、&lt;code&gt;getManualAimFloorId()&lt;/code&gt; 和 &lt;code&gt;selectManualAimFloorById()&lt;/code&gt; 给当前楼层的查询与受校验切换。接口名和参数里没有 guide，返回的是实体和节点数据；&quot;空投箱实例在哪、能不能点&quot;由步骤自己从快照判断。&lt;/p&gt;
+&lt;p&gt;事件侧，&lt;code&gt;GuideHelper&lt;/code&gt; 集中监听 &lt;code&gt;CoreEvent.CombatEventDispatched&lt;/code&gt;，缓存适合引导消费的记录；步骤用 &lt;code&gt;consumeCombatEvent(predicate)&lt;/code&gt; 按 &lt;code&gt;sdbId&lt;/code&gt; 这类通用字段取，记录带 &lt;code&gt;receivedAt&lt;/code&gt;，能算&quot;事件发生后 3 秒&quot;而不是从步骤启动重新计时。&lt;code&gt;sdbId&lt;/code&gt; 判断&quot;是什么&quot;，&lt;code&gt;entityId&lt;/code&gt; 判断&quot;是哪一个实例&quot;，不加 &lt;code&gt;obstacleId&lt;/code&gt; 这种单用途字段。于是 &lt;code&gt;GameStage&lt;/code&gt; 里没有一行引导分支。&lt;/p&gt;
+&lt;p&gt;剩下的约束都在 guardrail 里：&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;code&gt;GuideStep&lt;/code&gt; 必须可取消。事件、计时器、update 回调统一走基类的 &lt;code&gt;onEvent&lt;/code&gt;/&lt;code&gt;onceEvent&lt;/code&gt;/&lt;code&gt;delay&lt;/code&gt;/&lt;code&gt;listenUpdate&lt;/code&gt; 注册，&lt;code&gt;cleanup()&lt;/code&gt; 一次回收；不用固定延时代替状态确认。&lt;/li&gt;
+&lt;li&gt;暂停用独立 &lt;code&gt;CombatPauseReason&lt;/code&gt;，每个步骤自己申请、自己在 &lt;code&gt;cleanup()&lt;/code&gt; 释放，不直接切全局时间，也不无条件恢复——避免覆盖别的系统持有的暂停。&lt;/li&gt;
+&lt;li&gt;高亮用 &lt;code&gt;GuideFrame&lt;/code&gt; 的专用 Camera 同步目标 Camera 后渲染 RenderTexture，不把节点复制到引导层；触摸区域按逻辑节点算，高亮按真实渲染节点算，选卡列表走 &lt;code&gt;LayoutItem.getVisualNodes()&lt;/code&gt; 取被分层换父级的真实节点。&lt;/li&gt;
+&lt;li&gt;入口由 &lt;code&gt;Group.entryMode&lt;/code&gt; 决定（&lt;code&gt;DirectGame&lt;/code&gt; 直接进关卡 / &lt;code&gt;MainFrame&lt;/code&gt; 走主界面），&lt;code&gt;GameMgr&lt;/code&gt; 只问 &lt;code&gt;GuideHelper.getNextGuideEntryMode()&lt;/code&gt;，不再靠 &lt;code&gt;isFirstEnter&lt;/code&gt; 推断；&lt;code&gt;isGuideEnabled&lt;/code&gt; 是总开关，关掉时不加载、不缓存、按正常入口走。&lt;/li&gt;
+&lt;li&gt;引导 ID 发布后不变，完成状态交给 &lt;code&gt;GuideModel&lt;/code&gt; 持久化；旧 ID 不再拿来指代另一个引导。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;skill 里专门留了一条：不要恢复 TowerWar 那套强耦合步骤——&lt;code&gt;GuideStepDragTower&lt;/code&gt;、&lt;code&gt;GuideStepDragFoundation&lt;/code&gt;、选卡的 &lt;code&gt;round&lt;/code&gt;/&lt;code&gt;cardIndex&lt;/code&gt;/&lt;code&gt;exCards&lt;/code&gt; 都列在禁止清单上。规范写进 &lt;code&gt;.agents/skills/towercar-guide-system&lt;/code&gt;，和代码一起进仓。&lt;/p&gt;
+&lt;h2&gt;三、解耦不是游戏圈的发明&lt;/h2&gt;
+&lt;p&gt;Martin Fowler 在 Feature Toggle 一文里主张把 Toggle Point 放在 edge，理由是它&quot;keeps fiddly conditional toggling logic out of the core of your system&quot;。引导分支正是这类条件逻辑：放在 &lt;code&gt;GameStage&lt;/code&gt; 里会渗进战斗核心，挪到 &lt;code&gt;Guide&lt;/code&gt; 层、让战斗层只暴露中立接口，就把这层判断挡在了外面。&lt;code&gt;isGuideEnabled&lt;/code&gt; 总开关对应文中的 Ops Toggle / kill switch，关掉时引导不加载、不缓存事件、按 &lt;code&gt;MainFrame&lt;/code&gt; 入口进游戏。&lt;/p&gt;
+&lt;p&gt;再看控制反转。Wikipedia 对 IoC 的定义是&quot;the flow depends on the object graph that is built up during program execution&quot;，对象通过抽象交互、运行时绑定。引导和战斗之间，战斗不调用引导，引导通过 &lt;code&gt;CoreEvent.CombatEventDispatched&lt;/code&gt; 和 &lt;code&gt;getCurrentCombatSnapshot()&lt;/code&gt; 这类抽象被动取数；两边独立开发、靠接口协作，谁也不需要认识谁的内部。&lt;/p&gt;
+&lt;h2&gt;心得&lt;/h2&gt;
+&lt;p&gt;这套引导改动集中在三个地方：入口判断从 &lt;code&gt;isFirstEnter&lt;/code&gt; 换成 &lt;code&gt;entryMode&lt;/code&gt;，战斗层开放通用只读接口，高亮改用专用 Camera 而不复制节点。可取消和暂停所有权决定中途退出时战斗能否恢复正常，这两条比步骤本身更值得先定下来。&lt;/p&gt;
+&lt;h2&gt;参考&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;a href=&quot;https://martinfowler.com/articles/feature-toggles.html&quot;&gt;Martin Fowler — Feature Toggles (aka Feature Flags)&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://en.wikipedia.org/wiki/Inversion_of_control&quot;&gt;Wikipedia — Inversion of control&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;</content:encoded>
+    </item>
+    <item>
       <title>UI 换皮原位接入</title>
       <link>https://tokeiyo929.github.io/blog/post60.html</link>
       <guid isPermaLink="true">https://tokeiyo929.github.io/blog/post60.html</guid>
