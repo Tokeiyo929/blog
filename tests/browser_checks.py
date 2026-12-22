@@ -209,7 +209,7 @@ class BrowserTests(unittest.TestCase):
                 document.querySelector('#product-list')].every(
                     el => el.scrollWidth <= el.clientWidth + 1)'''), width)
 
-    def test_directory_unmatched_post_and_legacy_bookmark(self):
+    def test_directory_product_group_and_legacy_bookmark(self):
         page = self.page
         page.emulate_media(reduced_motion='reduce')
         page.goto(self.url)
@@ -220,14 +220,16 @@ class BrowserTests(unittest.TestCase):
         expect(page.locator('#product-猫骑士')).to_be_focused()
         expect(page.locator('#product-猫骑士')).to_be_in_viewport()
         page.locator('.home-nav summary').click()
-        menu.get_by_text('其他手记').click()
-        expect(page.locator('#post-51')).to_contain_text('厨房大逃亡')
+        menu.get_by_text('厨房大逃亡').click()
+        expect(page.locator('#post-51')).to_be_visible()
+        self.assertEqual(page.locator('#post-51').evaluate(
+            'a => new URL(a.href).searchParams.get("product")'), '厨房大逃亡')
         page.go_back()
         expect(page.locator('#product-猫骑士')).to_be_in_viewport()
         expect(page.locator('#product-猫骑士')).to_be_focused()
         page.go_forward()
-        expect(page.locator('#more-posts')).to_be_in_viewport()
-        expect(page.locator('#more-posts')).to_be_focused()
+        expect(page.locator('#product-厨房大逃亡')).to_be_in_viewport()
+        expect(page.locator('#product-厨房大逃亡')).to_be_focused()
         page.locator('#post-51').click()
         expect(page.locator('#markdown-content')).to_be_visible()
         page.locator('.side-back').click()
