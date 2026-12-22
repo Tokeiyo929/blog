@@ -7,6 +7,88 @@
     <language>zh-CN</language>
     <lastBuildDate>Tue, 22 Dec 2026 00:00:00 +0000</lastBuildDate>
     <item>
+      <title>Cocos 组件菜单规范</title>
+      <link>https://tokeiyo929.github.io/blog/post58.html</link>
+      <guid isPermaLink="true">https://tokeiyo929.github.io/blog/post58.html</guid>
+      <pubDate>Tue, 22 Dec 2026 00:00:00 +0000</pubDate>
+      <description>炮塔大作战 9-28 用 0ea39485 整理 86 个组件的 @menu，顶层分类从 10 个收敛到 4 个，规范 cocos-component-authoring 同提交进仓。判断标准一条：另一个成员能否从 Add Component 菜单合理地找到它。</description>
+      <content:encoded>&lt;p&gt;炮塔大作战 9-28 用 &lt;code&gt;0ea39485&lt;/code&gt; 整理 86 个组件的 &lt;code&gt;@menu&lt;/code&gt;，顶层分类从 10 个收敛到 4 个，规范 &lt;code&gt;cocos-component-authoring&lt;/code&gt; 同提交进仓。判断标准一条：另一个成员能否从 Add Component 菜单合理地找到它。&lt;/p&gt;
+&lt;h2&gt;一、菜单长成了垃圾抽屉&lt;/h2&gt;
+&lt;p&gt;整理前 &lt;code&gt;git grep @menu&lt;/code&gt; 的顶层分类有 10 个：&lt;code&gt;自定义控件&lt;/code&gt; 40 个、&lt;code&gt;Game&lt;/code&gt; 24 个、&lt;code&gt;Animation&lt;/code&gt; 4 个，还有 &lt;code&gt;界面&lt;/code&gt;、&lt;code&gt;车库&lt;/code&gt;、&lt;code&gt;界面切换动画&lt;/code&gt;、&lt;code&gt;多语言&lt;/code&gt;、&lt;code&gt;i18n&lt;/code&gt;、&lt;code&gt;Root/Game&lt;/code&gt;、&lt;code&gt;framework&lt;/code&gt;、&lt;code&gt;【Game】&lt;/code&gt;、&lt;code&gt;【战斗】&lt;/code&gt;。没人定错，是每次加组件的人按当下直觉挑了个能装下的名字——做 UI 的塞进&quot;自定义控件&quot;，做界面的叫&quot;界面&quot;，多语言先后用了中文和英文两套。半年下来，加一个按钮要在四五个语义重叠的目录里猜。&lt;/p&gt;
+&lt;p&gt;比分类更难受的是路径写法。&lt;code&gt;Game/Render/BossEntityView模块化Boss表现&lt;/code&gt; 类名和中文粘在一起，&lt;code&gt;MiningTruckThrowerWeaponView 矿车投石器武器&lt;/code&gt; 又是对的；Boss 专属表现和通用表现全堆在 &lt;code&gt;Game/Render&lt;/code&gt; 根下，找个部件要在一长串平铺项里翻。&lt;code&gt;Root/Game&lt;/code&gt;、&lt;code&gt;framework&lt;/code&gt;、&lt;code&gt;【Game】&lt;/code&gt; 把项目结构和装饰符号编进菜单——路径一旦带上书名号，就别想挪到别的 Cocos 项目复用。&lt;/p&gt;
+&lt;h2&gt;二、一条判断标准加一张迁移表&lt;/h2&gt;
+&lt;p&gt;&lt;code&gt;0ea39485&lt;/code&gt; 没去逐个争论&quot;这算 UI 还是 Game&quot;，而是先立判断标准：另一个成员看到组件名，能否从 Add Component 菜单找到并正确使用它？答案不明确就不加 &lt;code&gt;@menu&lt;/code&gt;。抽象基类、代码自动挂载类、只服务单个 prefab 的内部零件因此退场——这些类本不该暴露，路径只是次要问题。&lt;/p&gt;
+&lt;p&gt;留下来的按固定五类收敛：&lt;code&gt;Game&lt;/code&gt;/&lt;code&gt;UI&lt;/code&gt;/&lt;code&gt;Core&lt;/code&gt;/&lt;code&gt;Tool&lt;/code&gt;/&lt;code&gt;ThirdParty&lt;/code&gt;，路径 &lt;code&gt;Area/Category/ClassName 中文说明&lt;/code&gt;，类名开头、空格隔开说明。一次 diff 把三种旧写法拉齐：&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-ts&quot;&gt;-@menu(&amp;quot;【Game】/AutoMove背景滚动&amp;quot;)
++@menu(&amp;quot;Game/Render/AutoMove 背景滚动&amp;quot;)
+-@menu(&amp;quot;自定义控件/ButtonCommon 通用按钮&amp;quot;)
++@menu(&amp;quot;UI/Component/ButtonCommon 通用按钮&amp;quot;)
+-@menu(&amp;quot;Root/Game/SegmentedCurveTerrainRenderer&amp;quot;)
++@menu(&amp;quot;Game/Render/SegmentedCurveTerrainRenderer 分段曲线地形渲染&amp;quot;)
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;迁移表是关键产出：&lt;code&gt;自定义控件/* → UI/Component/*&lt;/code&gt;、&lt;code&gt;【战斗】/* → Game/UI/*&lt;/code&gt;、&lt;code&gt;framework/* → Core/Component/*&lt;/code&gt;、&lt;code&gt;Bosses/&amp;lt;BossKey&amp;gt;/Render → Game/Render/Boss/&amp;lt;BossKey&amp;gt;/*&lt;/code&gt;，连&quot;补空格&quot;都写成规则。整理后顶层只剩 &lt;code&gt;UI&lt;/code&gt; 50、&lt;code&gt;Game&lt;/code&gt; 32、&lt;code&gt;Tool&lt;/code&gt; 2、&lt;code&gt;Core&lt;/code&gt; 1。skill 和 86 个文件的菜单改动是同一个提交，改动与规范同步入库。&lt;/p&gt;
+&lt;h2&gt;三、引擎把菜单当什么&lt;/h2&gt;
+&lt;p&gt;Cocos 官方对 &lt;code&gt;@menu&lt;/code&gt; 的定义只有一句：把当前组件加入 Add Component 菜单，路径像 &lt;code&gt;Rendering/CameraCtrl&lt;/code&gt; 这样一个路径名。官方只给入口，分类由项目自定，这也解释了为什么每个项目长出的菜单都不一样。&lt;/p&gt;
+&lt;p&gt;Unity 的 &lt;code&gt;AddComponentMenu&lt;/code&gt; 同构：官方文档写明它用来把脚本放进 Component 菜单、改善添加脚本的工作流，另有 &lt;code&gt;componentOrder&lt;/code&gt; 控制排列顺序。两个引擎都把菜单定位成查找入口，不映射代码结构。按&quot;别人能不能找到&quot;来取舍分类，和官方的方向一致。&lt;/p&gt;
+&lt;h2&gt;心得&lt;/h2&gt;
+&lt;p&gt;菜单整理最忌讳逐条辩论归类。先把&quot;该不该出现&quot;的判断标准立住，再把历史命名收敛成一张可查的迁移表，86 个文件的一次性整理才不会变成没人敢接的口水仗。规范随代码入库，下一次改组件的人不必重新发明分类。&lt;/p&gt;
+&lt;h2&gt;参考&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Cocos Creator 官方 API：&lt;code&gt;@menu&lt;/code&gt; 装饰器（把组件加入 Add Component 菜单的路径参数）&lt;/li&gt;
+&lt;li&gt;Unity 官方文档：&lt;code&gt;AddComponentMenu&lt;/code&gt;（Component 菜单组织、&lt;code&gt;componentOrder&lt;/code&gt; 排序）&lt;/li&gt;
+&lt;/ul&gt;</content:encoded>
+    </item>
+    <item>
+      <title>假排行榜实现</title>
+      <link>https://tokeiyo929.github.io/blog/post57.html</link>
+      <guid isPermaLink="true">https://tokeiyo929.github.io/blog/post57.html</guid>
+      <pubDate>Tue, 22 Dec 2026 00:00:00 +0000</pubDate>
+      <description>《兽人》HordeRush-RE 的战团结算弹窗显示 FINAL RANK &quot;-&quot; 和 Wave 1 (0%)。12-15 用 49 个按 runKey 生成的机器人，把离线名次做成可复现数据。</description>
+      <content:encoded>&lt;p&gt;《兽人》HordeRush-RE 的战团结算弹窗显示 FINAL RANK &quot;-&quot; 和 Wave 1 (0%)。12-15 用 49 个按 runKey 生成的机器人，把离线名次做成可复现数据。&lt;/p&gt;
+&lt;h2&gt;一、没有服务时，榜单只剩一个横杠&lt;/h2&gt;
+&lt;p&gt;第一版把服务边界守得很干净：&lt;code&gt;notes/reimplementation.md&lt;/code&gt; 写的是「LEADERBOARD REQUIRES EXTERNAL SERVICE」，&lt;code&gt;notes/external-service-boundaries.md&lt;/code&gt; 也明确没有验证回包就不把本地排名当成权威名次。榜单入口只显示错误态，结算弹窗只读存档里的 &lt;code&gt;LocalRank&lt;/code&gt;。这个选择在当时站得住。原版的名次和宝石、勋章、塔代币都由活动服务发，本地瞎编一个名次只会骗人。&lt;/p&gt;
+&lt;p&gt;bug 出现在没有渠道适配器的时候。&lt;code&gt;EventResultPopupView.PresentSummary&lt;/code&gt; 里 &lt;code&gt;place &amp;gt; 0 ? &quot;#place&quot; : &quot;-&quot;&lt;/code&gt;，本地记录的名次是 0，屏幕上就是 &lt;code&gt;-&lt;/code&gt;。战团分数为 0 时分数位也写死 &lt;code&gt;-&lt;/code&gt;；按波次显示走 &lt;code&gt;Wave {whole+1} ({percent}%)&lt;/code&gt;，0 分于是变成「Wave 1 (0%)」。&lt;code&gt;HordeEventBattleSceneSmoke.cs&lt;/code&gt; 当时断言的也是空态文案「Check your connection」。结算面板只剩横杠名次，领取按钮也不在。&lt;/p&gt;
+&lt;h2&gt;二、用 runKey 生成一支固定对手队伍&lt;/h2&gt;
+&lt;p&gt;12-15 的 &lt;code&gt;604c817a&lt;/code&gt;「人机排行」新增 &lt;code&gt;SimulatedLeaderboard.cs&lt;/code&gt;：7 个前缀乘 7 个后缀得到 49 个对手，名字、起始分、终点分和活跃比例都由 runKey 决定。种子是对 runKey 逐字符做 &lt;code&gt;seed * 31 + digit&lt;/code&gt;，再交给项目自带的 xorshift32 &lt;code&gt;HordeRandom&lt;/code&gt;。17 与 49 互质，&lt;code&gt;(offset + index * 17) % 49&lt;/code&gt; 跑一圈不会重名。第一版只在没有已确认名次、且服务没回包或回包里没有玩家时补这张榜；smoke 断言随之从空态文案改成至少两行 NPC 名字。&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-csharp&quot;&gt;uint seed = 1;
+foreach (char digit in runKey)
+    seed = unchecked(seed * 31 + digit);
+var random = new HordeRandom(seed | 1);
+int count = Prefixes.Length * Suffixes.Length;
+int offset = random.NextIndex(count);
+for (int index = 0; index &amp;lt; count; index++)
+{
+    int nameIndex = (offset + index * 17) % count;
+    string name = Prefixes[nameIndex / Suffixes.Length] + Suffixes[nameIndex % Suffixes.Length];
+    double start = .1 + random.NextFloat() * 2;
+    double finish = 4 + 42 * random.NextFloat();
+    double activeFraction = .35 + .65 * random.NextFloat();
+    double progress = Math.Sqrt(Math.Min(1, elapsed / activeFraction));
+}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;&lt;code&gt;random.NextFloat()&lt;/code&gt; 的调用顺序固定，同一 runKey 换台设备也是同一批对手；片段末尾再按 points 模式取整写入 &lt;code&gt;opponents[index]&lt;/code&gt;。分数也不是一次算完就固定：&lt;code&gt;LongTermDefaults.HordeEventWindow&lt;/code&gt; 是 72 小时，&lt;code&gt;growthMinutes = (72 - 2) * 60 = 4200&lt;/code&gt;，当前分钟数除以 4200 得到 &lt;code&gt;elapsed&lt;/code&gt;，&lt;code&gt;Math.Sqrt&lt;/code&gt; 让前期涨得快、后期收住，到第 70 小时封顶。名次就是分数高于自己的人数：&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-csharp&quot;&gt;internal int RankFor(double score) =&amp;gt; 1 + opponents.Count(row =&amp;gt; row.Score &amp;gt; score);
+
+internal static int FinalRank(EventWindow window, string runKey, double score, bool points)
+{
+    if (!window.TryEndForKey(runKey, out DateTime end)) return 0;
+    return ForWindow(null, window, runKey, end.AddTicks(-1), string.Empty, points).RankFor(score);
+}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;同日稍后的 &lt;code&gt;2f921405&lt;/code&gt; 把这条榜从「服务为空时的兜底」提成唯一的本地名次来源：HUD、结算弹窗、排行榜页面都读 &lt;code&gt;GetLocalLeaderboard()&lt;/code&gt;；服务端回包继续负责奖励预览和存档元数据，不再抢名次。窗口结束后的结算用 &lt;code&gt;FinalRank()&lt;/code&gt; 取 &lt;code&gt;end.AddTicks(-1)&lt;/code&gt; 的榜单，保证离线结算和玩家最后一刻看到的榜一致。&lt;code&gt;SceneNavigation.HordeResults.cs&lt;/code&gt; 同时把无服务分支改成 &lt;code&gt;localOnly&lt;/code&gt;：摘要直接展示、&lt;code&gt;nextResultFetch&lt;/code&gt; 设为无穷大、关闭时写 &lt;code&gt;LocalSummarySeen&lt;/code&gt;，不再挂在等回包的状态上。围城那边同样接了 &lt;code&gt;LocalResultPreview&lt;/code&gt; 和 &lt;code&gt;ClaimLocalResult&lt;/code&gt;。&lt;/p&gt;
+&lt;h2&gt;三、成熟做法也是先钉住种子&lt;/h2&gt;
+&lt;p&gt;Godot 的随机数文档写得直接：相同种子每次运行得到相同序列；&lt;code&gt;RandomNumberGenerator.seed&lt;/code&gt; 用来初始化状态。它还提醒相近种子可能给出相近序列，外部种子最好先哈希——这正是我们先把 runKey 压成 uint 的原因。.NET 的 &lt;code&gt;Random(Int32)&lt;/code&gt; 文档也拿固定种子举例：同一个种子重建对象，会生成同一串数。&lt;/p&gt;
+&lt;p&gt;我们的取舍是把这个机制用在展示层：49 个机器人不是真人，假名次也不代表权威排名。接了渠道服务时，正式结算和奖励仍走回包，但界面名次已经统一由本地榜给出；没服务时，本地至少能给出一条稳定的对照线。本地领奖会按这条假榜给档位。测试里 9572 转生分落在第 1 名，拿到 1600 宝石、550 勋章和 400 塔代币；波次 0.5 分落在第 50 名，三档奖励是 400、200、100。这些数字只在离线模式出现，不能当成服务端结算结果。&lt;code&gt;LongTermChecks&lt;/code&gt; 重跑全绿，49 个名字不重、0 分排第 50、满分排第 1；70 小时后榜单冻结，72 小时后返回 null。&lt;/p&gt;
+&lt;h2&gt;心得&lt;/h2&gt;
+&lt;p&gt;&lt;code&gt;604c817a&lt;/code&gt; 的提交信息只有「人机排行」四个字，但它解决的是界面上那条刺眼的 &lt;code&gt;-&lt;/code&gt;。榜单这块没把服务端搬到本地，随机源、时间推进和名次算法都收在 &lt;code&gt;SimulatedLeaderboard.cs&lt;/code&gt; 里。adapter 边界还留着：假名次只用于界面和离线档位，正式结算仍要等渠道回包。&lt;/p&gt;
+&lt;h2&gt;参考&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;a href=&quot;https://docs.godotengine.org/zh-cn/4.x/tutorials/math/random_number_generation.html&quot;&gt;随机数生成（Godot 4.x 文档）&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://docs.godotengine.org/zh-cn/4.4/classes/class_randomnumbergenerator.html&quot;&gt;RandomNumberGenerator（Godot 4.4 文档）&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://learn.microsoft.com/zh-cn/dotnet/API/system.random.-ctor&quot;&gt;Random 构造函数（Microsoft Learn）&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;</content:encoded>
+    </item>
+    <item>
       <title>UI 换皮映射审计与三图审查</title>
       <link>https://tokeiyo929.github.io/blog/post56.html</link>
       <guid isPermaLink="true">https://tokeiyo929.github.io/blog/post56.html</guid>
