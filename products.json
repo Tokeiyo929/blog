@@ -2,6 +2,7 @@
     "products": [
         {
             "name": "地球防卫队",
+            "start": "2026-10",
             "aliases": ["最强斗士"],
             "tags": ["wechat:1", "douyin:1", "googleplay:1"],
             "link": "https://play.google.com/store/apps/details?id=com.IdleDuckGunner.cusky",
@@ -15,6 +16,7 @@
         },
         {
             "name": "猫骑士",
+            "start": "2026-11",
             "tags": ["googleplay:0"],
             "intro": "从 Laya 迁到 Unity UGUI 的战场类游戏，以 WebGL 包发布。手记集中在迁移后的层序恢复、纹理格式实测与弹窗遮罩这类渲染细节。",
             "images": [
@@ -24,6 +26,7 @@
         },
         {
             "name": "炮塔大作战",
+            "start": "2026-05",
             "tags": ["douyin:1", "wechat:1"],
             "intro": "炮塔类小游戏，开启抖音官方 iOS 高性能模式。手记覆盖多层血条、图标缩放、死亡结算等战斗表现，以及构建产物与 CI 的工程链路。",
             "images": [
@@ -33,6 +36,8 @@
         },
         {
             "name": "rungoddness",
+            "start": "2025-10",
+            "startNote": "接手",
             "title": "Run! Goddess",
             "tags": ["googleplay:1"],
             "link": "https://play.google.com/store/apps/details?id=com.topgamesinc.rg",
@@ -48,6 +53,7 @@
         },
         {
             "name": "Wonder Drill",
+            "start": "2026-12",
             "tags": ["googleplay:0"],
             "intro": "休闲挖掘类手游（com.abstratum.drill，Unity IL2CPP 构建）。博客手记是对其安卓包的静态还原：C# 全部编成了机器码，靠脚本流水线把方法入口、玩法配置和着色器从二进制里还原出来，终版数据能逐字节接续原版玩家存档。",
             "note": "手记为对第三方游戏的逆向研究：IL2CPP 静态还原流水线的脚本与产出，不涉及该游戏的开发。"

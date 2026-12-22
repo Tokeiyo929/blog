@@ -34,6 +34,11 @@ function createProduct(product) {
         span.textContent = tagLabel(tag);
         tags.append(span);
     }
+    const start = item.querySelector('.product-start');
+    if (product.start) {
+        start.textContent = product.startNote ? `${product.start}（${product.startNote}）` : `${product.start} 立项`;
+        start.hidden = false;
+    }
     item.querySelector('.product-intro').textContent = product.intro;
     if (product.images?.length) addGallery(item.querySelector('.product-gallery'), product.images);
 
