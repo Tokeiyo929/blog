@@ -7,6 +7,13 @@
     <language>zh-CN</language>
     <lastBuildDate>Tue, 22 Dec 2026 00:00:00 +0000</lastBuildDate>
     <item>
+      <title>Excel 配表导出器实现</title>
+      <link>https://tokeiyo929.github.io/blog/post54.html</link>
+      <guid isPermaLink="true">https://tokeiyo929.github.io/blog/post54.html</guid>
+      <pubDate>Tue, 22 Dec 2026 00:00:00 +0000</pubDate>
+      <description>《厨房大逃亡》12-08 新增 com.tangbing.config-tables（98b9f95cd）：386 行 C# 将 14 张 Excel 表导出为 4671 条运行时 JSON 记录。</description>
+    </item>
+    <item>
       <title>微信存储桥空存档判定</title>
       <link>https://tokeiyo929.github.io/blog/post53.html</link>
       <guid isPermaLink="true">https://tokeiyo929.github.io/blog/post53.html</guid>
