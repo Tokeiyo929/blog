@@ -7,6 +7,13 @@
     <language>zh-CN</language>
     <lastBuildDate>Tue, 22 Dec 2026 00:00:00 +0000</lastBuildDate>
     <item>
+      <title>Resources 移除与 Frame 包重组</title>
+      <link>https://tokeiyo929.github.io/blog/post51.html</link>
+      <guid isPermaLink="true">https://tokeiyo929.github.io/blog/post51.html</guid>
+      <pubDate>Tue, 22 Dec 2026 00:00:00 +0000</pubDate>
+      <description>《厨房大逃亡》（tangbingu3d）11-23 清空 Resources，703 个文件重排成 9 个 Frame 包（af0728d23），改用 ReaAssetLoader 按包键加载。</description>
+    </item>
+    <item>
       <title>SpinePlayer 动画播放器封装</title>
       <link>https://tokeiyo929.github.io/blog/post50.html</link>
       <guid isPermaLink="true">https://tokeiyo929.github.io/blog/post50.html</guid>

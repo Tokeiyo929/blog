@@ -1,6 +1,13 @@
 {
   "posts": [
     {
+      "id": 51,
+      "title": "Resources 移除与 Frame 包重组",
+      "date": "2026-12-22",
+      "category": "[代码解析]",
+      "project": "厨房大逃亡"
+    },
+    {
       "id": 50,
       "title": "SpinePlayer 动画播放器封装",
       "date": "2026-12-22",
