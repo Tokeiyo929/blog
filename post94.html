@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self'; style-src 'self'; img-src 'self' https: data:; connect-src 'self' https://api.github.com; upgrade-insecure-requests">
+    <title>三个小程序一天换原生 SwiftUI：显式导入、tel: 拨号校验与未签名 IPA</title>
+    <meta name="description" content="12 月 22 日上午十点四十九分到五十一分，三个仓库先后提交了同一句话「整理架构」；12 月 23 日中午十二点零九分到十二分，同样的三个仓库把微信小程序整体换成原生 SwiftUI，收尾一笔落在十二点十六分，当天各自发出未签名 IPA。三个应用是家庭联系人、朋友和健康手记：原本都是「Worker 接口 + 微信小程序」的形态，UI 要在小程序标记里写一遍，测试也只能压在小程序侧。一天搬三个客户端能成立，靠的不是手速，而是迁移前夜先立好的护栏，和迁移当天暴露出来的三个真问题。">
+    <meta property="og:title" content="三个小程序一天换原生 SwiftUI：显式导入、tel: 拨号校验与未签名 IPA">
+    <meta property="og:description" content="12 月 22 日上午十点四十九分到五十一分，三个仓库先后提交了同一句话「整理架构」；12 月 23 日中午十二点零九分到十二分，同样的三个仓库把微信小程序整体换成原生 SwiftUI，收尾一笔落在十二点十六分，当天各自发出未签名 IPA。三个应用是家庭联系人、朋友和健康手记：原本都是「Worker 接口 + 微信小程序」的形态，UI 要在小程序标记里写一遍，测试也只能压在小程序侧。一天搬三个客户端能成立，靠的不是手速，而是迁移前夜先立好的护栏，和迁移当天暴露出来的三个真问题。">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://tokeiyo929.github.io/blog/post94.html">
+
+    <meta property="article:published_time" content="2026-12-23">
+    <link rel="canonical" href="https://tokeiyo929.github.io/blog/post94.html">
+    <meta name="theme-color" content="#f8fafd" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0e1217" media="(prefers-color-scheme: dark)">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="alternate" type="application/rss+xml" title="技术博客" href="https://tokeiyo929.github.io/blog/rss.xml">
+    <link rel="preload" href="post94.md" as="fetch" crossorigin>
+    <link rel="stylesheet" href="assets/css/site.css">
+    <link rel="stylesheet" href="assets/css/post.css">
+    <script defer src="vendor/marked.umd.js"></script>
+    <script defer src="vendor/purify.min.js"></script>
+    <script type="module" src="assets/js/post.js"></script>
+</head>
+<body data-markdown="post94.md">
+    <header class="site-header">
+        <div class="shell header-inner">
+            <a class="brand" href="./index.html" aria-label="返回首页">
+                <p>技术博客</p>
+            </a>
+            <nav class="reading-nav" aria-label="阅读导航">
+                <a href="./index.html" class="side-back" aria-label="返回博客列表">← 返回列表</a>
+                <details class="outline" hidden>
+                    <summary>文章目录</summary>
+                    <div class="outline-links">
+                        <a href="#article-top">回到顶部</a>
+                    </div>
+                </details>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <article>
+            <header class="article-header" id="article-top" tabindex="-1">
+                <h1 class="article-title">三个小程序一天换原生 SwiftUI：显式导入、tel: 拨号校验与未签名 IPA</h1>
+                <div class="article-meta">
+                    <time datetime="2026-12-23">2026-12-23</time>
+                    <span id="reading-time"></span>
+                </div>
+            </header>
+            <p class="loading-indicator" id="loading" role="status">正在加载文章内容…</p>
+            <div class="error-container" id="error-container" role="alert" hidden>
+                <p id="error-message"></p>
+                <button type="button" id="retry-load" class="button">重试加载</button>
+            </div>
+            <div class="markdown-content" id="markdown-content" hidden></div>
+        </article>
+        <nav class="post-nav" aria-label="相邻文章" hidden></nav>
+    </main>
+
+    <footer class="site-footer">
+        <p>© 2026 技术博客</p>
+    </footer>
+</body>
+</html>
