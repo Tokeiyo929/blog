@@ -1,6 +1,13 @@
 {
   "posts": [
     {
+      "id": 89,
+      "title": "皮肤 AB 实验：六层分配、失败落 A 与专属配置端点",
+      "date": "2026-12-23",
+      "category": "sdk",
+      "project": "地球防卫队"
+    },
+    {
       "id": 88,
       "title": "广告收益回调验证：micros 语义、零值盲区与 DebugView 看不见的 value",
       "date": "2026-12-23",
