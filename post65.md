@@ -34,4 +34,4 @@ Wikipedia 对单一事实来源的定义是「每个数据元素只在一个地�
 ## 参考
 
 - [Wikipedia — Single source of truth](https://en.wikipedia.org/wiki/Single_source_of_truth)
-- [Wikipedia — Dry run (testing)](https://en.wikipedia.org/wiki/Dry_run_(testing))
+- [Wikipedia — Dry run (testing)](https://en.wikipedia.org/wiki/Dry_run_%28testing%29)
