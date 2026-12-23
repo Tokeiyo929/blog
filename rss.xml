@@ -7,6 +7,45 @@
     <language>zh-CN</language>
     <lastBuildDate>Wed, 23 Dec 2026 00:00:00 +0000</lastBuildDate>
     <item>
+      <title>引导步骤的取消：cancelled 标志、四类资源登记与坏步骤放行</title>
+      <link>https://tokeiyo929.github.io/blog/post82.html</link>
+      <guid isPermaLink="true">https://tokeiyo929.github.io/blog/post82.html</guid>
+      <pubDate>Wed, 23 Dec 2026 00:00:00 +0000</pubDate>
+      <description>炮塔大作战的引导代码 5-27 就进了仓库：c22e7162 的提交语写着「从之前的项目复制内容,将业务部分移除的初始版本」，整套 GuideStep/GuideGroup 是旧项目搬来的。10-15 b4a2cd6a 重写才算正式开工，一路迭代到 11-06 1fbcb21c。半年里暴露出的核心问题只有一个：引导步骤是异步流程——等节点出现、等玩家点击、等延时结束——而旧实现里没有「取消」。</description>
+      <content:encoded>&lt;p&gt;炮塔大作战的引导代码 5-27 就进了仓库：&lt;code&gt;c22e7162&lt;/code&gt; 的提交语写着「从之前的项目复制内容,将业务部分移除的初始版本」，整套 GuideStep/GuideGroup 是旧项目搬来的。10-15 &lt;code&gt;b4a2cd6a&lt;/code&gt; 重写才算正式开工，一路迭代到 11-06 &lt;code&gt;1fbcb21c&lt;/code&gt;。半年里暴露出的核心问题只有一个：引导步骤是异步流程——等节点出现、等玩家点击、等延时结束——而旧实现里没有「取消」。&lt;/p&gt;
+&lt;h2&gt;一、没有取消的步骤只是一次性脚本&lt;/h2&gt;
+&lt;p&gt;旧版 GuideStep 的等待全是计数轮询，五处 &lt;code&gt;for (let i = 0; i &amp;lt; 100; i++)&lt;/code&gt; 一个模子，循环里没有取消判断，中途要重置引导，只能等 10 秒让循环自己跑完。延时更重：&lt;code&gt;delay()&lt;/code&gt; 直接调 &lt;code&gt;cc.Canvas.instance.node.pauseSystemEvents(true)&lt;/code&gt; 全局暂停系统事件压住输入，睡完再恢复——步骤内部的等待污染了整个场景。&lt;/p&gt;
+&lt;p&gt;收尾漏得更彻底：&lt;code&gt;cleanup()&lt;/code&gt; 里 &lt;code&gt;this.frame.offUpdate(this.update, this)&lt;/code&gt; 被注释掉，下一行调用的 &lt;code&gt;cleanpUpdate()&lt;/code&gt; 是个不存在的笔误方法；&lt;code&gt;finish()&lt;/code&gt; 没有 isFinish 守卫，完成两次回调就触发两次；GuideGroup 的 &lt;code&gt;nextStep()&lt;/code&gt; 只做 &lt;code&gt;index++&lt;/code&gt; 然后启动新步骤，上一步挂着的定时器和事件一个不回收。&lt;/p&gt;
+&lt;p&gt;当时这样也说得过去：搬来的代码是半成品（&lt;code&gt;b4a2cd6a&lt;/code&gt; 的提交语就叫「新手引导半成品」），等待循环凑合能跑，取消的坑没人踩到就没人补——直到引导真要跑通的时候。&lt;/p&gt;
+&lt;h2&gt;二、cancelled 标志与四类资源登记&lt;/h2&gt;
+&lt;p&gt;重写后一个 &lt;code&gt;cancelled&lt;/code&gt; 标志贯穿全部路径（&lt;code&gt;GuideStep.ts:19&lt;/code&gt;），四类资源各自登记：隐藏的节点、绑的事件、定的时器、frame 的 update（&lt;code&gt;GuideStep.ts:12-15&lt;/code&gt;），&lt;code&gt;cleanup()&lt;/code&gt; 统一回收（&lt;code&gt;GuideStep.ts:137&lt;/code&gt;）——恢复 active、逐个 off、clearTimeout、offUpdate，登记几份收几份。&lt;/p&gt;
+&lt;p&gt;取消沿 await 链传播靠 &lt;code&gt;delay()&lt;/code&gt;（&lt;code&gt;GuideStep.ts:61&lt;/code&gt;）：&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-ts&quot;&gt;protected delay(timeMs: number = 0): Promise&amp;lt;boolean&amp;gt; {
+    if (this.cancelled) return Promise.resolve(false);
+    return new Promise((resolve) =&amp;gt; {
+        const handle = setTimeout(() =&amp;gt; {
+            this.removeTimer(handle);
+            resolve(!this.cancelled);
+        }, Math.max(0, timeMs));
+        this.timerHandles.push(handle);
+    });
+}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;取消时立即 resolve(false)，正常睡醒 resolve(&lt;code&gt;!this.cancelled&lt;/code&gt;)，每次 setTimeout 都登记进 timerHandles。基类等节点的循环写成 &lt;code&gt;while (!this.cancelled ...)&lt;/code&gt; 里 &lt;code&gt;await this.delay(100)&lt;/code&gt;（&lt;code&gt;GuideStep.ts:111&lt;/code&gt;），每轮醒来先看标志；16ba34f0 里步骤子类的循环更直接——&lt;code&gt;if (!await this.delay(100)) return;&lt;/code&gt;，挂着的 promise 落地就是 false，当场退出。完成与取消互斥：&lt;code&gt;finish()&lt;/code&gt; 开头 &lt;code&gt;if (this.isFinish || this.cancelled) return;&lt;/code&gt;（&lt;code&gt;GuideStep.ts:124&lt;/code&gt;），&lt;code&gt;cancel()&lt;/code&gt; 同样幂等（&lt;code&gt;GuideStep.ts:132&lt;/code&gt;），先到的赢，后到的直接走。&lt;/p&gt;
+&lt;p&gt;组级两道保险。&lt;code&gt;init()&lt;/code&gt; 进来先 &lt;code&gt;cancel()&lt;/code&gt; 掉当前步骤（&lt;code&gt;GuideGroup.ts:22&lt;/code&gt;）；&lt;code&gt;startNextStep()&lt;/code&gt; 把 &lt;code&gt;step.start()&lt;/code&gt; 包进 &lt;code&gt;Promise.resolve().then().catch()&lt;/code&gt;，步骤抛异常时记日志、&lt;code&gt;step.finish(null, true)&lt;/code&gt; 把整组按完成收尾（&lt;code&gt;GuideGroup.ts:87&lt;/code&gt;）——坏步骤不会把玩家卡死在引导里。步骤向外部借的资源靠覆写 &lt;code&gt;cleanup()&lt;/code&gt; 归还：瞄准引导的步骤在 cleanup 里 &lt;code&gt;releaseAimInputBlock&lt;/code&gt; 并 &lt;code&gt;resumeCombat&lt;/code&gt;（16ba34f0 引入），借的输入屏蔽和战斗暂停不还回去，场景就动不了。&lt;/p&gt;
+&lt;h2&gt;三、成熟引擎把取消做进资源归属&lt;/h2&gt;
+&lt;p&gt;0 A.D. 的教程系统把目标做成纯数据：一段说明文案、一个完成判定、若干触发事件处理器（&lt;code&gt;maps/tutorials/starting_economy_walkthrough.js&lt;/code&gt;）。播放器 NextGoal 每进一个目标就重挂处理器：目标没写的触发事件一律 &lt;code&gt;DisableTrigger&lt;/code&gt;（&lt;code&gt;maps/scripts/Tutorial.js&lt;/code&gt;），组件层的 DisableTrigger 内部调 &lt;code&gt;cmpTimer.CancelTimer(triggerData.timer)&lt;/code&gt;（&lt;code&gt;simulation/components/Trigger.js&lt;/code&gt;）——换目标这一步同时完成处理器卸载和定时器取消，调用方不用自己清。&lt;/p&gt;
+&lt;p&gt;Phaser 把定时器回收绑在场景生命周期上。Clock 是场景插件，类头注释写着「The Clock is a Scene plugin that manages time and schedules Timer Events for its parent Scene. This means the Clock respects Scene pausing, time scaling, and shutdown lifecycle automatically.」；Clock 启动时给场景事件挂 &lt;code&gt;once(SceneEvents.SHUTDOWN, this.shutdown, this)&lt;/code&gt;（&lt;code&gt;src/time/Clock.js&lt;/code&gt; 的 start 方法），shutdown 把三个队列里的 TimerEvent 全部 destroy。定时器归场景所有，场景关了定时器就没了，不存在「忘了清某个 setTimeout」这类 bug。&lt;/p&gt;
+&lt;p&gt;两个方案和 GuideStep 的思路一致：取消不靠每个调用点自觉，靠资源归属方统一收口。&lt;/p&gt;
+&lt;h2&gt;心得&lt;/h2&gt;
+&lt;p&gt;引导步骤写了取消才算步骤，没写取消它只是一段会自己跑完的脚本。四类资源数组比逐个回忆「我调过什么」可靠，登记即回收，漏登记在 cleanup 里一眼可见。失败收尾比失败重试更诚实：步骤崩了就把组放行，别让玩家陪代码一起卡住。&lt;/p&gt;
+&lt;h2&gt;参考&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;a href=&quot;https://github.com/0ad/0ad&quot;&gt;0ad — GitHub&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://github.com/phaserjs/phaser&quot;&gt;phaser — GitHub&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;</content:encoded>
+    </item>
+    <item>
       <title>战斗循环音效：请求序号门闩、暂停生命周期与停不掉的幽灵循环</title>
       <link>https://tokeiyo929.github.io/blog/post81.html</link>
       <guid isPermaLink="true">https://tokeiyo929.github.io/blog/post81.html</guid>
