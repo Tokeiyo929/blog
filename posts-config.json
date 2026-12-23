@@ -1,6 +1,13 @@
 {
   "posts": [
     {
+      "id": 72,
+      "title": "Unity 迁 Cocos 的验收台账实现",
+      "date": "2026-12-23",
+      "category": "sdk",
+      "project": "地球防卫队"
+    },
+    {
       "id": 71,
       "title": "组件编写规范的纯文本实现",
       "date": "2026-12-22",
