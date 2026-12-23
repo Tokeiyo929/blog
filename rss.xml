@@ -7,6 +7,35 @@
     <language>zh-CN</language>
     <lastBuildDate>Wed, 23 Dec 2026 00:00:00 +0000</lastBuildDate>
     <item>
+      <title>多语言文案对账：catalog 手补、三漏一修与出包前后双门禁</title>
+      <link>https://tokeiyo929.github.io/blog/post85.html</link>
+      <guid isPermaLink="true">https://tokeiyo929.github.io/blog/post85.html</guid>
+      <pubDate>Wed, 23 Dec 2026 00:00:00 +0000</pubDate>
+      <description>地球防卫队换过主角，旧主角的文案没跟着清干净。12-16 a3ea9e96 之前，Localize.json 里 CatMoving 这一条下，日文早就是「アヒルが移動中…」，韩文、英文、中文还停在「비버 이동중..」「Beaver is moving..」「海狸正在移动……」——同一条文案四个语言，三漏一修。这次修复同时把「文案该和什么对账」固化成了发包门禁，而门禁要回答的三个问题，得从两轮更早的补齐说起。</description>
+      <content:encoded>&lt;p&gt;地球防卫队换过主角，旧主角的文案没跟着清干净。12-16 &lt;code&gt;a3ea9e96&lt;/code&gt; 之前，&lt;code&gt;Localize.json&lt;/code&gt; 里 &lt;code&gt;Cat_Moving&lt;/code&gt; 这一条下，日文早就是「アヒルが移動中…」，韩文、英文、中文还停在「비버 이동중..」「Beaver is moving..」「海狸正在移动……」——同一条文案四个语言，三漏一修。这次修复同时把「文案该和什么对账」固化成了发包门禁，而门禁要回答的三个问题，得从两轮更早的补齐说起。&lt;/p&gt;
+&lt;h2&gt;一、两轮 catalog 答不上的问题&lt;/h2&gt;
+&lt;p&gt;四语言化从 11-11 &lt;code&gt;ce4be786&lt;/code&gt;「complete Chinese English Korean and Japanese localization」铺开，88 个文件 ±2 万行。做法是 catalog 驱动：人工把 cn/en/ko/ja 四元组整理进 &lt;code&gt;google-localization.catalog.json&lt;/code&gt;，脚本按 key 灌进 &lt;code&gt;Localize.json&lt;/code&gt;。效率没问题——问题在 catalog 是一次性产物，没有约定下一次 UI 迭代产生的新文案归谁管。&lt;/p&gt;
+&lt;p&gt;11-13 &lt;code&gt;75dc296f&lt;/code&gt;「complete four-language localization for updated UI」又来一轮，这次连条目都带着漂移现场：&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-text&quot;&gt;[&amp;quot;Cat_InCombat&amp;quot;,&amp;quot;鸭鸭正在保卫星球&amp;quot;,&amp;quot;Ducks are defending the planet&amp;quot;,…]
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;key 叫 &lt;code&gt;Cat_InCombat&lt;/code&gt;，文案已经是鸭——这一条同时说明两件事：内部 key（跟着资源名走）不必换皮重命名，可见文案必须全量翻新。这轮的补齐方式还是 catalog，外加一个 &lt;code&gt;byChinese&lt;/code&gt; 中文反查 map（拿中文原文反推 key）和 &lt;code&gt;hosts&lt;/code&gt; 白名单（哪些类的字符串允许被扫）——两份约定只存在代码注释和当时的人脑里。一个月后的 12-09 &lt;code&gt;dfecd8db&lt;/code&gt;「fit localized auto-upgrade entry captions」修的是另一类症状：本地化文案撑爆布局，&lt;code&gt;_enableWrapText&lt;/code&gt; 从 true 改成 false，prefab 缩排迁就文案。&lt;/p&gt;
+&lt;p&gt;三个提交各修各的：第一轮灌表、第二轮补漏、第三个救布局。而「新 UI 的文案必须进表」「四个语言必须同步」「打出来的包必须来自这份源」这三个对账关系，没有任何一处被写下来——全靠下次有人碰巧发现。&lt;/p&gt;
+&lt;h2&gt;二、把对账关系写进检查&lt;/h2&gt;
+&lt;p&gt;&lt;code&gt;a3ea9e96&lt;/code&gt; 把这些关系写成一份 200 行的检查（&lt;code&gt;tools/check-legacy-theme-text.py&lt;/code&gt;），形状是对账中心加四路互验。&lt;code&gt;main()&lt;/code&gt;（&lt;code&gt;:178&lt;/code&gt;）先读 &lt;code&gt;Localize.json&lt;/code&gt; 建立合法集合：&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-text&quot;&gt;expected = check_table(data[&#x27;mDataList&#x27;], &#x27;Localize.json&#x27;)
+if not expected or data[&#x27;mFirstKey&#x27;] != list(expected):
+    errors.append(&#x27;Invalid runtime mFirstKey index&#x27;)
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;&lt;code&gt;check_table&lt;/code&gt;（&lt;code&gt;:39&lt;/code&gt;）逐行查空 key、重复 key、四语言（&lt;code&gt;LANGS&lt;/code&gt;，&lt;code&gt;:15&lt;/code&gt;）缺译。然后以 &lt;code&gt;expected&lt;/code&gt; 为基准，四处各验一次：xlsx 源表直解（&lt;code&gt;check_excel&lt;/code&gt;，&lt;code&gt;ZipFile&lt;/code&gt; 解 sharedStrings 和 sheet XML，key 集合与逐字段 diff，不一致报 &lt;code&gt;differs from runtime&lt;/code&gt;）；prefab 的 &lt;code&gt;keyLocalize&lt;/code&gt; 绑定缺失（报 &lt;code&gt;missing binding&lt;/code&gt;）；ts 脚本字符串字面量（&lt;code&gt;check_script&lt;/code&gt;，&lt;code&gt;:105&lt;/code&gt;，跳过注释行、把 &lt;code&gt;\uXXXX&lt;/code&gt; 转义解包后再查——&lt;code&gt;ビーバー&lt;/code&gt; 藏成 &lt;code&gt;&#x27;\u30d3\u30fc\u30d0\u30fc&#x27;&lt;/code&gt; 也逃不掉）；出包后解 APK/AAB 找 Localize 表（&lt;code&gt;check_package&lt;/code&gt;，&lt;code&gt;:160&lt;/code&gt;，连表都找不到直接报 &lt;code&gt;no readable Localize table found&lt;/code&gt;），包内 &lt;code&gt;mFirstKey&lt;/code&gt; 顺序还要和源表逐位一致。&lt;/p&gt;
+&lt;p&gt;门禁挂在 Android 发包链上：打包前 &lt;code&gt;ci/platforms/android/build.ps1:4&lt;/code&gt; 调 &lt;code&gt;tools/check-theme.ps1&lt;/code&gt; 挂源级检查，出包后 &lt;code&gt;ci/platforms/android/tools/verify.ps1:10&lt;/code&gt; 带 &lt;code&gt;-PackagePath&lt;/code&gt; 挂包级检查。两道闸分别夹住「改了源忘了同步」和「包里装的不是这份源」两种漂移。测试（&lt;code&gt;tests/legacy-theme-text.py:29&lt;/code&gt;）构造假 zip 验证三件事：包里没表必须失败、文案匹配才通过、残留 &lt;code&gt;Beaver&lt;/code&gt; 必须失败——用例里的 key 就是 &lt;code&gt;Cat_Moving&lt;/code&gt;，和漂移现场同源。&lt;/p&gt;
+&lt;h2&gt;三、成熟参考方案&lt;/h2&gt;
+&lt;p&gt;「对账写进门禁」在翻译生态里各有祖师爷，两边一个管编译期、一个管运行期。&lt;/p&gt;
+&lt;p&gt;GNU gettext 的 &lt;code&gt;msgfmt&lt;/code&gt; 文档把编译期检查写成标准动作：「Perform all the checks implied by --check-format, --check-header, --check-domain.」更狠的是 fuzzy 机制：未经人工确认的翻译被标 fuzzy，默认不进编译产物，文档对强行放行的警告是「Note that using this option is usually wrong, because fuzzy messages are exactly those which have not been validated by a human translator」——「这份翻译确认过了吗」这个对账关系，直接决定能不能出包。本仓库没有 fuzzy 标记，但四语言缺译即报错、包表找不到即失败，是同一个思路的硬闸版本。&lt;/p&gt;
+&lt;p&gt;i18next 把对账放在运行时：&lt;code&gt;Translator.js&lt;/code&gt; 解析不到 key 时发事件，源码 &lt;code&gt;:346&lt;/code&gt; 是 &lt;code&gt;this.emit(&#x27;missingKey&#x27;, l, namespace, k, res)&lt;/code&gt;；开 &lt;code&gt;saveMissing&lt;/code&gt; 后缺失 key 会送进 &lt;code&gt;missingKeyHandler&lt;/code&gt;（&lt;code&gt;:332&lt;/code&gt;：&lt;code&gt;if (this.options.missingKeyHandler) { this.options.missingKeyHandler(l, namespace, k, ...)&lt;/code&gt;）——缺失不再是静默回退，而是可编程的上报事件。catalog 时代的漏网正是静默回退：没有对账机制，谁也不知道哪条文案缺着，直到玩家在海狸版界面里见到一只鸭。&lt;/p&gt;
+&lt;p&gt;回头看这条链：&lt;code&gt;ce4be786&lt;/code&gt; 的 catalog 没有错在「人工」，错在把对账关系留在人脑；&lt;code&gt;75dc296f&lt;/code&gt; 没有错在「又补一轮」，错在补完不说清边界；&lt;code&gt;dfecd8db&lt;/code&gt; 没有错在「关换行」，错在只救布局不问文案。&lt;code&gt;a3ea9e96&lt;/code&gt; 固化的不是一份检查，是三个本该有答案的问题：新文案进不进表，四语言同不同步，包和源一不一致。&lt;/p&gt;
+&lt;p&gt;参考：GNU gettext 手册 &lt;a href=&quot;https://www.gnu.org/software/gettext/manual/html_node/msgfmt-Invocation.html&quot;&gt;msgfmt Invocation&lt;/a&gt;、i18next 源码 &lt;a href=&quot;https://github.com/i18next/i18next/blob/master/src/Translator.js&quot;&gt;Translator.js&lt;/a&gt;。&lt;/p&gt;</content:encoded>
+    </item>
+    <item>
       <title>云存档上传节流：300 秒盲心跳、事件驱动合拍与后台冻结补传</title>
       <link>https://tokeiyo929.github.io/blog/post84.html</link>
       <guid isPermaLink="true">https://tokeiyo929.github.io/blog/post84.html</guid>
