@@ -1,6 +1,13 @@
 {
   "posts": [
     {
+      "id": 79,
+      "title": "Cocos Creator Web 构建：数组展开被降级成 concat，迭代器塌成单元素",
+      "date": "2026-12-23",
+      "category": "sdk",
+      "project": "地球防卫队"
+    },
+    {
       "id": 78,
       "title": "小游戏多渠道接入：二元枚举翻成登记表",
       "date": "2026-12-23",
