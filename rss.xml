@@ -7,6 +7,39 @@
     <language>zh-CN</language>
     <lastBuildDate>Wed, 23 Dec 2026 00:00:00 +0000</lastBuildDate>
     <item>
+      <title>首关难度 AB 包：同名表覆盖、四次削血与切包清档</title>
+      <link>https://tokeiyo929.github.io/blog/post90.html</link>
+      <guid isPermaLink="true">https://tokeiyo929.github.io/blog/post90.html</guid>
+      <pubDate>Wed, 23 Dec 2026 00:00:00 +0000</pubDate>
+      <description>猫骑士的首关卡人：11-09～11-17 的运营数据里，第 1 关通关率约 9.73%，失败用户率约 95.49%，平均失败 3.26 次；第 2、3 关分别是 61.47% 和 90.43%（上线后关卡数值迭代记录V1.md:16-18）。问题集中在第 1 关，但直接改主线数值表是死路：所有玩家同时换数值，既没有对照组，回滚还得再发一版。所以方案是&quot;包&quot;——把削过的难度表放进独立的 GroupB，用 AB 分组只把一部分新玩家送进去。11-18 16:38 机制提交落库（799ec573），之后 76 分钟里连落四个数值提交（fd24c4c3、ce1ee608、83316fd1、d7761f</description>
+      <content:encoded>&lt;p&gt;猫骑士的首关卡人：11-09～11-17 的运营数据里，第 1 关通关率约 9.73%，失败用户率约 95.49%，平均失败 3.26 次；第 2、3 关分别是 61.47% 和 90.43%（&lt;code&gt;上线后关卡数值迭代记录_V1.md:16-18&lt;/code&gt;）。问题集中在第 1 关，但直接改主线数值表是死路：所有玩家同时换数值，既没有对照组，回滚还得再发一版。所以方案是&quot;包&quot;——把削过的难度表放进独立的 GroupB，用 AB 分组只把一部分新玩家送进去。11-18 16:38 机制提交落库（&lt;code&gt;799ec573&lt;/code&gt;），之后 76 分钟里连落四个数值提交（&lt;code&gt;fd24c4c3&lt;/code&gt;、&lt;code&gt;ce1ee608&lt;/code&gt;、&lt;code&gt;83316fd1&lt;/code&gt;、&lt;code&gt;d7761f85&lt;/code&gt;），次日再补一个切包清档工具（&lt;code&gt;996192b3&lt;/code&gt;）。&lt;/p&gt;
+&lt;h2&gt;一、问题现象：AB 包机制早就写好了，开关却是焊死的&lt;/h2&gt;
+&lt;p&gt;翻 &lt;code&gt;SysAbGroup&lt;/code&gt; 才发现，分组机制的骨架早就存在，但远端配置拉回来后被扔掉——旧代码写的是 &lt;code&gt;this.abVersionList = [&#x27;a&#x27;]//abVersionList;&lt;/code&gt;：解析结果不赋值，版本列表永远焊死在 &lt;code&gt;[&#x27;a&#x27;]&lt;/code&gt;，新玩家&quot;随机&quot;到的永远是 a，任何 AB 配置都从未生效过。&lt;code&gt;799ec573&lt;/code&gt; 的核心一行就是把注释接回去（&lt;code&gt;SysAbGroup.ts:150&lt;/code&gt;），拉取失败才回落默认版本 &lt;code&gt;c&lt;/code&gt;（&lt;code&gt;:156&lt;/code&gt;）。这一环不接，后面的数值链全都无处安放。&lt;/p&gt;
+&lt;h2&gt;二、解决方案：一次接通、四次削血、一次清档&lt;/h2&gt;
+&lt;h3&gt;机制：optional 的 GroupB 同名覆盖&lt;/h3&gt;
+&lt;p&gt;B 组的加载计划是&quot;默认包永远在，实验包 optional&quot;：&lt;code&gt;AB_BUNDLE_MAP&lt;/code&gt; 里 a 只有 &lt;code&gt;[Group]&lt;/code&gt;，b 是 &lt;code&gt;[Group, GroupB optional:true]&lt;/code&gt;（&lt;code&gt;SysAbGroup.ts:42-46&lt;/code&gt;）。GroupB 加载失败只是 &lt;code&gt;files: []&lt;/code&gt; 加一条 warn，不影响进游戏（&lt;code&gt;StaticDataHelper.ts:238-243&lt;/code&gt;）——失败落安全侧，这是 AB 包和热更包的本质区别。&lt;/p&gt;
+&lt;p&gt;覆盖规则在收集阶段完成：加载计划按源顺序倒序排优先级，高优先级数据源已收的表，低优先级同名表直接跳过（&lt;code&gt;StaticDataHelper.ts:252-264&lt;/code&gt;），注释写死语义：&quot;加载多组静态数据，高优先级数据源会跳过低优先级同名表&quot;（&lt;code&gt;:271&lt;/code&gt;）。策划文档同口径：&quot;B包加载时以GroupB同名表覆盖默认表&quot;（&lt;code&gt;迭代记录_V1.md:32&lt;/code&gt;）。地图是特例——&lt;code&gt;isStaticDBAsset&lt;/code&gt; 把 &lt;code&gt;terrainmaps/&lt;/code&gt; 从通用表收集中排除（&lt;code&gt;:228-231&lt;/code&gt;），改由 &lt;code&gt;TerrainMapAssetLoader&lt;/code&gt; 按单图声明处理：&quot;缺少覆盖图时继续基础包；已声明的地图加载失败则报错，避免分组与实图不一致。&quot;（&lt;code&gt;TerrainMapAssetLoader.ts:17-22&lt;/code&gt;）——覆盖可以缺省，不能错位。&lt;/p&gt;
+&lt;h3&gt;数值：76 分钟四次削血&lt;/h3&gt;
+&lt;p&gt;四个提交是逐层收紧的链：普通单位 → Boss 表 → 大矿石 → 全关卡定案。&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;&lt;code&gt;fd24c4c3&lt;/code&gt;（16:42）：&lt;code&gt;GroupB/TerrainMaps/2.json&lt;/code&gt; 里 545 处 &lt;code&gt;hpScale&lt;/code&gt; 乘 0.8（如 0.6237→0.49896），倍率保留 6 位小数；文档特意标注&quot;实际生命仍按程序取整，低血量单位的最终降幅可能略有偏差&quot;（&lt;code&gt;迭代记录_V1.md:25&lt;/code&gt;）。等效跨关 K 从 1.10 降到 0.88，六阶段等效倍率 0.88/1.32/2.20/3.52/3.52/3.52（&lt;code&gt;:26-27&lt;/code&gt;）。&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;ce1ee608&lt;/code&gt;（16:55）：&lt;code&gt;Boss1001Stage.json&lt;/code&gt; 整表复制进 GroupB（834 行、39 个 Boss），第 1 关 Boss 各生命 -20%：Boss 本体 10000→8000（&lt;code&gt;迭代记录_V1.md:36&lt;/code&gt;），大矿石随普通单位降到 1680。&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;83316fd1&lt;/code&gt;（17:14）：大矿石单独切到 1050——不是再乘 0.8，而是按原版 2100 的 50% 直算（B 包列现值，&lt;code&gt;迭代记录_V1.md:38&lt;/code&gt;）。原因写在文档里：&quot;大矿石按剩余生命结算撞击，降低生命也会降低其剩余生命对应的撞击伤害。&quot;（&lt;code&gt;:46&lt;/code&gt;）——撞死人的车，砍血等于砍伤害。&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;d7761f85&lt;/code&gt;（17:58）：定案扩到全关卡，&lt;code&gt;id=1～39&lt;/code&gt; 的大矿石统一为原版成长值的 50%，文档记录&quot;第1关从B包1680降到1050，再降37.5%&quot;（&lt;code&gt;:62&lt;/code&gt;），当天实机多轮验证通过（&lt;code&gt;:64&lt;/code&gt;）。&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;全程的纪律写在同一份文档里：地图布局、敌人数量、攻击倍率、功能箱、武器、战车、肉鸽和经济配置全部不动（&lt;code&gt;:28&lt;/code&gt;）；&quot;若仍偏难，只继续调整第1关生命数值，不直接修改武器、战车、攻击力或经济配置。&quot;（&lt;code&gt;:58&lt;/code&gt;）——AB 包只换生命，绝不夹带玩法改动。&lt;/p&gt;
+&lt;h3&gt;清档：切包的另一半&lt;/h3&gt;
+&lt;p&gt;新玩家的归桶逻辑本身有三道闸：拉配置 → 没有归桶记录就 &lt;code&gt;randomAbVersion&lt;/code&gt; 等分（&lt;code&gt;SysAbGroup.ts:71-77&lt;/code&gt;、&lt;code&gt;:223-226&lt;/code&gt;）→ 不在远端开放名单里的版本一律归回默认 c（&lt;code&gt;:79-83&lt;/code&gt;、&lt;code&gt;:228-230&lt;/code&gt;）。但测试者要主动进 B，就得有切包工具。GM 面板加了「强切 A」「强切 B」按钮（&lt;code&gt;DebugFrame.ts:431&lt;/code&gt;），&lt;code&gt;setAbVersion&lt;/code&gt; 先校验目标版本在远端名单内（&lt;code&gt;SysAbGroup.ts:134&lt;/code&gt;），切完 &lt;code&gt;cc.game.restart()&lt;/code&gt; 生效。&lt;/p&gt;
+&lt;p&gt;真正的坑在存档侧：归桶信息跟着存档走，且&quot;云存档已恢复；首条埋点前落盘，避免退出后升级重新归桶。&quot;（&lt;code&gt;SysAbGroup.ts:61&lt;/code&gt;）——要重新归桶，就得连云档一起删；而退出时的自动上传又会把刚删掉的档原样写回云上。&lt;code&gt;996192b3&lt;/code&gt; 的 &lt;code&gt;CloudSavesHelper.del()&lt;/code&gt; 因此分三步：先挂起本轮上传，再等所有在途上传请求落定，成功后才清云档，注释原句&quot;等旧档上传结束后再清云档，避免在途请求把旧档写回。&quot;；「清本地及云档」按钮挂在 GM 面板（&lt;code&gt;DebugFrame.ts:364&lt;/code&gt;）。配套 152 行 &lt;code&gt;debug-save-ab.test.cjs&lt;/code&gt; 钉住这条时序。&lt;/p&gt;
+&lt;p&gt;观察指标和定案条件同一天写进文档：通关率从约 10% 提到 30%～50%、平均失败次数降到 2 次以内、进第 2 关转化改善、且第 2 关通关率无异常（&lt;code&gt;迭代记录_V1.md:50-53&lt;/code&gt;）。四条全满足才转正；目前第 1 关实机已过，运营数据未回（Boss 表首行备注原文：&quot;B包第1关，大矿石原版50%已实机确认，其余生命80%，运营待验证&quot;）。&lt;/p&gt;
+&lt;h2&gt;三、成熟参考方案&lt;/h2&gt;
+&lt;p&gt;Kubernetes 的 kustomize 把&quot;覆盖不改基线&quot;制度化：&quot;Manage traditional variants of a configuration - like development, staging and production - using overlays that modify a common base.&quot;——base 加 overlay 出变体，和 Group 加 GroupB 同构。它的 fork 场景更贴：&quot;The resources in this directory could be a fork of someone else&#x27;s configuration. If so, you can easily rebase from the source material to capture improvements, because you don&#x27;t modify the resources directly.&quot;——不直接改源配置，才能永远 rebase 回上游；B 包不改 Group，A 组基线和&quot;原版&quot;参照系就永远干净。&lt;/p&gt;
+&lt;p&gt;Android 构建系统的 source set 合并规则是同一件事的官方表述：&quot;If there are resources with the same name defined in two or more source sets, priority is given in the same order as the list in the previous example.&quot;——同名资源按源集顺序定优先级，Gradle 用声明顺序，本项目用加载计划倒序，机制同源。WordPress 子主题是内容侧的变体：&quot;Child themes are extensions of a parent theme. They allow you to modify an existing theme without directly editing that theme&#x27;s code.&quot;，同名文件即覆盖：&quot;you have the option to overwrite any template, part, or pattern that exists in the parent theme by adding a file of the same name in your child theme.&quot;&lt;/p&gt;
+&lt;p&gt;Cocos 官方对 Asset Bundle 优先级另有约束：&quot;当同个资源被 不同优先级 的多个 Asset Bundle 引用时，资源会优先放在优先级高的 Asset Bundle 中，低优先级的 Asset Bundle 只会存储一条记录信息。&quot;，且跨 bundle 共享时&quot;必须在加载低优先级的 Asset Bundle 之前 先加载高优先级的 Asset Bundle。&quot;本项目没有走 bundle 优先级，而是表级同名覆盖——因为覆盖单位是整张 JSON 数值表而不是单个资源，bundle 打包粒度做不到&quot;同一张表按分组取不同版本&quot;，后者只能靠加载计划自己排。&lt;/p&gt;
+&lt;p&gt;参考：kustomize &lt;a href=&quot;https://github.com/kubernetes-sigs/kustomize&quot;&gt;README&lt;/a&gt;、Android &lt;a href=&quot;https://developer.android.com/build/build-variants&quot;&gt;Configure your build&lt;/a&gt;、WordPress &lt;a href=&quot;https://developer.wordpress.org/themes/advanced-topics/child-themes/&quot;&gt;Child Themes&lt;/a&gt;、Cocos &lt;a href=&quot;https://docs.cocos.com/creator/2.4/manual/zh/asset-manager/bundle.html&quot;&gt;Asset Bundle&lt;/a&gt;。&lt;/p&gt;
+&lt;p&gt;代码上线的不是结论，是能被推翻的对照。观察指标回来后，B 包要么转正（转正也只是一次配置发布，架构不动），要么整包回落——&lt;code&gt;optional: true&lt;/code&gt; 本来就是为这个写的。&lt;/p&gt;</content:encoded>
+    </item>
+    <item>
       <title>皮肤 AB 实验：六层分配、失败落 A 与专属配置端点</title>
       <link>https://tokeiyo929.github.io/blog/post89.html</link>
       <guid isPermaLink="true">https://tokeiyo929.github.io/blog/post89.html</guid>
