@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self'; style-src 'self'; img-src 'self' https: data:; connect-src 'self' https://api.github.com; upgrade-insecure-requests">
+    <title>胜利结算解耦死亡动画：先落账、0.5 秒固定延迟与幂等双守卫</title>
+    <meta name="description" content="炮塔大作战里打完 Boss，胜利结算偶尔就是弹不出来。追下去发现这不是一个孤立 bug，而是一段顺序押错了的代码：10 月底的一次 Boss 死亡表现改造，把「等死亡动画播完」接进了胜利结算链，结算从此挂在一条自己并不保证走完的表现链路上。11 月的修复把顺序倒过来——先落账，展示走固定延迟，回调加双守卫。复盘结论一句话：结算的持久化和它的展示是两件事，谁先谁后不能颠倒；「等表现完成」只能影响表现，不能影响数据。">
+    <meta property="og:title" content="胜利结算解耦死亡动画：先落账、0.5 秒固定延迟与幂等双守卫">
+    <meta property="og:description" content="炮塔大作战里打完 Boss，胜利结算偶尔就是弹不出来。追下去发现这不是一个孤立 bug，而是一段顺序押错了的代码：10 月底的一次 Boss 死亡表现改造，把「等死亡动画播完」接进了胜利结算链，结算从此挂在一条自己并不保证走完的表现链路上。11 月的修复把顺序倒过来——先落账，展示走固定延迟，回调加双守卫。复盘结论一句话：结算的持久化和它的展示是两件事，谁先谁后不能颠倒；「等表现完成」只能影响表现，不能影响数据。">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://tokeiyo929.github.io/blog/post93.html">
+
+    <meta property="article:published_time" content="2026-12-23">
+    <link rel="canonical" href="https://tokeiyo929.github.io/blog/post93.html">
+    <meta name="theme-color" content="#f8fafd" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0e1217" media="(prefers-color-scheme: dark)">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="alternate" type="application/rss+xml" title="技术博客" href="https://tokeiyo929.github.io/blog/rss.xml">
+    <link rel="preload" href="post93.md" as="fetch" crossorigin>
+    <link rel="stylesheet" href="assets/css/site.css">
+    <link rel="stylesheet" href="assets/css/post.css">
+    <script defer src="vendor/marked.umd.js"></script>
+    <script defer src="vendor/purify.min.js"></script>
+    <script type="module" src="assets/js/post.js"></script>
+</head>
+<body data-markdown="post93.md">
+    <header class="site-header">
+        <div class="shell header-inner">
+            <a class="brand" href="./index.html" aria-label="返回首页">
+                <p>技术博客</p>
+            </a>
+            <nav class="reading-nav" aria-label="阅读导航">
+                <a href="./index.html" class="side-back" aria-label="返回博客列表">← 返回列表</a>
+                <details class="outline" hidden>
+                    <summary>文章目录</summary>
+                    <div class="outline-links">
+                        <a href="#article-top">回到顶部</a>
+                    </div>
+                </details>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <article>
+            <header class="article-header" id="article-top" tabindex="-1">
+                <h1 class="article-title">胜利结算解耦死亡动画：先落账、0.5 秒固定延迟与幂等双守卫</h1>
+                <div class="article-meta">
+                    <time datetime="2026-12-23">2026-12-23</time>
+                    <span id="reading-time"></span>
+                </div>
+            </header>
+            <p class="loading-indicator" id="loading" role="status">正在加载文章内容…</p>
+            <div class="error-container" id="error-container" role="alert" hidden>
+                <p id="error-message"></p>
+                <button type="button" id="retry-load" class="button">重试加载</button>
+            </div>
+            <div class="markdown-content" id="markdown-content" hidden></div>
+        </article>
+        <nav class="post-nav" aria-label="相邻文章" hidden></nav>
+    </main>
+
+    <footer class="site-footer">
+        <p>© 2026 技术博客</p>
+    </footer>
+</body>
+</html>
