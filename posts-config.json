@@ -1,6 +1,13 @@
 {
   "posts": [
     {
+      "id": 87,
+      "title": "离线推关耗时校准：陨石参数落盘、Lindley 积压递推与固定种子采样",
+      "date": "2026-12-23",
+      "category": "gameplay",
+      "project": "地球防卫队"
+    },
+    {
       "id": 86,
       "title": "Android 16KB 页对齐：手解 ELF PT_LOAD、NDK opt-in 与 zipalign 双保险",
       "date": "2026-12-23",
