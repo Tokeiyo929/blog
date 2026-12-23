@@ -1,6 +1,13 @@
 {
   "posts": [
     {
+      "id": 80,
+      "title": "Google Play 挂起购买恢复：SKU 锁、丢失的 consume 回调与 15 秒复购窗",
+      "date": "2026-12-23",
+      "category": "sdk",
+      "project": "地球防卫队"
+    },
+    {
       "id": 79,
       "title": "Cocos Creator Web 构建：数组展开被降级成 concat，迭代器塌成单元素",
       "date": "2026-12-23",
