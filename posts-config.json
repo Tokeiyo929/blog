@@ -1,6 +1,13 @@
 {
   "posts": [
     {
+      "id": 86,
+      "title": "Android 16KB 页对齐：手解 ELF PT_LOAD、NDK opt-in 与 zipalign 双保险",
+      "date": "2026-12-23",
+      "category": "sdk",
+      "project": "地球防卫队"
+    },
+    {
       "id": 85,
       "title": "多语言文案对账：catalog 手补、三漏一修与出包前后双门禁",
       "date": "2026-12-23",
