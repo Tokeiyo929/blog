@@ -1,6 +1,13 @@
 {
   "posts": [
     {
+      "id": 73,
+      "title": "Spine 倒放与分段播放的实现",
+      "date": "2026-12-23",
+      "category": "sdk",
+      "project": "炮塔大作战"
+    },
+    {
       "id": 72,
       "title": "Unity 迁 Cocos 的验收台账实现",
       "date": "2026-12-23",
