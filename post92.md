@@ -7,11 +7,11 @@ project: 地球防卫队
 
 地球防卫队陨石 Boss 战里那圈火焰，美术交付的其实只有 8 张静态图。11 月它第一次动起来，靠的是序列帧慢放；12 月 `41e17808` 把它换成离线光流插值烘焙出的 32 帧循环表，运行时只剩查表。这次复盘的链条里还藏着一个更隐蔽的组合 bug：把「等一次性动画播完」的通用改进，套到「永不结束的循环动画」上，Boss 的进入流程就挂死在半路。复盘结论一句话：序列帧的本质是查表，复杂度应该留在离线烘焙，运行时只保留钳制和降级。
 
-## 一、问题现象：8 帧慢放，以及一个挂了半个月的死锁
+## 一、问题现象：8 帧慢放，以及一个活了半个月的死锁
 
 素材现实是 8 张 PNG（`Ingame_Bg_Boss_fire 1_0..7.png`），序列帧 clip（`db02da722e179ac499b6a0d76cf732f2`）里 8 个关键帧、间距 1/24 秒、总长 0.333 秒、loop。11-06 `bc14f961` 把它接进陨石 Boss：资源缺失就 `throw new Error('Boss meteor fire animator missing')`，然后 `await animation.play(...)`。这两个 throw 加一个 await 本身没有错——错的是它的正确性依赖 `play()` 的返回语义。
 
-11-24 `982413de`（埋点提交）把 `UnitySourceAnimation.play` 重写成 async，注释写明意图：「Resolve at the actual end or interruption, not when frame preloading finishes.」（`UnitySourceAnimation.ts:37`）——让调用方能真的等到播完。但 sample 的循环分支只做 `this.elapsed=0` 重开，从不调 `stop()`，promise 永不 resolve。调用处没跟着改：`await animation.play('db02da...',()=>{})` 挂在 enter() 的 try 块中间，后面的 show 页面、`combat.startBoss`、`meteor.active=true` 全部不执行，finally 里的 `release()`（`RumbleBossRuntime.ts:81`）也不执行——UI 输入锁死。这颗雷被 `rebirth.unlocked(4)` 的门控掩盖了半个月：轮回四才解锁的深后期玩法，没有人到那里踩上去。两个各自合理的提交叠在一起，产生了一个谁都没写出来的死锁。
+11-24 `982413de`（埋点提交）把 `UnitySourceAnimation.play` 重写成 async，注释写明意图：「Resolve at the actual end or interruption, not when frame preloading finishes.」（`UnitySourceAnimation.ts:37`）——让调用方能真的等到播完。但 sample 的循环分支只做 `this.elapsed=0` 重开，从不调 `stop()`，promise 永不 resolve。调用处没跟着改：`await animation.play('db02da...',()=>{})` 挂在 enter() 的 try 块中间，后面的 show 页面、`combat.startBoss`、`meteor.active=true` 全部不执行，finally 里的 `release()`（`RumbleBossRuntime.ts:81`）也不执行——UI 输入锁死。这颗雷在库内存活了半个月：`rebirth.unlocked(4)` 把陨石 Boss 门在轮回四之后，这段深后期路径上没有留下触发反馈或修复记录，直到 12-09 才被顺带拆掉。两个各自合理的提交叠在一起，产生了一个谁都没写出来的死锁。
 
 ## 二、解决方案：离线烘焙 32 帧，运行时查表加降级
 
